@@ -83,9 +83,26 @@ jobs:
         shell: cmd
         run: scripts\build_prism.cmd
 
+      # wxWidgets' release build, the longest part of the release executable's, as the continuous
+      # integration leaves it on main: a tag's run reads only the caches of main and of its own tag,
+      # and only main's own runs write main's. When it is missing, step 7 builds it.
+      - name: Name the wxWidgets builds' caches
+        id: wx
+        uses: ./.github/actions/wx-folders
+
+      - name: Restore the wxWidgets release build
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.wx.outputs.release_folder }}
+          key: ${{ steps.wx.outputs.release_key }}
+
       # The engine and the plugin, the release executable, then build\installer\namplivi_setup.exe.
+      # Of the engine's build, only the targets the release ships: its C++ tests run in the
+      # continuous integration, and step 8 refuses a build that left out an object it ships.
       - name: 7. Build the installer
         shell: cmd
+        env:
+          NAMPLIVI_ENGINE_TARGETS: NampliviEngine NampliviBundle
         run: scripts\build_installer.cmd
 
       # The licence texts the installer carries are those of what this build compiled: the crates

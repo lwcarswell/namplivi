@@ -1,0 +1,49 @@
+# The folders of wxWidgets' debug and release builds, and the cache key of each: the folder, which
+# carries the wxDragon version, and the image. The debug folder is the one the Cargo configuration
+# names, the release folder the one scripts\build_release.cmd builds in a clone without
+# scripts\build_folders.cmd, so that a wxDragon version bump, which renames both, makes new keys.
+
+name: Name the wxWidgets builds' caches
+description: The debug and release wxWidgets folders of this clone, and their cache keys.
+
+outputs:
+  debug_folder:
+    description: The debug build's folder, relative to the clone.
+    value: ${{ steps.name.outputs.debug_folder }}
+  debug_key:
+    description: The debug build's cache key.
+    value: ${{ steps.name.outputs.debug_key }}
+  release_folder:
+    description: The release build's folder, relative to the clone.
+    value: ${{ steps.name.outputs.release_folder }}
+  release_key:
+    description: The release build's cache key.
+    value: ${{ steps.name.outputs.release_key }}
+
+runs:
+  using: composite
+  steps:
+    - name: Name the wxWidgets builds' caches
+      id: name
+      shell: pwsh
+      run: |
+        $config = Get-Content -Raw -Path .cargo/config.toml
+        $found = [regex]::Match($config, 'WXWIDGETS_DIR = \{ value = "([^"]+)/wxWidgets"')
+        if (-not $found.Success) {
+          Write-Output "::error::.cargo/config.toml names no WXWIDGETS_DIR folder."
+          exit 1
+        }
+        $debug = $found.Groups[1].Value
+        $script = Get-Content -Raw -Path scripts/build_release.cmd
+        $root = [regex]::Match($script, '(?m)^set "NAMPLIVI_WX_ROOT=%CLONE%/([^"%]+)"')
+        $version = [regex]::Match($script, '(?m)^set "WX_VERSION=([^"%]+)"')
+        $folder = [regex]::Match($script, '(?m)^set "WXWIDGETS_DIR=%NAMPLIVI_WX_ROOT%/%WX_VERSION%/([^"%/]+)/wxWidgets"')
+        if (-not ($root.Success -and $version.Success -and $folder.Success)) {
+          Write-Output "::error::scripts/build_release.cmd no longer names its wxWidgets folder as this action reads it."
+          exit 1
+        }
+        $release = "$($root.Groups[1].Value)/$($version.Groups[1].Value)/$($folder.Groups[1].Value)"
+        Add-Content -Path $env:GITHUB_OUTPUT -Value "debug_folder=$debug"
+        Add-Content -Path $env:GITHUB_OUTPUT -Value "debug_key=wxwidgets-$debug-$env:ImageOS"
+        Add-Content -Path $env:GITHUB_OUTPUT -Value "release_folder=$release"
+        Add-Content -Path $env:GITHUB_OUTPUT -Value "release_key=wxwidgets-$release-$env:ImageOS"

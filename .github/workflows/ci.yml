@@ -63,30 +63,36 @@ jobs:
           ctest --test-dir build/cmake/Release --output-on-failure
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
-      # wxWidgets is the longest part of the first Rust build. Its folder is the one the Cargo
-      # configuration names, which carries the wxDragon version; with the image, it makes the key.
-      - name: Name the wxWidgets build's cache
+      # wxWidgets is the longest part of the first Rust build. Each of its builds is cached under its
+      # folder, which carries the wxDragon version, and the image.
+      - name: Name the wxWidgets builds' caches
         id: wx
-        shell: pwsh
-        run: |
-          $config = Get-Content -Raw -Path .cargo/config.toml
-          $found = [regex]::Match($config, 'WXWIDGETS_DIR = \{ value = "([^"]+)/wxWidgets"')
-          if (-not $found.Success) {
-            Write-Output "::error::.cargo/config.toml names no WXWIDGETS_DIR folder."
-            exit 1
-          }
-          $folder = $found.Groups[1].Value
-          Add-Content -Path $env:GITHUB_OUTPUT -Value "folder=$folder"
-          Add-Content -Path $env:GITHUB_OUTPUT -Value "key=wxwidgets-$folder-$env:ImageOS"
+        uses: ./.github/actions/wx-folders
 
       - name: Restore the wxWidgets build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ steps.wx.outputs.folder }}
-          key: ${{ steps.wx.outputs.key }}
+          path: ${{ steps.wx.outputs.debug_folder }}
+          key: ${{ steps.wx.outputs.debug_key }}
 
       - name: Run the Rust tests
         shell: pwsh
         run: |
           cargo test --workspace --locked
           if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      # The release workflow restores wxWidgets' release build from main's cache: a tag's run reads
+      # only the caches of main and of its own tag. Main keeps that cache alive, and makes it when it
+      # is missing with the release products' own build; a pull request's run never writes main's.
+      - name: Restore the wxWidgets release build
+        id: wx-release
+        if: github.event_name == 'push'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.wx.outputs.release_folder }}
+          key: ${{ steps.wx.outputs.release_key }}
+
+      - name: Build the release products, for the wxWidgets release build
+        if: github.event_name == 'push' && steps.wx-release.outputs.cache-hit != 'true'
+        shell: cmd
+        run: scripts\build_release.cmd

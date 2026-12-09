@@ -43,7 +43,11 @@ if "%NAMPLIVI_CONFIG%"=="Asan" set "NAMPLIVI_TYPE=RelWithDebInfo"
 if "%NAMPLIVI_CONFIG%"=="Asan" set "NAMPLIVI_FLAGS=-DNAMPLIVI_ASAN=ON -DNAMPLIVI_ASSERTS=ON"
 cmake -G Ninja -S . -B build/cmake/%NAMPLIVI_CONFIG% -DCMAKE_BUILD_TYPE=%NAMPLIVI_TYPE% -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_CXX_FLAGS="/Zc:__cplusplus /utf-8 /EHsc /arch:AVX2" %NAMPLIVI_FLAGS%
 if errorlevel 1 exit /b 1
-cmake --build build/cmake/%NAMPLIVI_CONFIG% --parallel 4
+rem NAMPLIVI_ENGINE_TARGETS, when set, names the only CMake targets built, separated by spaces: the
+rem release workflow builds what it ships without the C++ tests.
+set "NAMPLIVI_TARGETS="
+if defined NAMPLIVI_ENGINE_TARGETS set "NAMPLIVI_TARGETS=--target %NAMPLIVI_ENGINE_TARGETS%"
+cmake --build build/cmake/%NAMPLIVI_CONFIG% --parallel 4 %NAMPLIVI_TARGETS%
 exit /b %errorlevel%
 
 :no_vswhere
