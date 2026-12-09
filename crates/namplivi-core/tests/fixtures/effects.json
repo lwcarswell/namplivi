@@ -1,0 +1,177 @@
+{
+  "version": 6,
+  "board": {
+    "roots": [
+      {
+        "id": "0a6f3c1e-2b4d-4e8f-9a01-23456789abc0",
+        "kind": "block",
+        "name": "Gain",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "gain",
+        "parameters": {
+          "gain.db": 3.5
+        },
+        "model": null,
+        "impulseResponse": null
+      },
+      {
+        "id": "1b7a4d2f-3c5e-4f90-8b12-3456789abcd1",
+        "kind": "block",
+        "name": "Delay",
+        "bypassed": true,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "delay",
+        "parameters": {
+          "delay.feedback.percent": 40,
+          "delay.mode": 2,
+          "delay.width.percent": 60,
+          "delay.right.first": 1,
+          "delay.spread.ms": 35,
+          "delay.right.ahead": 1,
+          "delay.mix.percent": 25,
+          "delay.time.ms": 350
+        },
+        "model": null,
+        "impulseResponse": null
+      },
+      {
+        "id": "2c8b5e30-4d6f-4a01-9c23-456789abcde2",
+        "kind": "block",
+        "name": "Réverbération",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "reverb",
+        "parameters": {
+          "reverb.damping.percent": 30,
+          "reverb.decay.percent": 72.5,
+          "reverb.mix.percent": 20,
+          "reverb.type": 2,
+          "reverb.width.percent": 35
+        },
+        "model": null,
+        "impulseResponse": null
+      },
+      {
+        "id": "3d9c6f41-5e70-4b12-8d34-56789abcdef3",
+        "kind": "block",
+        "name": "Compressor",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "compressor",
+        "parameters": {
+          "compressor.attack.ms": 5,
+          "compressor.output.gain.db": 2.5,
+          "compressor.ratio": 6,
+          "compressor.release.ms": 150,
+          "compressor.threshold.db": -24,
+          "compressor.type": 1,
+          "pedal.compressor.sustain": 2.5
+        },
+        "model": null,
+        "impulseResponse": null
+      },
+      {
+        "id": "4ead7052-6f81-4c23-9e45-6789abcdef04",
+        "kind": "split",
+        "name": "Parallèle",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [
+          {
+            "id": "5fbe8163-7092-4d34-8f56-789abcdef015",
+            "kind": "lane",
+            "name": "Voie 1",
+            "bypassed": false,
+            "rawOutputChosen": false,
+            "children": [
+              {
+                "id": "60cf9274-81a3-4e45-9067-89abcdef0126",
+                "kind": "block",
+                "name": "Gain voie",
+                "bypassed": false,
+                "rawOutputChosen": false,
+                "children": [],
+                "processor": "gain",
+                "parameters": {
+                  "gain.db": -2
+                },
+                "model": null,
+                "impulseResponse": null
+              }
+            ],
+            "processor": "nam",
+            "parameters": {
+              "gain.db": -3,
+              "lane.delay.ms": 1.5,
+              "lane.invert": 1,
+              "lane.pan": -0.5
+            },
+            "model": null,
+            "impulseResponse": null
+          },
+          {
+            "id": "71d0a385-92b4-4f56-8178-9abcdef01237",
+            "kind": "lane",
+            "name": "Voie 2",
+            "bypassed": false,
+            "rawOutputChosen": false,
+            "children": [],
+            "processor": "nam",
+            "parameters": {
+              "lane.mute": 1,
+              "lane.pan": 0.25,
+              "lane.solo": 1
+            },
+            "model": null,
+            "impulseResponse": null
+          }
+        ],
+        "processor": "nam",
+        "parameters": {
+          "parallel.compensate": 0
+        },
+        "model": null,
+        "impulseResponse": null
+      },
+      {
+        "id": "82e1b496-a3c5-4d67-9289-abcdef012348",
+        "kind": "block",
+        "name": "Noise gate",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "noise-gate",
+        "parameters": {
+          "gate.hold.ms": 120,
+          "gate.range.db": 35.5,
+          "gate.release.ms": 15,
+          "gate.threshold.db": -62.5
+        },
+        "model": null,
+        "impulseResponse": null
+      },
+      {
+        "id": "82e1b496-a3c5-4d67-9289-abcdef012349",
+        "kind": "block",
+        "name": "Compresseur Pédale",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "compressor",
+        "parameters": {
+          "pedal.compressor.attack": 1,
+          "pedal.compressor.level.db": -3.5,
+          "pedal.compressor.mix.percent": 60,
+          "pedal.compressor.sustain": 7.5
+        },
+        "model": null,
+        "impulseResponse": null
+      }
+    ]
+  }
+}

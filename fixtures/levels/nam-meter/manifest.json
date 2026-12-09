@@ -1,0 +1,8 @@
+{
+  "path": "fixtures/levels/nam-meter/delayed-stereo.wav",
+  "sha256": "03869a6d69936a8982356c54a446f46ee045c8e8075896b75e4bf1d5b19b3562",
+  "sampleRate": 48000,
+  "channels": 2,
+  "frames": 14,
+  "cabinet": true
+}

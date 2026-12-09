@@ -1,0 +1,279 @@
+# Builds, signs and publishes the version a tag names, when that tag arrives. A version is an
+# annotated tag on a commit of main, `v` followed by the version of the root Cargo.toml, whose
+# message is the Release's notes. A failed job publishes nothing.
+#
+# The repository is never named: the file serves unchanged on any copy of the repository.
+#
+# Four jobs, so that the signing key never reaches the build. A job's secrets are handed to its
+# runner when the job starts, and every step of a job runs as the same account: a dependency's build
+# script could read a secret meant for a later step of the same job. The build therefore runs
+# without the signing key and with read access alone; the signing job runs no code of the repository
+# or of its dependencies; the publishing job alone may write the repository's contents. The last
+# job puts the manual on the repository's GitHub Pages once the Release is out.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+# Nothing by default: each job asks for what it needs.
+permissions: {}
+
+# Every job runs on one image, named exactly: it carries Visual Studio 2022, the C++ toolchain the
+# engine is built and measured with; `windows-latest` and `windows-2025` are labels GitHub moves
+# between images.
+jobs:
+  build:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # Pinned to the commit of its tag, as every action here. The token is not left in the
+      # checkout, where the build could read it.
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # rust-toolchain.toml names the Rust version the release is built with; rustup installs it here
+      # rather than on first use by a script.
+      - name: Install the Rust version the repository names
+        shell: pwsh
+        run: |
+          rustup toolchain install
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          rustc --version
+
+      - name: 1. Refuse a tag that is not the manifest's version
+        id: version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $metadata = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $version = ($metadata.packages | Where-Object { $_.name -eq 'namplivi' }).version
+          if (-not $version) {
+            Write-Output "::error::cargo metadata gives no version for the namplivi package."
+            exit 1
+          }
+          if ($env:TAG -cne "v$version") {
+            Write-Output "::error::The tag $env:TAG is not v$version, the version of Cargo.toml."
+            exit 1
+          }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version"
+
+      # The tools the build needs beyond the image, the installer's compiler among them: the same
+      # action installs the continuous integration's.
+      - name: 2-4. Install GNU gettext, Inno Setup and CMake
+        uses: ./.github/actions/setup
+        with:
+          inno-setup: true
+
+      # Each archive is checked against the SHA-256 the script writes before it is extracted.
+      - name: 5. Fetch the engine's C++ libraries
+        shell: bash
+        run: bash scripts/fetch_deps.sh
+
+      - name: 6. Build Prism
+        shell: cmd
+        run: scripts\build_prism.cmd
+
+      # The engine and the plugin, the release executable, then build\installer\namplivi_setup.exe.
+      - name: 7. Build the installer
+        shell: cmd
+        run: scripts\build_installer.cmd
+
+      # The licence texts the installer carries are those of what this build compiled: the crates
+      # Cargo linked, the C++ components the engine's build read, the toolchain's library. The
+      # wxWidgets sources are those of the release folders scripts\build_release.cmd names: a
+      # wxDragon version bump changes the folder here, its WX_VERSION and .cargo/config.toml's.
+      - name: 8. Refuse licence texts that are not those of this build
+        shell: pwsh
+        env:
+          WXWIDGETS_DIR: ${{ github.workspace }}/build/wx/0.9.25/release/wxWidgets
+        run: |
+          python -I -X utf8 scripts/licences.py check
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::error::THIRD-PARTY-LICENSES.txt is not the list of what this build compiled."
+            exit 1
+          }
+
+      # The pages Help > Manual writes, one folder per language, by the same code: what the README
+      # links to is what the application opens.
+      - name: 9. Write the manual for the web
+        shell: pwsh
+        run: |
+          cargo run --release --locked -p namplivi-core --bin namplivi-manual -- build/manual
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Hand the manual to the pages job
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/manual
+          retention-days: 1
+
+      - name: Hand the installer to the signing job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: build/installer/namplivi_setup.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    steps:
+      # Only the file that holds the public key, read as text further down.
+      - name: Check out the public key's file
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: crates/namplivi-core/src/updates/mod.rs
+          sparse-checkout-cone-mode: false
+
+      - name: Take the installer the build made
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: dist
+
+      # minisign is downloaded from its author's release and checked against the SHA-256 written
+      # here before it runs; the following steps find it through MINISIGN.
+      - name: 10. Fetch minisign
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'minisign-0.12-win64.zip'
+          $url = 'https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-win64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $expected = '37b600344e20c19314b2e82813db2bfdcc408b77b876f7727889dbd46d539479'
+          $actual = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            Write-Output "::error::minisign-0.12-win64.zip has the SHA-256 $actual, not $expected."
+            exit 1
+          }
+          $tools = Join-Path $env:RUNNER_TEMP 'minisign'
+          Expand-Archive -Path $zip -DestinationPath $tools
+          $minisign = Join-Path $tools 'minisign-win64\x86_64\minisign.exe'
+          Add-Content -Path $env:GITHUB_ENV -Value "MINISIGN=$minisign"
+
+      # The secret key is read by this step alone, written to the runner's temporary folder and
+      # deleted whatever happens; the secret holds a key without a password.
+      - name: 11. Sign the installer
+        shell: pwsh
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          if (-not $env:MINISIGN_SECRET_KEY) {
+            Write-Output "::error::The secret MINISIGN_SECRET_KEY is empty or missing."
+            exit 1
+          }
+          $key = Join-Path $env:RUNNER_TEMP 'minisign.key'
+          try {
+            Set-Content -Path $key -Value $env:MINISIGN_SECRET_KEY -NoNewline
+            & $env:MINISIGN -S -s $key -m dist\namplivi_setup.exe
+            $signed = $LASTEXITCODE
+          } finally {
+            Remove-Item -Path $key -Force -ErrorAction SilentlyContinue
+          }
+          if ($signed -ne 0) { exit 1 }
+
+      # The signature is checked against the public key compiled into Namplivi, so that a release
+      # signed with another key, which every installed copy would refuse, is never published.
+      - name: 12. Refuse a signature the key Namplivi carries does not verify
+        shell: pwsh
+        run: |
+          $source = Get-Content -Raw -Path crates\namplivi-core\src\updates\mod.rs
+          $found = [regex]::Match($source, 'pub const PUBLIC_KEY: &str = "([A-Za-z0-9+/=]+)";')
+          if (-not $found.Success) {
+            Write-Output "::error::No PUBLIC_KEY constant in crates\namplivi-core\src\updates\mod.rs."
+            exit 1
+          }
+          & $env:MINISIGN -V -P $found.Groups[1].Value -m dist\namplivi_setup.exe
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::error::The signature does not verify with the public key Namplivi carries."
+            exit 1
+          }
+
+      - name: Hand the signature to the publishing job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signature
+          path: dist/namplivi_setup.exe.minisig
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [build, sign]
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      # The checkout tells gh which repository to publish in.
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Each by its name, so that no other artifact of the run can take the place of either file.
+      - name: Take the installer the build made
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+          path: dist
+
+      - name: Take the installer's signature
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signature
+          path: dist
+
+      # One command creates the Release with both files and publishes it: gh keeps it a draft
+      # while the files upload, and deletes the draft if an upload fails. Its notes are the
+      # message of the annotated tag, read from GitHub's API: the checkout need not hold the tag's
+      # own object. Bash, so that the message's bytes do not go through PowerShell's decoding.
+      - name: 13. Publish the Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          NAMPLIVI_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')
+          # A lightweight tag points at the commit itself and holds no notes.
+          if [ "${ref% *}" != tag ]; then
+            echo "::error::The tag $TAG is not annotated: it holds no release notes."
+            exit 1
+          fi
+          message=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/${ref#* }" --jq .message)
+          printf '%s\n' "$message" > "$notes"
+          gh release create "$TAG" dist/namplivi_setup.exe dist/namplivi_setup.exe.minisig \
+            --verify-tag --title "Namplivi $NAMPLIVI_VERSION" --notes-file "$notes"
+
+  # After the Release, so that a failed version leaves the manual online as it was. The repository's
+  # Pages must deploy from GitHub Actions, and its github-pages environment must let tags v* deploy:
+  # GitHub creates it allowing the default branch only, and this workflow runs on a tag.
+  pages:
+    needs: publish
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    runs-on: windows-2022
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 14. Publish the manual
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

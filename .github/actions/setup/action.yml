@@ -1,0 +1,77 @@
+# The tools the build needs beyond the image, installed once for the release and the continuous
+# integration. Each download is checked against the SHA-256 written here before it runs.
+
+name: Install the build tools
+description: GNU gettext and CMake, and Inno Setup on request, on a windows-2022 runner.
+
+inputs:
+  inno-setup:
+    description: Also install Inno Setup, which only the installer's build needs.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # gettext's msgfmt compiles the catalogues during the build. Chocolatey's package installs
+    # the build of mlocati/gettext-iconv-windows and puts its folder on the machine's PATH, which
+    # the following steps do not reread: the folder is handed to them through GITHUB_PATH.
+    - name: Install GNU gettext
+      shell: pwsh
+      run: |
+        choco install gettext --version 1.0.0.20260310 --yes --no-progress
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $folders = [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';'
+        $folder = $folders | Where-Object { $_ -and (Test-Path (Join-Path $_ 'msgfmt.exe')) } |
+          Select-Object -First 1
+        if (-not $folder) {
+          Write-Output "::error::msgfmt.exe is in no folder of the machine's PATH after the install."
+          exit 1
+        }
+        & (Join-Path $folder 'msgfmt.exe') --version
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        Add-Content -Path $env:GITHUB_PATH -Value $folder
+
+    # The installer's script needs Inno Setup 6.7.4 or later in 6, which the image may not carry.
+    # Its installer is downloaded from its author's release; it installs over the image's copy, in
+    # the folder the build names, Inno Setup 6 under the 32-bit programs. The script itself refuses
+    # an older compiler.
+    - name: Install Inno Setup
+      if: inputs.inno-setup == 'true'
+      shell: pwsh
+      run: |
+        $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+        $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe'
+        Invoke-WebRequest -Uri $url -OutFile $setup
+        $expected = 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c'
+        $actual = (Get-FileHash -Algorithm SHA256 -Path $setup).Hash.ToLowerInvariant()
+        if ($actual -ne $expected) {
+          Write-Output "::error::innosetup-6.7.4.exe has the SHA-256 $actual, not $expected."
+          exit 1
+        }
+        $installed = Start-Process -FilePath $setup -Wait -PassThru -ArgumentList `
+          '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/ALLUSERS'
+        if ($installed.ExitCode -ne 0) {
+          Write-Output "::error::Inno Setup's installer ended with the code $($installed.ExitCode)."
+          exit 1
+        }
+
+    # Prism asks for the C23 dialect, which the image's CMake, 3.31, does not know for MSVC. Its
+    # folder comes first on the PATH of the following steps.
+    - name: Install CMake
+      shell: pwsh
+      run: |
+        $zip = Join-Path $env:RUNNER_TEMP 'cmake-4.4.2-windows-x86_64.zip'
+        $url = 'https://github.com/Kitware/CMake/releases/download/v4.4.2/cmake-4.4.2-windows-x86_64.zip'
+        Invoke-WebRequest -Uri $url -OutFile $zip
+        $expected = 'e8139d85b3813bc38833142ae1940472e9a587e9b5d2718ac1804c60f4e57a64'
+        $actual = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLowerInvariant()
+        if ($actual -ne $expected) {
+          Write-Output "::error::cmake-4.4.2-windows-x86_64.zip has the SHA-256 $actual, not $expected."
+          exit 1
+        }
+        Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP
+        $folder = Join-Path $env:RUNNER_TEMP 'cmake-4.4.2-windows-x86_64\bin'
+        & (Join-Path $folder 'cmake.exe') --version
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        Add-Content -Path $env:GITHUB_PATH -Value $folder

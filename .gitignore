@@ -1,0 +1,48 @@
+# Third-party dependencies ignored; partial fetch by scripts/fetch_deps.sh
+/third_party/
+
+# Build outputs (at every level, not only at the root; target/ at the root only)
+build*/
+/target/
+_smoke/
+*.log
+*.ninja
+.ninja_*
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+# Compiled gettext catalogues: build.rs makes them from the .po files.
+*.mo
+
+# Recordings
+*.wav
+!/fixtures/**/*.wav
+
+# Windows / editors
+Thumbs.db
+Desktop.ini
+*:Zone.Identifier
+.vs/
+.vscode/
+*.user
+
+# NAM models and this machine's projects are ignored, except the test data under fixtures/. The
+# model folders downloaded at the root hold only .nam files and so disappear entirely.
+*.nam
+!/fixtures/**/*.nam
+*.namplivi*
+!/fixtures/**/*.namplivi
+/tone3000-manifest.json
+
+# Text bodies for git and gh, acceptance-run work files,
+# and the acceptance binary, rebuilt from main.
+/.*.md
+/.*.txt
+/dist/
+
+# Packages for a tester
+/package/

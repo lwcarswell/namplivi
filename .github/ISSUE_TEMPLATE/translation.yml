@@ -1,0 +1,39 @@
+name: Report a translation error
+description: Some Namplivi text is translated wrongly.
+labels: [translation]
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - German
+        - Spanish
+        - French
+        - Italian
+        - Japanese
+        - Brazilian Portuguese
+    validations:
+      required: true
+  - type: input
+    id: text
+    attributes:
+      label: Text shown
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it appears
+      description: A menu, a dialog, an announcement, the Keyboard help (F1).
+    validations:
+      required: true
+  - type: input
+    id: proposal
+    attributes:
+      label: Proposed translation
+  - type: input
+    id: version
+    attributes:
+      label: Namplivi version
+      description: It is in Help, About Namplivi.

@@ -1,0 +1,17 @@
+# wxWidgets, wxDragon's C++ layer and Prism are built in the clone's build/ folder, which Git ignores,
+# outside target/ so that `cargo clean` keeps them. Cargo makes each path absolute from the clone's
+# root (`relative = true`).
+#
+# wxWidgets: named after the pinned wxDragon version. These are the debug folders;
+# scripts\build_release.cmd sets the release ones. The first build downloads wxWidgets' sources
+# there. A wxDragon version bump renames the folders here, in that script and in the licence check
+# of .github/workflows/release.yml.
+#
+# Prism: named after the pinned prismer version, one folder for debug and release.
+# scripts\build_prism.cmd builds it; run it first, or the link fails on a missing prism.lib. A
+# prismer bump renames the folder here and in that script.
+[env]
+WXWIDGETS_DIR = { value = "build/wx/0.9.25/debug/wxWidgets", relative = true }
+WXWIDGETS_BUILD_DIR = { value = "build/wx/0.9.25/debug/wxwidgets_cmake_build", relative = true }
+WXDRAGON_SYS_BUILD_DIR = { value = "build/wx/0.9.25/debug/wxdragon_sys_cmake_build", relative = true }
+PRISM_LIB_DIR = { value = "build/prism/0.1.7/lib", relative = true }

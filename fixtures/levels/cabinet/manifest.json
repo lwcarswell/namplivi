@@ -1,0 +1,18 @@
+{
+  "delta-48000": {
+    "path": "fixtures/levels/cabinet/delta-48000.wav",
+    "sha256": "b8475a5f3f8ca9b2964d3a609431730cdafdb941685c13a33c9a7fa8b4f3c37c",
+    "sampleRate": 48000,
+    "channels": 1,
+    "frames": 1,
+    "cabinet": true
+  },
+  "delta-44100": {
+    "path": "fixtures/levels/cabinet/delta-44100.wav",
+    "sha256": "80e5ca24ddcf574ac2dbd962016e2d003264f88ac4297194edb4cbb99e55e79c",
+    "sampleRate": 44100,
+    "channels": 1,
+    "frames": 49,
+    "cabinet": true
+  }
+}

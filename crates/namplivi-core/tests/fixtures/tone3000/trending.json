@@ -1,0 +1,50 @@
+[
+  {
+    "id": 61001,
+    "user": { "id": 1, "username": "oldschool", "display_name": null },
+    "title": "Plexi A1 only",
+    "format": "nam",
+    "license": "cc-by",
+    "models_count": 4,
+    "a1_models_count": 4,
+    "a2_models_count": 0,
+    "irs_count": 0,
+    "custom_models_count": 0,
+    "downloads_count": 900,
+    "favorites_count": 30,
+    "published_at": "2026-11-01T00:00:00.000Z",
+    "description": "A1 captures only."
+  },
+  {
+    "id": 61002,
+    "user": { "id": 2, "username": "newschool", "display_name": null },
+    "title": "Rectifier A2",
+    "format": "nam",
+    "license": "cc-by-sa",
+    "models_count": 6,
+    "a1_models_count": 0,
+    "a2_models_count": 6,
+    "irs_count": 0,
+    "custom_models_count": 0,
+    "downloads_count": 700,
+    "favorites_count": 25,
+    "published_at": "2026-11-02T00:00:00.000Z",
+    "description": "A2 captures only."
+  },
+  {
+    "id": 61003,
+    "user": { "id": 3, "username": "cabman", "display_name": "Cab Man" },
+    "title": "4x12 V30",
+    "format": "ir",
+    "license": "cco",
+    "models_count": 0,
+    "a1_models_count": 0,
+    "a2_models_count": 0,
+    "irs_count": 12,
+    "custom_models_count": 0,
+    "downloads_count": 500,
+    "favorites_count": 20,
+    "published_at": "2026-11-03T00:00:00.000Z",
+    "description": "Twelve microphone positions."
+  }
+]

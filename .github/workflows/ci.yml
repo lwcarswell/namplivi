@@ -1,0 +1,92 @@
+# Builds and tests every commit of main and every pull request: the engine and the plugin with
+# their C++ tests, then the application and its core with the Rust tests of the whole workspace.
+#
+# A pull request may come from anyone: the workflow reads the repository and nothing else. It holds
+# no secret, its token can only read, and it runs on `pull_request`, which gives a fork's code no
+# more; `pull_request_target`, which would run with this repository's rights, is never used.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# A new commit on a pull request makes its earlier run useless; on main, every commit is tested.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The image is the release's, named exactly: Visual Studio 2022 is the C++ toolchain the engine is
+# built and measured with.
+jobs:
+  test:
+    runs-on: windows-2022
+    steps:
+      # The token is not left in the checkout, where the build could read it.
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust version the repository names
+        shell: pwsh
+        run: |
+          rustup toolchain install
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          rustc --version
+
+      - name: Install GNU gettext and CMake
+        uses: ./.github/actions/setup
+
+      - name: Fetch the engine's C++ libraries
+        shell: bash
+        run: bash scripts/fetch_deps.sh
+
+      - name: Build Prism
+        shell: cmd
+        run: scripts\build_prism.cmd
+
+      # The engine, the plugin and their C++ tests, in build\cmake\Release, where the Rust tests
+      # load the engine from.
+      - name: Build the engine and the plugin
+        shell: cmd
+        run: scripts\build_engine.cmd
+
+      - name: Run the engine's and the plugin's tests
+        shell: pwsh
+        run: |
+          ctest --test-dir build/cmake/Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      # wxWidgets is the longest part of the first Rust build. Its folder is the one the Cargo
+      # configuration names, which carries the wxDragon version; with the image, it makes the key.
+      - name: Name the wxWidgets build's cache
+        id: wx
+        shell: pwsh
+        run: |
+          $config = Get-Content -Raw -Path .cargo/config.toml
+          $found = [regex]::Match($config, 'WXWIDGETS_DIR = \{ value = "([^"]+)/wxWidgets"')
+          if (-not $found.Success) {
+            Write-Output "::error::.cargo/config.toml names no WXWIDGETS_DIR folder."
+            exit 1
+          }
+          $folder = $found.Groups[1].Value
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "folder=$folder"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "key=wxwidgets-$folder-$env:ImageOS"
+
+      - name: Restore the wxWidgets build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.wx.outputs.folder }}
+          key: ${{ steps.wx.outputs.key }}
+
+      - name: Run the Rust tests
+        shell: pwsh
+        run: |
+          cargo test --workspace --locked
+          if ($LASTEXITCODE -ne 0) { exit 1 }

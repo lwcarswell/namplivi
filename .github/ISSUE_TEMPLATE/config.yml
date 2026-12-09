@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security flaw
+    url: https://github.com/thyhellcat/namplivi/security/policy
+    about: Do not report a flaw in a public issue. Follow SECURITY.md.

@@ -1,0 +1,72 @@
+{
+  "data": [
+    {
+      "id": 47176,
+      "user_id": 812,
+      "user": {
+        "id": 812,
+        "username": "tubetune",
+        "display_name": null,
+        "is_verified": false,
+        "avatar_url": null,
+        "url": "https://www.tone3000.com/tubetune"
+      },
+      "created_at": "2025-03-14T10:22:31.000Z",
+      "updated_at": "2025-03-20T08:00:00.000Z",
+      "published_at": "2025-03-15T09:00:00.000Z",
+      "title": "5150",
+      "description": "Peavey 5150, lead channel, no boost.",
+      "gear": "amp",
+      "images": null,
+      "is_public": true,
+      "links": null,
+      "format": "nam",
+      "license": "cc-by-nc",
+      "sizes": ["standard"],
+      "makes": [],
+      "tags": [],
+      "models_count": 2,
+      "a1_models_count": 1,
+      "a2_models_count": 1,
+      "irs_count": 0,
+      "custom_models_count": 0,
+      "downloads_count": 1520,
+      "favorites_count": 87,
+      "is_favorite": true,
+      "url": "https://www.tone3000.com/tones/5150-47176"
+    },
+    {
+      "id": 97208,
+      "user_id": 905,
+      "user": {
+        "id": 905,
+        "username": "amplab",
+        "display_name": "Amp Lab",
+        "is_verified": true,
+        "avatar_url": null,
+        "url": "https://www.tone3000.com/amplab"
+      },
+      "created_at": "2026-02-01T12:00:00.000Z",
+      "updated_at": "2026-02-01T12:00:00.000Z",
+      "published_at": "2026-02-02T18:30:00.000Z",
+      "title": "JCM800 Crunch",
+      "description": "Two captures of a 1987 JCM800.",
+      "gear": "amp",
+      "format": "nam",
+      "license": "t3k",
+      "models_count": 3,
+      "a1_models_count": 0,
+      "a2_models_count": 3,
+      "irs_count": 0,
+      "custom_models_count": 0,
+      "downloads_count": 40,
+      "favorites_count": 1,
+      "is_favorite": true,
+      "url": "https://www.tone3000.com/tones/jcm800-crunch-97208"
+    }
+  ],
+  "page": 1,
+  "page_size": 2,
+  "total": 3,
+  "total_pages": 2
+}

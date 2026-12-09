@@ -1,0 +1,89 @@
+{
+  "version": 6,
+  "board": {
+    "roots": [
+      {
+        "id": "2f1c6a0e-8b7d-4c3a-9e21-5d4f6a7b8c90",
+        "kind": "block",
+        "name": "Ampli \u00E9t\u00E9",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "nam",
+        "parameters": {
+          "gain.db": -6.5,
+          "nam.output.mode": 1
+        },
+        "model": {
+          "path": "models\\Clean amp.nam",
+          "sha256": "ae92a8f3a2f243debfa070f38dc9651677b2694839be50747bc16174f3e97678",
+          "assumedSampleRate": null,
+          "submodel": 1
+        },
+        "impulseResponse": {
+          "path": "ir\\Cab 4x12.wav",
+          "sha256": "0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c",
+          "sampleRate": 48000,
+          "channels": 1,
+          "frames": 4096,
+          "cabinet": true
+        }
+      },
+      {
+        "id": "dfdde14c-4051-4e12-9363-fb8c06856a5a",
+        "kind": "split",
+        "name": "Parall\u00E8le",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [
+          {
+            "id": "b68cda6a-c623-4cd5-9bdb-6a1990d24c2c",
+            "kind": "lane",
+            "name": "droite",
+            "bypassed": true,
+            "rawOutputChosen": false,
+            "children": [
+              {
+                "id": "631e079a-8992-43de-aa20-25049ccad6b1",
+                "kind": "block",
+                "name": "amp",
+                "bypassed": true,
+                "rawOutputChosen": false,
+                "children": [],
+                "processor": "nam",
+                "parameters": {},
+                "model": {
+                  "path": "D:\\Tones\\Lead.nam",
+                  "sha256": "c8577f07335f3db0d42011a02d395f40d487163b1f2d44f91b27a303de561d31",
+                  "assumedSampleRate": 48000,
+                  "submodel": null
+                },
+                "impulseResponse": null
+              }
+            ],
+            "processor": "nam",
+            "parameters": {},
+            "model": null,
+            "impulseResponse": null
+          },
+          {
+            "id": "ee3dc9c9-af20-4af6-ae2d-7dc74522c825",
+            "kind": "lane",
+            "name": "gauche",
+            "bypassed": false,
+            "rawOutputChosen": false,
+            "children": [],
+            "processor": "nam",
+            "parameters": {},
+            "model": null,
+            "impulseResponse": null
+          }
+        ],
+        "processor": "nam",
+        "parameters": {},
+        "model": null,
+        "impulseResponse": null
+      }
+    ]
+  }
+}

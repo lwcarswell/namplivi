@@ -1,0 +1,53 @@
+[package]
+name = "namplivi-core"
+description = "Domain core of Namplivi: commands, announcements, language. No interface, no platform."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+patois.workspace = true
+# The project file is JSON read and written here.
+serde_json = "=1.0.157"
+# The plugin's state package is one zlib stream, which the plugin reads with JUCE's zlib. Pure
+# Rust backend: nothing to build in C.
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
+# TONE3000's API over HTTPS. TLS through the system's own stack (SChannel on Windows),
+# with the system's certificates: these features build no TLS library and keep no certificate
+# bundle up to date. ship-shape's ureq, with rustls, still brings aws-lc-sys, a C library.
+ureq = { version = "=3.6.0", default-features = false, features = ["native-tls-no-default"] }
+# The PKCE challenge of TONE3000's sign-in, and the fingerprints of the state package's test files.
+sha2 = "=0.11.3"
+# The manual's Markdown, read by its own HTML writer: without the default features, no crate
+# beyond those ship-shape already brings.
+pulldown-cmark = { version = "=0.13.6", default-features = false }
+# Only with the `wx` feature: the type wxWidgets' stock catalogues are served through.
+wxdragon = { workspace = true, optional = true }
+# Only with the `wx` feature, and never used in the code: the build script reads wxWidgets'
+# catalogues from the source folder that wxdragon-sys's build script fills. Cargo runs the build
+# script of a direct dependency that declares `links` before this crate's, and only of a direct one.
+wxdragon-sys = { workspace = true, optional = true }
+# Only with the `test-server` feature: the test server ends a connection by a reset (`SO_LINGER`
+# at zero), which the standard library does not offer.
+socket2 = { version = "=0.6.5", optional = true }
+
+[dev-dependencies]
+# The catalogues' tests.
+patois-build.workspace = true
+# The test server is also built by this crate's own tests, without the `test-server` feature.
+socket2 = "=0.6.5"
+
+[features]
+# Test builds only: reading translated text outside `text::with_locale` panics (`text`, the
+# locale guard). `namplivi`'s dev-dependency turns it on; never a normal dependency.
+locale-guard = []
+# Tests only: `tone3000::test_server`, the local server that stands in for TONE3000. `namplivi`'s
+# dev-dependency turns it on; never a normal dependency.
+test-server = ["dep:socket2"]
+# wxWidgets' own stock strings (the OK and Cancel buttons) in the language of Namplivi: `text::init`
+# sets them up. Here and not in `namplivi`, because `patois::embed_wx_translations!` embeds the
+# languages under the calling crate's `locale/` and needs the profile its build script gives.
+# `namplivi` turns it on; the core's own tests build without it.
+wx = ["dep:wxdragon", "dep:wxdragon-sys", "patois/wx"]

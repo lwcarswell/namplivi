@@ -1,0 +1,62 @@
+{
+  "minus30": {
+    "path": "fixtures/levels/nam-output/minus30.nam",
+    "sha256": "62956a6d3c94329527490f93c16f9af4168a393217b90b84b4965066cfc84468"
+  },
+  "minus18": {
+    "path": "fixtures/levels/nam-output/minus18.nam",
+    "sha256": "f2cd95ec1af008d33cf1ebf404ef21028cfd715aa04e7cb4c0f7f5838cb45039"
+  },
+  "minus6": {
+    "path": "fixtures/levels/nam-output/minus6.nam",
+    "sha256": "74d9707f3ebcb4ca9202b01d25f25090d84a9613fe799bf3839c6bc7869fe85d"
+  },
+  "upper": {
+    "path": "fixtures/levels/nam-output/upper.nam",
+    "sha256": "88626845ce7e65873452f752bb8c97a35bf24d32ff69263788dfca9468aa7487"
+  },
+  "lower": {
+    "path": "fixtures/levels/nam-output/lower.nam",
+    "sha256": "722b3124d9b749e81566c2743ec2c0d3f9dbac061d6e0eaa16e4b1c697390f4c"
+  },
+  "too-high": {
+    "path": "fixtures/levels/nam-output/too-high.nam",
+    "sha256": "9e3da8b9b1a6fa6ed95f6150cf2e28654782b60ac712d488a1ad2dfb0ae306ba"
+  },
+  "too-low": {
+    "path": "fixtures/levels/nam-output/too-low.nam",
+    "sha256": "23fc7725f3d2dd5795916d01bcbbd5007f3fab6dacbd23f086343e79edd5d025"
+  },
+  "null": {
+    "path": "fixtures/levels/nam-output/null.nam",
+    "sha256": "f20fc4114ab5353e399766f3dd0e1f050cdabf460c1c5be506bb963e22e7f99c"
+  },
+  "absent": {
+    "path": "fixtures/levels/nam-output/absent.nam",
+    "sha256": "572e22eb0d9dba1fca7c71c730e6967c2bb90bf630327f1536e6d756878504e5"
+  },
+  "metadata-null": {
+    "path": "fixtures/levels/nam-output/metadata-null.nam",
+    "sha256": "c2d890974a800fda7cf0d8fedb05fb6f551c877a06b09b7ada1498c0f8e88922"
+  },
+  "bad-string": {
+    "path": "fixtures/levels/nam-output/bad-string.nam",
+    "sha256": "46f4df3e8015497f8cdf30d8388bc488ce63489c0cbc849a20c7fa91c979dc4d"
+  },
+  "bad-bool": {
+    "path": "fixtures/levels/nam-output/bad-bool.nam",
+    "sha256": "f5e512aca4df0eb2c2684c2cae70fedf4cab881f433b086df0089cbc618a8f7e"
+  },
+  "bad-metadata": {
+    "path": "fixtures/levels/nam-output/bad-metadata.nam",
+    "sha256": "7b31138aee01c7adfd6ebeddf0d4b4e6c3e5ab7ffc64770f0ead1781646177bd"
+  },
+  "bad-input": {
+    "path": "fixtures/levels/nam-output/bad-input.nam",
+    "sha256": "c8158b975950ff002d581d53a4aa0bb79761a1f6082af4c86d0a43ce14f75136"
+  },
+  "bad-output": {
+    "path": "fixtures/levels/nam-output/bad-output.nam",
+    "sha256": "872c811fa9cd1274bf2e7c1ee5f818e6bf9602cfc355696335fab7f027f123ac"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "data": [
+    {
+      "id": 51501,
+      "user_id": 1201,
+      "user": {
+        "id": 1201,
+        "username": "blockletter",
+        "display_name": "Block Letter Captures",
+        "is_verified": true,
+        "avatar_url": null,
+        "url": "https://www.tone3000.com/blockletter"
+      },
+      "created_at": "2025-11-02T10:00:00.000Z",
+      "updated_at": "2025-11-02T10:00:00.000Z",
+      "published_at": "2025-11-03T08:15:00.000Z",
+      "title": "5150 Block Letter",
+      "description": "Original 5150, lead channel, gain 3 to 9.",
+      "gear": "amp",
+      "images": null,
+      "is_public": true,
+      "links": null,
+      "format": "nam",
+      "license": "cc-by",
+      "sizes": ["standard", "lite"],
+      "makes": ["Peavey 5150"],
+      "tags": [],
+      "models_count": 4,
+      "a1_models_count": 0,
+      "a2_models_count": 4,
+      "irs_count": 0,
+      "custom_models_count": 0,
+      "downloads_count": 8812,
+      "favorites_count": 340,
+      "is_favorite": false,
+      "url": "https://www.tone3000.com/tones/5150-block-letter-51501"
+    },
+    {
+      "id": 51502,
+      "user_id": 1202,
+      "user": {
+        "id": 1202,
+        "username": "redchannel",
+        "display_name": null,
+        "is_verified": false,
+        "avatar_url": null,
+        "url": "https://www.tone3000.com/redchannel"
+      },
+      "created_at": "2024-06-10T10:00:00.000Z",
+      "updated_at": "2024-06-10T10:00:00.000Z",
+      "published_at": "2024-06-11T19:40:00.000Z",
+      "title": "5150 III Red",
+      "description": "Red channel, A1 captures only.",
+      "gear": "amp",
+      "format": "nam",
+      "license": "t3k",
+      "models_count": 2,
+      "a1_models_count": 2,
+      "a2_models_count": 0,
+      "irs_count": 0,
+      "custom_models_count": 0,
+      "downloads_count": 410,
+      "favorites_count": 12,
+      "url": "https://www.tone3000.com/tones/5150-iii-red-51502"
+    }
+  ],
+  "page": 1,
+  "page_size": 25,
+  "total": 2,
+  "total_pages": 1
+}

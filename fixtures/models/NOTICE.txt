@@ -1,0 +1,16 @@
+These fixtures derive from the example models of NAM Core 0.6.1, found in
+third_party/NeuralAmpModelerCore-0.6.1/example_models/, each changed so that the engine refuses it.
+NAM Core is published under the MIT licence, whose text is in THIRD-PARTY-LICENSES.txt
+under "NAM Core".
+
+empty-dilations-wavenet.nam: from wavenet.nam
+empty-prelu-wavenet.nam: from wavenet.nam
+invalid-lstm-hidden_size--1.nam: from lstm.nam
+invalid-lstm-hidden_size-0.nam: from lstm.nam
+invalid-lstm-num_layers--1.nam: from lstm.nam
+invalid-lstm-num_layers-0.nam: from lstm.nam
+invalid-wavenet-channels--1.nam: from wavenet.nam
+invalid-wavenet-channels-0.nam: from wavenet.nam
+invalid-wavenet-groups-zero.nam: from wavenet.nam
+truncated-lstm.nam: from lstm.nam
+truncated-wavenet.nam: from wavenet.nam

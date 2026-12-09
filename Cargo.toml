@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["crates/namplivi-core", "crates/namplivi"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+# Where the source code is published; About reads it here.
+repository = "https://github.com/thyhellcat/namplivi"
+publish = false
+
+[workspace.dependencies]
+# gettext catalogues, embedded at build time.
+patois = "=0.3.3"
+# Compiles the catalogues with msgfmt, makes the template with xgettext, lints both.
+patois-build = "=0.1.21"
+# The window toolkit, over wxWidgets' native controls. Exact: another version may change what a
+# screen reader hears. A version bump also renames the shared wxWidgets folder in .cargo/config.toml
+# and scripts/build_release.cmd.
+wxdragon = { version = "=0.9.25", default-features = false }
+# wxDragon's native layer, the one wxdragon already builds, at the same version: a second copy would
+# clash on its `links`. Named only so that namplivi-core's build script runs after its own.
+wxdragon-sys = { version = "=0.9.25", default-features = false }
+
+# Namplivi's own updates: the question to GitHub's releases, the dialogs, the download, the minisign
+# verification and the silent installation. Exact: its flow's undocumented ends are read from its
+# code (`platform::updates`).
+ship-shape = "=0.6.1"

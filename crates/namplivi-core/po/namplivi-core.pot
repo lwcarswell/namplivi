@@ -1,0 +1,3354 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the namplivi-core package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: namplivi-core 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 13:43+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Namplivi, version {0}."
+msgstr ""
+
+msgid "A guitar pedalboard built on Neural Amp Modeler, driven from the keyboard with a screen reader."
+msgstr ""
+
+msgid "Licence: GNU Affero General Public License, version 3 or later."
+msgstr ""
+
+msgid "Source code: {0}"
+msgstr ""
+
+msgid "TONE3000 is the service where Namplivi finds and downloads tones; the noise gate is a port of the TONE3000 plugin's."
+msgstr ""
+
+#. TRANSLATORS: {0} and {1} are file names.
+msgid "Licence texts: {0} and {1}, in Namplivi's folder and in its plugin."
+msgstr ""
+
+msgid "Built into Namplivi, its engine and its plugin, under their own licences:"
+msgstr ""
+
+msgid "About Namplivi"
+msgstr ""
+
+msgid "Configured ASIO driver absent: {0}. Choose another one in Audio configuration."
+msgstr ""
+
+msgid "No ASIO driver installed. Install your audio interface's driver, or failing that FlexASIO or ASIO4ALL, then choose it in Audio configuration."
+msgstr ""
+
+msgid "Preparing the audio chain…"
+msgstr ""
+
+msgid "Chain applied; audio started."
+msgstr ""
+
+msgid "Audio stopped."
+msgstr ""
+
+msgid "An audio operation is already in progress."
+msgstr ""
+
+msgid "Audio configuration applied."
+msgstr ""
+
+msgid "Audio fault. Output muted."
+msgstr ""
+
+msgid "Emergency mute enabled. Explicit resume required."
+msgstr ""
+
+msgid "Sound restored."
+msgstr ""
+
+msgid "The system mute shortcut {0} is unavailable. Use Emergency mute from the menu or palette. Another application may intercept this shortcut even in this window."
+msgstr ""
+
+msgid "Audio muted. Error: {0}"
+msgstr ""
+
+msgid "Audio engine unavailable: {0}"
+msgstr ""
+
+msgid "Audio devices unavailable: {0}"
+msgstr ""
+
+msgid "Audio driver interrupted: {0} The sound will come back by itself."
+msgstr ""
+
+msgid "Audio driver back; the sound resumes."
+msgstr ""
+
+msgid "Audio driver back; output still muted."
+msgstr ""
+
+msgid "Audio driver settings changed: {0} Hz, {1} samples."
+msgstr ""
+
+msgid "Waiting for the audio driver to come back."
+msgstr ""
+
+msgid "Audio driver reset; settings unchanged."
+msgstr ""
+
+msgid "Select a block of the chain."
+msgstr ""
+
+msgid "This block is not a NAM block."
+msgstr ""
+
+msgid "This block has no impulse response."
+msgstr ""
+
+msgid "Select a lane of a parallel section."
+msgstr ""
+
+msgid "Not signed in to TONE3000."
+msgstr ""
+
+msgid "An update check is already under way."
+msgstr ""
+
+msgid "This copy of Namplivi does not look for updates."
+msgstr ""
+
+msgid "NAM"
+msgstr ""
+
+msgid "Boost"
+msgstr ""
+
+msgid "Delay"
+msgstr ""
+
+msgid "Reverb"
+msgstr ""
+
+msgid "Compressor"
+msgstr ""
+
+msgid "Noise gate"
+msgstr ""
+
+msgid "Convolution"
+msgstr ""
+
+msgid "The Namplivi plugin (protocol {0}) cannot link to this application (protocol {1}): install the plugin and the application at the same version."
+msgstr ""
+
+msgid "The instance keeps its previous chain."
+msgstr ""
+
+msgid "The instance's chain could not be read: its tab does not open."
+msgstr ""
+
+msgid "Ctrl"
+msgstr ""
+
+msgid "Alt"
+msgstr ""
+
+msgid "Shift"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Space"
+msgstr ""
+
+msgid "Enter"
+msgstr ""
+
+msgid "Escape"
+msgstr ""
+
+msgid "Tab"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "End"
+msgstr ""
+
+msgid "Page Up"
+msgstr ""
+
+msgid "Page Down"
+msgstr ""
+
+msgid "Insert"
+msgstr ""
+
+msgid "Caps Lock"
+msgstr ""
+
+msgid "numeric keypad"
+msgstr ""
+
+msgid "Compact settings on."
+msgstr ""
+
+msgid "Compact settings off."
+msgstr ""
+
+msgid "Block {0}, of type {1}."
+msgstr ""
+
+msgid "Its keys: {0}."
+msgstr ""
+
+msgid "{0}, also outside the window"
+msgstr ""
+
+msgid "Available."
+msgstr ""
+
+msgid "Unavailable."
+msgstr ""
+
+msgid "Invalid IR WAV: RIFF PCM 16/24/32 or float32, 1–2 channels, 8–192 kHz, up to {0} seconds and {1} MiB required."
+msgstr ""
+
+msgid "Impulse response set on the block: {0}. {1} Hz, {2} channels, {3} second(s)."
+msgstr ""
+
+msgid ""
+"File: {0}\n"
+"Sample rate: {1} Hz\n"
+"Channels: {2}\n"
+"Duration: {3} second(s)\n"
+"SHA-256 fingerprint: {4}"
+msgstr ""
+
+msgid "Impulse response removed from the block."
+msgstr ""
+
+msgid "Detailed journal on."
+msgstr ""
+
+msgid "Detailed journal off."
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+msgid "This processor does not support the AVX2 instructions Namplivi needs. Namplivi cannot run on this computer."
+msgstr ""
+
+msgid "Outside the menus"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Shortcut"
+msgstr ""
+
+#. TRANSLATORS: A decimal number: {0} is the whole part, {1} the fraction. Write the decimal
+#. separator of the language.
+msgid "{0}.{1}"
+msgstr ""
+
+msgid "Digital silence"
+msgstr ""
+
+msgid "Unknown, no usable measurement"
+msgstr ""
+
+msgid "No request admitted."
+msgstr ""
+
+msgid "Waiting for the audio window to begin."
+msgstr ""
+
+msgid "Measurement in progress."
+msgstr ""
+
+msgid "Measurement window completed. Review each point’s availability separately."
+msgstr ""
+
+msgid "Measurement cancelled; the full window is not valid."
+msgstr ""
+
+msgid "Measurement unavailable."
+msgstr ""
+
+msgid "Cancellation requested."
+msgstr ""
+
+msgid "Another request replaced this measurement."
+msgstr ""
+
+msgid "The chain structure changed."
+msgstr ""
+
+msgid "Published parameters changed."
+msgstr ""
+
+msgid "The engine was stopped."
+msgstr ""
+
+msgid "Audio configuration changed."
+msgstr ""
+
+msgid "The device changed."
+msgstr ""
+
+msgid "The device reported a fault."
+msgstr ""
+
+msgid "A non-finite value was observed."
+msgstr ""
+
+msgid "Processing encountered a fault."
+msgstr ""
+
+msgid "The input source is unavailable."
+msgstr ""
+
+msgid "The sample counter limit was reached."
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Offline rendering"
+msgstr ""
+
+msgid "Plugin host"
+msgstr ""
+
+msgid "Engine input: original source"
+msgstr ""
+
+msgid "NAM input after input gain"
+msgstr ""
+
+msgid "Block output after IR and output volume, before mixing and protection"
+msgstr ""
+
+msgid "Point available."
+msgstr ""
+
+msgid "Block or route bypassed."
+msgstr ""
+
+msgid "No model prepared."
+msgstr ""
+
+msgid "Input unavailable."
+msgstr ""
+
+msgid "Point not observed."
+msgstr ""
+
+msgid "Incomplete observation."
+msgstr ""
+
+msgid "The measurement covers two seconds actually processed, including transitions in progress. Without observed samples, no measurement is available. The text remains stable during collection."
+msgstr ""
+
+msgid "Each channel is described separately. Peak is the largest observed magnitude; RMS is the square root of the mean square. dBFS equals 20 × log10(amplitude), with 1 representing 0 dBFS. Zero with observed samples means digital silence; no samples means unknown level. Non-finite values outside the common prefix were actually observed but provide no value for an unreached channel. A count of values ≥ 1 is not evidence of analog clipping. These data do not calibrate the interface or propose a target or automatic gain."
+msgstr ""
+
+msgid "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and Shift+Tab move through controls. F1 explains the values. The measurement never adjusts gain automatically."
+msgstr ""
+
+msgid "Source: {0}. Effective sample rate: {1} Hz."
+msgstr ""
+
+msgid "Observed samples per channel: {0}, from a target of {1}. First sample: {2}."
+msgstr ""
+
+msgid "Any values below describe only the observed part. They are not a valid two-second result."
+msgstr ""
+
+msgid "No channel observed."
+msgstr ""
+
+msgid "Mono channel"
+msgstr ""
+
+msgid "Left channel"
+msgstr ""
+
+msgid "Right channel"
+msgstr ""
+
+msgid "{0}. Finite samples: {1}. Peak: {2}. RMS level: {3}. Values with magnitude at least 1: {4}. Non-finite values: {5}. Non-finite values seen outside the common prefix: {6}."
+msgstr ""
+
+msgid "Request {0}. Block: {1}. Prepared NAM hash: {2}."
+msgstr ""
+
+msgid "Configuration revision {0}; structure {1}; parameter sequence {2}."
+msgstr ""
+
+msgid "Ready to request a measurement from the already open engine. Choose Measure two seconds."
+msgstr ""
+
+msgid "Engine stopped. Start audio with its usual commands before requesting a measurement. This window does not start it."
+msgstr ""
+
+msgid "A load is in progress. Wait for it to finish, then choose Measure two seconds."
+msgstr ""
+
+msgid "Engine data do not yet match the current request. Wait, then choose Measure two seconds."
+msgstr ""
+
+msgid "Select a NAM block to request a measurement."
+msgstr ""
+
+msgid "Request cancelled."
+msgstr ""
+
+msgid "The measurement could not be obtained: {0}"
+msgstr ""
+
+msgid "the selection changed"
+msgstr ""
+
+msgid "the chain or its settings changed"
+msgstr ""
+
+msgid "audio state or configuration changed"
+msgstr ""
+
+msgid "Numeric measurement completed for {0}. The result can be reviewed in the meter window."
+msgstr ""
+
+msgid "Historical result. It does not describe the current context: {0}"
+msgstr ""
+
+msgid "State: {0}."
+msgstr ""
+
+msgid "running"
+msgstr ""
+
+msgid "muted or stopped"
+msgstr ""
+
+msgid "Driver: {0}, {1}."
+msgstr ""
+
+msgid "Resampling boundary: active. Added delay: {0} samples, {1} ms."
+msgstr ""
+
+msgid "Resampling boundary: inactive. Added delay: {0} samples, {1} ms."
+msgstr ""
+
+msgid "Total reported latency: {0} ms, that is {1} samples: driver input {2}, driver output {3}, engine {4}. This is not a measured round trip."
+msgstr ""
+
+msgid "Input peak: {0}; output: {1}."
+msgstr ""
+
+msgid "Last callback load: {0}; maximum: {1}. Overruns: {2}."
+msgstr ""
+
+msgid "Faults: {0}. Allocations or deallocations observed during rendering: {1}."
+msgstr ""
+
+msgid "Applied audio revision: {0}."
+msgstr ""
+
+msgid "No model assigned to the selected block."
+msgstr ""
+
+msgid "Assumed sample rate: {0} Hz."
+msgstr ""
+
+msgid "Sample rate declared by the file."
+msgstr ""
+
+msgid ""
+"Selected model: {0}\n"
+"SHA-256: {1}\n"
+"{2}"
+msgstr ""
+
+msgid "Audio not configured."
+msgstr ""
+
+msgid "Device sample rate: {0} Hz. Chain sample rate: {1} Hz."
+msgstr ""
+
+msgid "Effective period: {0} samples. Processing block: {1} samples."
+msgstr ""
+
+msgid "Host: {0}."
+msgstr ""
+
+msgid "Track: {0}."
+msgstr ""
+
+msgid "Host sample rate: {0} Hz. Chain sample rate: {1} Hz."
+msgstr ""
+
+msgid "Delay announced to the host: {0} samples, {1} ms."
+msgstr ""
+
+msgid ""
+"File: {0}\n"
+"Name: {1}\n"
+"Author: {2}\n"
+"Architecture: {3}\n"
+"Format version: {4}\n"
+"Size: {5}\n"
+"Expected sample rate: {6}\n"
+"Declared loudness: {7}\n"
+"Declared input level: {8}\n"
+"Declared output level: {9}\n"
+"SHA-256 fingerprint: {10}"
+msgstr ""
+
+msgid "Size {0} of {1} — the largest, {2} weights"
+msgstr ""
+
+msgid "Size {0} of {1} — reduced, {2} weights"
+msgstr ""
+
+msgid "Single size"
+msgstr ""
+
+#. TRANSLATORS: A whole number's thousands: {0} is what comes before, {1} the next three
+#. digits. Write the thousands separator of the language.
+msgid "{0},{1}"
+msgstr ""
+
+msgid "Declared sample rate: {0} Hz."
+msgstr ""
+
+msgid "Model set on the block: {0}. {1}"
+msgstr ""
+
+msgid "Size {0} of {1}."
+msgstr ""
+
+msgid "This model does not declare its sample rate. Try it at {0} Hz? This agreement is remembered only for this content and this sample rate."
+msgstr ""
+
+msgid "This model declares {0} Hz. It is not loaded: the chain runs at {1} Hz and a model never plays at another sample rate than its own."
+msgstr ""
+
+msgid "{0} — unreadable file"
+msgstr ""
+
+msgid ""
+"Unreadable file\n"
+"{0}\n"
+"{1}"
+msgstr ""
+
+msgid "Models: {0} results"
+msgstr ""
+
+msgid "Impulse responses: {0} results"
+msgstr ""
+
+msgid "No results. Change the search."
+msgstr ""
+
+msgid "selected setting"
+msgstr ""
+
+msgid "Go to this block in the chain. Its identity and the structure stay unchanged."
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "No settings available for this block."
+msgstr ""
+
+msgid "Results: {0}."
+msgstr ""
+
+msgid "Search palette"
+msgstr ""
+
+msgid "> commands; @ blocks; # settings of the selected block; ? help. Down or Tab: the results; Enter: open or run; F1: help on the selected result; Escape: back."
+msgstr ""
+
+msgid "decibels"
+msgstr ""
+
+msgid "decibels full scale"
+msgstr ""
+
+msgid "milliseconds"
+msgstr ""
+
+msgid "percent"
+msgstr ""
+
+msgid "Sets the lane's level in the mix of its parallel section."
+msgstr ""
+
+msgid "Sets how much the boost raises the level, to push what follows it."
+msgstr ""
+
+msgid "Sets how hard the signal drives the model: the more gain, the more saturation."
+msgstr ""
+
+msgid "Sets the block's level after the model and its impulse response, to match it with the other blocks."
+msgstr ""
+
+msgid "Raises or lowers the low frequencies of the model's sound."
+msgstr ""
+
+msgid "Raises or lowers the middle frequencies of the model's sound."
+msgstr ""
+
+msgid "Raises or lowers the high frequencies of the model's sound."
+msgstr ""
+
+msgid "Raw plays the model at the level it was recorded at; Normalized brings its loudness to a common level, so that models can be compared."
+msgstr ""
+
+msgid "Sets the boost's character: Clean only raises the level; Treble cuts the bass and Middle stresses the middle frequencies, both saturating softly."
+msgstr ""
+
+msgid "Sets the time between a note and its echo."
+msgstr ""
+
+msgid "Sets how much of each echo comes back as a new one: the more, the longer the repeats last."
+msgstr ""
+
+msgid "Sets the balance between the original sound and the echoes: at the minimum the original alone, at the maximum the echoes alone."
+msgstr ""
+
+msgid "Chooses how the echoes use the two sides: Normal leaves the sound where it is; Ping-pong sends the echoes from one side to the other; Offset delays one side a little more than the other."
+msgstr ""
+
+msgid "Sets how far apart the echoes of the two sides sit, in Ping-pong and Offset: at the minimum they meet in the middle."
+msgstr ""
+
+msgid "In Ping-pong, starts the echoes on the right instead of the left."
+msgstr ""
+
+msgid "In Offset, sets how much later the echo of one side comes than the other's: a little widens the echo, more splits it in two."
+msgstr ""
+
+msgid "In Offset, makes the echo on the right come first instead of the one on the left."
+msgstr ""
+
+msgid "Chooses the character of the reverb: digital, a room, a plate or a spring."
+msgstr ""
+
+msgid "Sets how long the reverb lasts."
+msgstr ""
+
+msgid "Sets how fast the high frequencies fade in the reverb: the more, the darker it sounds."
+msgstr ""
+
+msgid "Sets the balance between the original sound and the reverb."
+msgstr ""
+
+msgid "Sets how far the reverb spreads to the left and right: at the minimum it stays in the centre; the original sound does not move."
+msgstr ""
+
+msgid "Chooses between a pedal compressor, with a few simple settings, and a studio compressor, with all of them; the settings that follow change with it, and each type keeps its values."
+msgstr ""
+
+msgid "Sets how much the compressor evens out the level and holds the notes."
+msgstr ""
+
+msgid "Fast catches the start of each note; Slow lets the attack of the pick through."
+msgstr ""
+
+msgid "Sets the balance between the original sound and the compressed one."
+msgstr ""
+
+msgid "Sets the compressor's output level, to make up for the level the compression takes away."
+msgstr ""
+
+msgid "Sets the threshold, the ratio, the attack, the release and the output gain at once from a profile; changing one of them by hand makes it Custom settings."
+msgstr ""
+
+msgid "Sets the level above which the compressor starts lowering the sound."
+msgstr ""
+
+msgid "Sets how strongly the level over the threshold is reduced: at 4, 4 dB over the threshold come out as 1 dB."
+msgstr ""
+
+msgid "Sets how fast the compressor reacts once the level goes over the threshold."
+msgstr ""
+
+msgid "Sets how fast the compressor lets go once the level falls back under the threshold."
+msgstr ""
+
+msgid "Raises or lowers the level after the compression, to make up for the level it takes away."
+msgstr ""
+
+msgid "Sets the level the signal must reach for the gate to open; under it, the gate closes and silences the noise."
+msgstr ""
+
+msgid "Sets how fast the gate closes once the signal falls under the threshold."
+msgstr ""
+
+msgid "Sets how long the gate stays open after the signal falls under the threshold, so that the ends of notes are not cut."
+msgstr ""
+
+msgid "Sets how much the gate lowers the sound while it is closed."
+msgstr ""
+
+msgid "Raises or lowers the level of the impulse response alone; the original sound does not change."
+msgstr ""
+
+msgid "Sets the balance between the original sound and the impulse response: at the minimum the original alone, at the maximum the response alone."
+msgstr ""
+
+msgid "At the centre, both sides play at full volume. Towards one side, the other side gets quieter, down to silence at 100%. The lane's stereo sound is kept. {0} and {1} move it from the chain, {2} brings it back to the centre."
+msgstr ""
+
+msgid "Turns the lane's waveform upside down, for two lanes that cancel each other out."
+msgstr ""
+
+msgid "Silences this lane without removing it."
+msgstr ""
+
+msgid "Silences the lanes of the section that are not in solo."
+msgstr ""
+
+msgid "Delays the lane's sound, to shift it against the other lanes."
+msgstr ""
+
+msgid "Delays the faster lanes so that all the lanes of the section stay in time with each other."
+msgstr ""
+
+#. TRANSLATORS: A model of a tone: {0} is its name, {1} its NAM size, such as
+#. "standard" or "lite", as TONE3000 gives it.
+#. TRANSLATORS: A row of the list of tones for a tone on the disk: {0} is its row, {1}
+#. how much of it was downloaded.
+msgid "{0}, {1}"
+msgstr ""
+
+msgid "Lane volume"
+msgstr ""
+
+msgid "Input gain"
+msgstr ""
+
+msgid "Bass"
+msgstr ""
+
+msgid "Middle"
+msgstr ""
+
+msgid "Treble"
+msgstr ""
+
+msgid "NAM output mode"
+msgstr ""
+
+msgid "Output volume"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Feedback"
+msgstr ""
+
+msgid "Mix"
+msgstr ""
+
+#. TRANSLATORS: How a delay places its echoes: Normal, Ping-pong or Offset.
+msgid "Mode"
+msgstr ""
+
+msgid "First echo on the right"
+msgstr ""
+
+#. TRANSLATORS: In a delay's Offset mode, how much later one side's echo comes.
+msgid "Spread"
+msgstr ""
+
+msgid "Right side ahead"
+msgstr ""
+
+msgid "Decay"
+msgstr ""
+
+msgid "High-frequency damping"
+msgstr ""
+
+#. TRANSLATORS: The stereo width of a reverb's tail, or how far apart a delay's echoes
+#. sit between left and right, in percent.
+msgid "Width"
+msgstr ""
+
+#. TRANSLATORS: The kind of a reverb block (Digital, Room, Plate or Spring), of a boost
+#. (Clean, Treble or Middle), or of a compressor (Pedal or Studio).
+msgid "Type"
+msgstr ""
+
+#. TRANSLATORS: The compressor's list of profiles: Custom settings, Light, Sustain, Squash, Limiter.
+msgid "Preset"
+msgstr ""
+
+msgid "Threshold"
+msgstr ""
+
+msgid "Ratio"
+msgstr ""
+
+msgid "Attack"
+msgstr ""
+
+#. TRANSLATORS: How long a pedal compressor holds a note, from 0 to 10.
+msgid "Sustain"
+msgstr ""
+
+#. TRANSLATORS: A pedal compressor's output volume, or the volume of a convolution
+#. block's impulse response.
+msgid "Level"
+msgstr ""
+
+msgid "Release"
+msgstr ""
+
+msgid "Hold"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+msgid "Output gain"
+msgstr ""
+
+#. TRANSLATORS: A lane's place between left and right, the word a mixing desk uses.
+msgid "Pan"
+msgstr ""
+
+msgid "Invert polarity"
+msgstr ""
+
+msgid "Mute this lane"
+msgstr ""
+
+msgid "Solo this lane"
+msgstr ""
+
+msgid "Lane delay"
+msgstr ""
+
+msgid "Compensate latency differences"
+msgstr ""
+
+msgid "Raw"
+msgstr ""
+
+msgid "Normalized"
+msgstr ""
+
+#. TRANSLATORS: A boost's type: Clean only raises the level, as the gain block did.
+msgid "Clean"
+msgstr ""
+
+#. TRANSLATORS: A delay's modes. Normal leaves the sound where it is; Ping-pong sends
+#. the echoes from one side to the other; Offset delays one side more than the other.
+msgid "Normal"
+msgstr ""
+
+msgid "Ping-pong"
+msgstr ""
+
+msgid "Offset"
+msgstr ""
+
+#. TRANSLATORS: The four kinds of reverb; Digital is the one it always had.
+msgid "Digital"
+msgstr ""
+
+msgid "Room"
+msgstr ""
+
+msgid "Plate"
+msgstr ""
+
+msgid "Spring"
+msgstr ""
+
+#. TRANSLATORS: A compressor's types: Pedal has a pedal's few settings (sustain,
+#. attack, mix, level); Studio those of a studio compressor (threshold, ratio, times).
+#. TRANSLATORS: A category of gear on TONE3000: an effect pedal.
+msgid "Pedal"
+msgstr ""
+
+msgid "Studio"
+msgstr ""
+
+#. TRANSLATORS: The compressor's presets. Custom settings: the values set by hand. Light smooths
+#. a clean sound; Sustain holds the notes; Squash compresses hard (funk, country);
+#. Limiter only holds back the peaks.
+msgid "Custom settings"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Squash"
+msgstr ""
+
+msgid "Limiter"
+msgstr ""
+
+#. TRANSLATORS: A pedal compressor's attack, the feminine "attaque" in French: Slow lets
+#. the pick through.
+msgid "Fast"
+msgstr ""
+
+msgid "Slow"
+msgstr ""
+
+msgid "Enter a value between {0} and {1}. The unit is optional."
+msgstr ""
+
+msgid "{0}% left"
+msgstr ""
+
+msgid "{0}% right"
+msgstr ""
+
+#. TRANSLATORS: A lane's pan in the middle, between left and right.
+msgid "Centre"
+msgstr ""
+
+#. TRANSLATORS: The letter typed before or after a pan's percentage for the left side, as
+#. "25 l" or "l25".
+msgid "l"
+msgstr ""
+
+#. TRANSLATORS: The letter typed before or after a pan's percentage for the right side.
+msgid "r"
+msgstr ""
+
+msgid "{0}: {1}."
+msgstr ""
+
+#. TRANSLATORS: A lane's name, then its pan, which a pan command left where it was.
+msgid "{0}: {1}, no change."
+msgstr ""
+
+msgid "Up and Down change the value by {0}; Page Up and Page Down by {1}. The limits go from {2} to {3}. Type an exact value, the unit optional, then Enter. Holding a key makes one change, undone in one step."
+msgstr ""
+
+msgid "Space turns this setting on or off."
+msgstr ""
+
+msgid "Up and Down choose a value; Alt+Down opens the list."
+msgstr ""
+
+msgid "Each change can be undone: Ctrl+Z and Ctrl+Y undo and redo it when no typed text waits. Tab and Shift+Tab: the other settings, then the journal or the chain. Escape goes back to the block."
+msgstr ""
+
+msgid "{0}, from {1} to {2}. Up and Down change it by {3}, Page Up and Page Down by {4}; Home and End go to its limits."
+msgstr ""
+
+msgid "{0}. Up ticks it, Down clears it."
+msgstr ""
+
+msgid "{0}. Up and Down go through its values; Home and End go to the first and the last."
+msgstr ""
+
+msgid "Left and Right: the other settings. Escape goes back to the block."
+msgstr ""
+
+msgid "No NAM model is set on this block."
+msgstr ""
+
+msgid "The model does not give its reference loudness."
+msgstr ""
+
+msgid "The normalization correction falls outside −60 to +60 dB."
+msgstr ""
+
+msgid "Normalized is unavailable: {0}"
+msgstr ""
+
+msgid "Played without a declared sample rate, at {0} Hz. Loading it asks for your agreement."
+msgstr ""
+
+msgid "Preview silent: {0}"
+msgstr ""
+
+msgid "No NAM block with a model comes before this block: only the whole chain can be heard."
+msgstr ""
+
+msgid "The block has no model: only the whole chain can be heard."
+msgstr ""
+
+msgid "Preview: {0}."
+msgstr ""
+
+msgid "Preview of {0} silent: {1}"
+msgstr ""
+
+msgid "Pre&view"
+msgstr ""
+
+msgid "When checked, the selected file is heard at once in place of the block's, until it is loaded or the window is cancelled. Unchecked, the arrows play nothing."
+msgstr ""
+
+msgid "Listen &alone"
+msgstr ""
+
+msgid "When checked, the block is heard by itself, with the file tried, its settings and its impulse response, without the rest of the chain. Unchecked, the whole chain is heard."
+msgstr ""
+
+msgid "The file could not be read: {0}"
+msgstr ""
+
+msgid "The project exceeds the size limit of 8 MB."
+msgstr ""
+
+msgid "This project comes from a later version of Namplivi, whose format this one does not know."
+msgstr ""
+
+msgid "this file is damaged or is not a Namplivi project."
+msgstr ""
+
+msgid "The chain was not saved: {0}"
+msgstr ""
+
+msgid "Project not opened: {0} The open chain is unchanged."
+msgstr ""
+
+msgid "Chain opened."
+msgstr ""
+
+msgid "Chain opened. Models will be checked again when starting."
+msgstr ""
+
+msgid "New chain."
+msgstr ""
+
+msgid "Chain saved: {0}."
+msgstr ""
+
+msgid "Save changes to the chain before continuing?"
+msgstr ""
+
+msgid "Namplivi chain (*.namplivi)|*.namplivi|All files (*.*)|*.*"
+msgstr ""
+
+msgid "{0} already exists. Replace it?"
+msgstr ""
+
+msgid "Settings not saved: the application's folder is unknown."
+msgstr ""
+
+msgid "Settings not saved: {0}"
+msgstr ""
+
+msgid "Agreement not saved: the application's folder is unknown. It holds until the application closes."
+msgstr ""
+
+msgid "Agreement not saved: {0} It holds until the application closes."
+msgstr ""
+
+msgid "Average of both channels"
+msgstr ""
+
+msgid "Left only"
+msgstr ""
+
+msgid "Right only"
+msgstr ""
+
+msgid "Dual mono"
+msgstr ""
+
+msgid "The DAW holds this instance's sound: starting, stopping and audio devices are set in the DAW."
+msgstr ""
+
+msgid "Chain opened in the instance."
+msgstr ""
+
+msgid "Instance closed: {0}."
+msgstr ""
+
+msgid "There is no tab {0}."
+msgstr ""
+
+msgid "The local tab does not close."
+msgstr ""
+
+msgid "Local"
+msgstr ""
+
+msgid "{0} (local)"
+msgstr ""
+
+msgid "{0} ({1})"
+msgstr ""
+
+msgid "Instance {0}"
+msgstr ""
+
+msgid "&New chain"
+msgstr ""
+
+msgid "&Open a chain…"
+msgstr ""
+
+msgid "&Save the chain"
+msgstr ""
+
+msgid "Save &as…"
+msgstr ""
+
+msgid "&Browse TONE3000…"
+msgstr ""
+
+msgid "Sign out of &TONE3000"
+msgstr ""
+
+msgid "Open the &models folder"
+msgstr ""
+
+msgid "Open the &impulse responses folder"
+msgstr ""
+
+msgid "&Folders…"
+msgstr ""
+
+msgid "E&xit"
+msgstr ""
+
+msgid "&Add a block…"
+msgstr ""
+
+msgid "Add a &boost…"
+msgstr ""
+
+msgid "Add a dela&y…"
+msgstr ""
+
+msgid "Add a re&verb…"
+msgstr ""
+
+msgid "Add a c&ompressor…"
+msgstr ""
+
+msgid "Add a &noise gate…"
+msgstr ""
+
+msgid "Add a &convolution…"
+msgstr ""
+
+msgid "Add &in parallel…"
+msgstr ""
+
+msgid "Move to previous &lane"
+msgstr ""
+
+msgid "Move to ne&xt lane"
+msgstr ""
+
+msgid "&Rename…"
+msgstr ""
+
+msgid "Move &up"
+msgstr ""
+
+msgid "Move &down"
+msgstr ""
+
+msgid "Du&plicate"
+msgstr ""
+
+msgid "&Bypass / enable"
+msgstr ""
+
+msgid "De&lete"
+msgstr ""
+
+msgid "&Undo"
+msgstr ""
+
+msgid "R&edo"
+msgstr ""
+
+msgid "&Copy"
+msgstr ""
+
+msgid "Cu&t"
+msgstr ""
+
+msgid "Pa&ste"
+msgstr ""
+
+msgid "Audio &configuration…"
+msgstr ""
+
+msgid "Start &or stop audio"
+msgstr ""
+
+msgid "Choose the block's NAM &model…"
+msgstr ""
+
+msgid "Choose an im&pulse response…"
+msgstr ""
+
+msgid "Remo&ve the impulse response"
+msgstr ""
+
+msgid "NAM &numeric meter…"
+msgstr ""
+
+msgid "&Compact settings"
+msgstr ""
+
+msgid "Pan lef&t"
+msgstr ""
+
+msgid "Pan &right"
+msgstr ""
+
+msgid "Centre p&an"
+msgstr ""
+
+msgid "&Emergency mute"
+msgstr ""
+
+msgid "&Audio and model status…"
+msgstr ""
+
+msgid "&Keyboard help"
+msgstr ""
+
+msgid "&Search palette…"
+msgstr ""
+
+msgid "&Journal"
+msgstr ""
+
+msgid "&Detailed journal"
+msgstr ""
+
+msgid "Open the &log folder"
+msgstr ""
+
+msgid "Check for &updates…"
+msgstr ""
+
+msgid "&About Namplivi"
+msgstr ""
+
+msgid "&Manual"
+msgstr ""
+
+msgid "&Next tab"
+msgstr ""
+
+msgid "&Previous tab"
+msgstr ""
+
+msgid "Tab &{0}"
+msgstr ""
+
+msgid "&Close tab"
+msgstr ""
+
+msgid "Announcements: &Minimal"
+msgstr ""
+
+msgid "Announcements: &Normal"
+msgstr ""
+
+msgid "&Minimal"
+msgstr ""
+
+msgid "&Normal"
+msgstr ""
+
+msgid "&File"
+msgstr ""
+
+msgid "&Edit"
+msgstr ""
+
+msgid "Chai&n"
+msgstr ""
+
+msgid "&Block"
+msgstr ""
+
+msgid "&Audio"
+msgstr ""
+
+msgid "&TONE3000"
+msgstr ""
+
+msgid "&View"
+msgstr ""
+
+msgid "&Options"
+msgstr ""
+
+msgid "&Help"
+msgstr ""
+
+msgid "&Language"
+msgstr ""
+
+msgid "&Announcement level"
+msgstr ""
+
+msgid "Empty the chain and forget its file name, after protecting unsaved changes. Audio keeps playing. For a plugin instance, empty that instance's chain; undo gives it back."
+msgstr ""
+
+msgid "Open a saved chain, after protecting unsaved changes. The audio configuration does not change; audio that was playing goes on through the opened chain."
+msgstr ""
+
+msgid "Save the chain: its blocks, their settings and the paths of their models and impulse responses. The audio configuration is not saved there. A .bak copy protects the previous save."
+msgstr ""
+
+msgid "Save to another file, with confirmation before overwriting."
+msgstr ""
+
+msgid "Open the TONE3000 window: sign in to your TONE3000 account once, through your browser or with a code to type on tone3000.com/activate. Then browse your favorites, your downloads, the trending or new tones, or search TONE3000, by type and architecture. Enter on a tone shows its models: download those you check, models into your models folder, impulse responses into your impulse responses folder."
+msgstr ""
+
+msgid "Forget the TONE3000 session kept on this computer. Signing in again is needed to reach your account."
+msgstr ""
+
+msgid "Open the models folder in the Explorer: the tones of models downloaded from TONE3000 are there, one folder per tone."
+msgstr ""
+
+msgid "Open the impulse responses folder in the Explorer: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone."
+msgstr ""
+
+msgid "Choose the models folder and the impulse responses folder: the next downloads go there, and choosing a model or an impulse response starts there when nothing closer is known. Nothing already there is moved."
+msgstr ""
+
+msgid "Close Namplivi."
+msgstr ""
+
+msgid "Add a block after the selection or inside the selected lane. A dialog asks for its name."
+msgstr ""
+
+msgid "Add a boost after the selection or inside the selected lane: Clean raises the level, Treble cuts the lows, Middle raises the mids. A dialog asks for its name."
+msgstr ""
+
+msgid "Add a standalone delay after the selection or inside the selected lane. A dialog asks for its name."
+msgstr ""
+
+msgid "Add a standalone reverb after the selection or inside the selected lane. A dialog asks for its name."
+msgstr ""
+
+msgid "Add a compressor after the selection or inside the selected lane. Its type comes first. Pedal is set like a pedal: Sustain holds the notes longer at about the same level, Slow attack lets the pick through. Studio is set by threshold, ratio, times, output gain and mix, or by a preset. In Studio, ratio R means R to 1: at steady state, R additional dB above the threshold produce 1 additional dB at the output. In stereo, the greater absolute level of the two channels drives detection; the same attenuation is applied to both. Times follow the JUCE convention: after a sudden rise to a constant level, the envelope has covered about 99.813% of the change at the displayed time. The 63.2% time constant is the displayed time divided by 2π. Studio is not a limiter and does not compensate level automatically; output gain is manual. A dialog asks for its name."
+msgstr ""
+
+msgid "Add a noise gate after the selection or inside the selected lane: it silences what is played under its threshold. A dialog asks for its name."
+msgstr ""
+
+msgid "Choose an impulse response WAV file and add a convolution block after the selection or inside the selected lane, named after the file. It mixes the response with the original sound: a cabinet, a room, a spring or a plate."
+msgstr ""
+
+msgid "Add a block in a new parallel lane, around the selected block or in the selected parallel section. A dialog asks for its name."
+msgstr ""
+
+msgid "Move the selected block to the end of the previous lane. A lane left empty goes, and a section left with one plain lane gives its blocks back to the chain, in the same undo step."
+msgstr ""
+
+msgid "Move the selected block to the end of the next lane. A lane left empty goes, and a section left with one plain lane gives its blocks back to the chain, in the same undo step."
+msgstr ""
+
+msgid "Rename the selection with a name distinct from its siblings."
+msgstr ""
+
+msgid "Move the selection before its previous sibling, keeping its identity and its name."
+msgstr ""
+
+msgid "Move the selection after its next sibling, keeping its identity and its name."
+msgstr ""
+
+msgid "Create a distinct copy right after the selection. A name its siblings already have gets a number."
+msgstr ""
+
+msgid "Toggle between active and bypassed. The check box of the block tells its state."
+msgstr ""
+
+msgid "Delete the selection. The focus goes to the next sibling, otherwise the previous one, otherwise the parent."
+msgstr ""
+
+msgid "Undo the last change to the chain."
+msgstr ""
+
+msgid "Redo the last undone change."
+msgstr ""
+
+msgid "Copy the selection to the internal clipboard of the chain."
+msgstr ""
+
+msgid "Copy the selection to the internal clipboard, then delete it. Undo is available."
+msgstr ""
+
+msgid "Paste a copy of the internal clipboard after the selection or inside the selected lane."
+msgstr ""
+
+msgid "Choose devices, channels, sample rate and requested period. Applying stops audio; start it explicitly afterwards."
+msgstr ""
+
+msgid "One key for sound: starts audio when stopped, resumes sound after the output was muted, stops audio while it runs."
+msgstr ""
+
+msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block. Agreement is asked if its sample rate is unknown."
+msgstr ""
+
+msgid "Choose the impulse response WAV file of the selected NAM or convolution block, checked before it is set. It replaces the block's response if it has one; undo puts that one back."
+msgstr ""
+
+msgid "Take the impulse response off the selected NAM block; undo puts it back. A convolution block keeps its file."
+msgstr ""
+
+msgid "Move the pan of the selected lane, or of the lane that holds the selected block, by {0} to the left. The focus stays where it is."
+msgstr ""
+
+msgid "Move the pan of the selected lane, or of the lane that holds the selected block, by {0} to the right. The focus stays where it is."
+msgstr ""
+
+msgid "Put the pan of the selected lane, or of the lane that holds the selected block, back in the centre. The focus stays where it is."
+msgstr ""
+
+msgid "Open the descriptive meter of the selected NAM block, in a window that leaves the main window usable. From the meter, the same command goes back to the main window, and from there to the meter again. Measurements are read on demand, never spoken continuously."
+msgstr ""
+
+msgid "Show the selected element's settings in one control instead of one field each, everywhere in the application, or go back to the fields. Tab from the chain reaches the control; Left and Right choose the setting; Up and Down change it by a small step, Page Up and Page Down by a large one, Home and End go to its limits; Enter on a value opens a field to type it. Escape goes back to the block."
+msgstr ""
+
+msgid "View the driver, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously."
+msgstr ""
+
+msgid "Mute at once, with no fade, the local tab and every instance of the plugin linked to Namplivi, from Namplivi or from any application. Used again within a second and a half of the last time, it can only mute. After that, it brings the sound back. For three tenths of a second after the sound comes back, it does nothing. Holding it down counts as using it again and again. F5 also brings the sound back, to the local tab and to every linked instance."
+msgstr ""
+
+msgid "Show the keys and the commands available where you are. The text can be selected and copied."
+msgstr ""
+
+msgid "Open Namplivi's manual in your web browser: how to build a chain, load models and impulse responses, use the plugin, and every shortcut."
+msgstr ""
+
+msgid "Switch the interface to this language at once. The next starts keep it."
+msgstr ""
+
+msgid "Search for a command, a block, a setting of the selected block or a help. The search ignores case and accents and requires every word."
+msgstr ""
+
+msgid "Open the journal of this session in its own window, on its newest event. Enter opens an event; Escape closes the window and comes back where you were."
+msgstr ""
+
+msgid "Also write the technical entries to the journal and to the diagnostic log: commands, the announcement queue, lost announcements, the voice and the exchanges with the engine. Off, both keep what concerns you and the errors."
+msgstr ""
+
+msgid "Ask whether a later version of Namplivi is published. If so, its notes are shown and Namplivi asks whether to install it: Yes downloads it, verifies its signature, closes Namplivi, installs it and starts it again."
+msgstr ""
+
+msgid "Show the version, the licence, where the source code is and the components built into Namplivi, each with its licence. Escape closes."
+msgstr ""
+
+msgid "Open the folder of the diagnostic log in the Explorer, the log selected, to send it with a bug report."
+msgstr ""
+
+msgid "Go to the next tab, the first after the last. Only its name is announced, and the focus returns where it was in that tab."
+msgstr ""
+
+msgid "Go to the previous tab, the last before the first. Only its name is announced, and the focus returns where it was in that tab."
+msgstr ""
+
+msgid "Go to the tab at this place, counted from the first."
+msgstr ""
+
+msgid "Close the current tab. The local tab, the first, does not close."
+msgstr ""
+
+msgid "Announce only the essentials. The journal keeps everything."
+msgstr ""
+
+msgid "Announce every result."
+msgstr ""
+
+msgid "unknown"
+msgstr ""
+
+#. TRANSLATORS: A model of a tone already in its folder on the disk: {0} is its row.
+msgid "{0}, already downloaded"
+msgstr ""
+
+msgid "this tone"
+msgstr ""
+
+msgid "No model chosen"
+msgstr ""
+
+msgid "No impulse response chosen"
+msgstr ""
+
+msgid "Download the model of {0}"
+msgstr ""
+
+msgid "Download the impulse response of {0}"
+msgstr ""
+
+msgid "Download the {0} models of {1}"
+msgstr ""
+
+msgid "Download the {0} impulse responses of {1}"
+msgstr ""
+
+msgid "Download the new model of {0}"
+msgstr ""
+
+msgid "Download the new impulse response of {0}"
+msgstr ""
+
+msgid "Download the {0} new models of {1}"
+msgstr ""
+
+msgid "Download the {0} new impulse responses of {1}"
+msgstr ""
+
+msgid "Download 1 model out of {0} of {1}"
+msgstr ""
+
+msgid "Download 1 impulse response out of {0} of {1}"
+msgstr ""
+
+msgid "Download {0} models out of {1} of {2}"
+msgstr ""
+
+msgid "Download {0} impulse responses out of {1} of {2}"
+msgstr ""
+
+msgid "Model {0} of {1}"
+msgstr ""
+
+msgid "Impulse response {0} of {1}"
+msgstr ""
+
+msgid "downloaded"
+msgstr ""
+
+msgid "1 model out of {0} downloaded"
+msgstr ""
+
+msgid "1 impulse response out of {0} downloaded"
+msgstr ""
+
+msgid "{0} models out of {1} downloaded"
+msgstr ""
+
+msgid "{0} impulse responses out of {1} downloaded"
+msgstr ""
+
+msgid "1 model downloaded"
+msgstr ""
+
+msgid "1 impulse response downloaded"
+msgstr ""
+
+msgid "{0} models downloaded"
+msgstr ""
+
+msgid "{0} impulse responses downloaded"
+msgstr ""
+
+msgid "Download cancelled. No model downloaded."
+msgstr ""
+
+msgid "Download cancelled. No impulse response downloaded."
+msgstr ""
+
+msgid "Download cancelled. 1 model downloaded into {0}."
+msgstr ""
+
+msgid "Download cancelled. 1 impulse response downloaded into {0}."
+msgstr ""
+
+msgid "Download cancelled. {0} models downloaded into {1}."
+msgstr ""
+
+msgid "Download cancelled. {0} impulse responses downloaded into {1}."
+msgstr ""
+
+msgid "1 model downloaded into {0}."
+msgstr ""
+
+msgid "1 impulse response downloaded into {0}."
+msgstr ""
+
+msgid "{0} models downloaded into {1}."
+msgstr ""
+
+msgid "{0} impulse responses downloaded into {1}."
+msgstr ""
+
+msgid "No model downloaded, {0} failed."
+msgstr ""
+
+msgid "No impulse response downloaded, {0} failed."
+msgstr ""
+
+msgid "1 model downloaded, {0} failed."
+msgstr ""
+
+msgid "1 impulse response downloaded, {0} failed."
+msgstr ""
+
+msgid "{0} models downloaded, {1} failed."
+msgstr ""
+
+msgid "{0} impulse responses downloaded, {1} failed."
+msgstr ""
+
+#. TRANSLATORS: A list of TONE3000: the tones found by the text typed.
+msgid "Search"
+msgstr ""
+
+msgid "Favorites"
+msgstr ""
+
+msgid "Trending"
+msgstr ""
+
+#. TRANSLATORS: A list of TONE3000: the tones published last.
+msgid "New"
+msgstr ""
+
+msgid "My downloads on TONE3000"
+msgstr ""
+
+msgid "NAM models"
+msgstr ""
+
+msgid "Impulse responses"
+msgstr ""
+
+#. TRANSLATORS: A type of tone to list: every type.
+msgid "All"
+msgstr ""
+
+msgid "A2"
+msgstr ""
+
+msgid "A1"
+msgstr ""
+
+#. TRANSLATORS: An architecture of NAM models: one of their creator's own.
+msgid "Custom"
+msgstr ""
+
+#. TRANSLATORS: An order of the search's results: the closest to the text first.
+msgid "Relevance"
+msgstr ""
+
+#. TRANSLATORS: An order of the search's results: the tones in vogue first.
+msgid "Trending first"
+msgstr ""
+
+msgid "Newest"
+msgstr ""
+
+msgid "Most downloaded"
+msgstr ""
+
+#. TRANSLATORS: A category of gear on TONE3000: an amplifier captured with its cabinet.
+msgid "Amp and cabinet"
+msgstr ""
+
+#. TRANSLATORS: A category of gear on TONE3000: an amplifier captured without a cabinet.
+msgid "Amp head"
+msgstr ""
+
+#. TRANSLATORS: A category of gear on TONE3000: a speaker cabinet.
+msgid "Cabinet"
+msgstr ""
+
+#. TRANSLATORS: A category of gear on TONE3000: rack or studio equipment, such as a
+#. compressor or a preamplifier.
+msgid "Outboard"
+msgstr ""
+
+#. TRANSLATORS: A category of gear on TONE3000: a room or another acoustic space.
+#. Not "Space": that string names the Space key, and one string has one translation.
+msgid "Acoustic space"
+msgstr ""
+
+#. TRANSLATORS: A category of gear on TONE3000: whatever fits no other category.
+msgid "Experimental"
+msgstr ""
+
+msgid "creator unknown"
+msgstr ""
+
+msgid "number of models unknown"
+msgstr ""
+
+msgid "no models"
+msgstr ""
+
+msgid "1 model"
+msgstr ""
+
+msgid "{0} models"
+msgstr ""
+
+msgid "no impulse responses"
+msgstr ""
+
+msgid "1 impulse response"
+msgstr ""
+
+msgid "{0} impulse responses"
+msgstr ""
+
+#. TRANSLATORS: A row of the list of tones: {0} is its title, {1} its category of
+#. gear, {2} its creator, {3} how many models it has.
+msgid "{0}, {1}, {2}, {3}"
+msgstr ""
+
+#. TRANSLATORS: A row of the list of tones: {0} is its title, {1} its creator, {2} how
+#. many models it has.
+msgid "{0}, {1}, {2}"
+msgstr ""
+
+msgid "NAM model"
+msgstr ""
+
+msgid "Impulse response"
+msgstr ""
+
+msgid "Gear: {0}"
+msgstr ""
+
+msgid "Title: {0}"
+msgstr ""
+
+msgid "Creator: {0}"
+msgstr ""
+
+msgid "Type: {0}"
+msgstr ""
+
+msgid "License: {0}"
+msgstr ""
+
+msgid "Impulse response: 1"
+msgstr ""
+
+msgid "Impulse responses: {0}"
+msgstr ""
+
+msgid "Models: {0}"
+msgstr ""
+
+msgid "Downloads: {0}"
+msgstr ""
+
+msgid "Favorites: {0}"
+msgstr ""
+
+msgid "Published: {0}"
+msgstr ""
+
+msgid "Description: {0}"
+msgstr ""
+
+#. TRANSLATORS: A date in the language's short format, without the time: {0} is the year in
+#. four digits, {1} the month in two, {2} the day in two. Order them and write the separators
+#. of the language.
+msgid "{1}/{2}/{0}"
+msgstr ""
+
+msgid "No tones."
+msgstr ""
+
+msgid "1 tone."
+msgstr ""
+
+msgid "{0} tones."
+msgstr ""
+
+msgid "TONE3000 could not be reached. Check the Internet connection."
+msgstr ""
+
+msgid "TONE3000 is receiving too many requests from Namplivi. Wait a minute, then try again."
+msgstr ""
+
+msgid "TONE3000 refused the request (HTTP {0})."
+msgstr ""
+
+msgid "The TONE3000 session has ended. Sign in again."
+msgstr ""
+
+msgid "The browser's answer does not match this sign-in. It was refused; sign in again."
+msgstr ""
+
+msgid "Access to the TONE3000 account was refused in the browser."
+msgstr ""
+
+msgid "TONE3000 refused the sign-in."
+msgstr ""
+
+msgid "The sign-in code has expired. Ask for a new one."
+msgstr ""
+
+msgid "Sign-in cancelled."
+msgstr ""
+
+msgid "The browser could not be opened. Sign in with a code instead."
+msgstr ""
+
+msgid "TONE3000 gave an answer Namplivi cannot read."
+msgstr ""
+
+msgid "Namplivi could not write the downloaded files."
+msgstr ""
+
+msgid "The download stopped on an error in Namplivi."
+msgstr ""
+
+msgid "Namplivi and TONE3000"
+msgstr ""
+
+msgid "Signed in to TONE3000. You can return to Namplivi."
+msgstr ""
+
+msgid "Sign-in to TONE3000 failed. Return to Namplivi to know why."
+msgstr ""
+
+msgid "The unsaved changes from before the update are restored."
+msgstr ""
+
+msgid "The unsaved changes from before the update could not be restored: {0}"
+msgstr ""
+
+msgid "Update to %s"
+msgstr ""
+
+msgid "A new version of %s is available. Here's what's new:"
+msgstr ""
+
+msgid "&Yes"
+msgstr ""
+
+msgid "&No"
+msgstr ""
+
+msgid "No release notes provided."
+msgstr ""
+
+msgid "%s Update"
+msgstr ""
+
+msgid "Downloading update..."
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Update Ready"
+msgstr ""
+
+msgid "No updates available."
+msgstr ""
+
+msgid "No updates available. Latest version: %s"
+msgstr ""
+
+msgid "Info"
+msgstr ""
+
+msgid "Security verification failed. The update might have been tampered with: %s"
+msgstr ""
+
+msgid "Security Error"
+msgstr ""
+
+msgid "The update server returned HTTP error %s."
+msgstr ""
+
+msgid "Could not reach the update server: %s"
+msgstr ""
+
+msgid "Update cancelled."
+msgstr ""
+
+msgid "Current version is not a valid semver."
+msgstr ""
+
+msgid "No release has a valid semver tag."
+msgstr ""
+
+msgid "Latest release tag is not a valid semver."
+msgstr ""
+
+msgid "Failed to parse release JSON"
+msgstr ""
+
+msgid "Latest release does not include downloadable assets."
+msgstr ""
+
+msgid "Update is available but no matching download asset or signature was found."
+msgstr ""
+
+msgid "Invalid public key"
+msgstr ""
+
+msgid "Failed to read signature"
+msgstr ""
+
+msgid "Invalid signature"
+msgstr ""
+
+msgid "Failed to create file"
+msgstr ""
+
+msgid "Failed to write file"
+msgstr ""
+
+msgid "Failed to read file for verification"
+msgstr ""
+
+msgid "Signature verification failed"
+msgstr ""
+
+msgid "Failed to rename verified file"
+msgstr ""
+
+msgid "Failed to determine exe path"
+msgstr ""
+
+msgid "Failed to get exe directory"
+msgstr ""
+
+msgid "Failed to get current exe path"
+msgstr ""
+
+msgid "Failed to launch update script"
+msgstr ""
+
+msgid "&Type"
+msgstr ""
+
+msgid "The type of the new block, then its name, from 1 to {0} characters. OK adds it; Cancel adds nothing."
+msgstr ""
+
+msgid "The type of the new block: Up and Down choose it. The name after it follows the type until it is changed."
+msgstr ""
+
+msgid "The new block's name, from 1 to {0} characters, different from the other names at its level of the chain. Enter adds the block."
+msgstr ""
+
+msgid "&OK"
+msgstr ""
+
+msgid "&Cancel"
+msgstr ""
+
+msgid "Enter a name with 1 to 120 characters, no line breaks, and different from the other names at this level of the chain."
+msgstr ""
+
+msgid "Audio configuration"
+msgstr ""
+
+msgid "ASIO dri&ver"
+msgstr ""
+
+msgid "Driver control pa&nel…"
+msgstr ""
+
+msgid "Sample &rate in hertz"
+msgstr ""
+
+msgid "Requested &period in samples"
+msgstr ""
+
+msgid "Input &channel"
+msgstr ""
+
+msgid "&Output device"
+msgstr ""
+
+msgid "&Left output channel"
+msgstr ""
+
+msgid "Ri&ght output channel"
+msgstr ""
+
+msgid "Re&fresh devices"
+msgstr ""
+
+msgid "&Apply"
+msgstr ""
+
+msgid "The ASIO driver, then its sample rate, the requested period, the input channel, the output device and the output channels; F4 or Alt+Down opens a list. The driver's control panel sets the driver itself. Apply uses these choices; Cancel closes the window."
+msgstr ""
+
+msgid "The ASIO driver of the audio interface Namplivi plays through: its input, and its outputs unless the output device is a Windows one. The lists after it show what this driver offers; F4 or Alt+Down opens the list."
+msgstr ""
+
+msgid "Opens the driver's own control panel, which sets the driver itself. The lists are read again once it closes."
+msgstr ""
+
+msgid "The sample rate the driver runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
+msgstr ""
+
+msgid "How many samples the driver passes at a time: fewer give less latency, but more risk of dropouts. The driver may not take the size asked for."
+msgstr ""
+
+msgid "The driver's channel the guitar comes in on."
+msgstr ""
+
+msgid "Where the sound goes: the ASIO driver's outputs, chosen in the two lists after this one, or a Windows output device such as a headset. A Windows output device adds latency; Namplivi keeps the two devices in step."
+msgstr ""
+
+msgid "The driver's channel that plays the left side of the sound."
+msgstr ""
+
+msgid "The driver's channel that plays the right side of the sound."
+msgstr ""
+
+msgid "Lists the ASIO drivers again, for an interface plugged in or a driver installed since the window opened."
+msgstr ""
+
+msgid "Uses these choices and closes the window."
+msgstr ""
+
+msgid "ASIO driver outputs"
+msgstr ""
+
+msgid "{0} (WASAPI)"
+msgstr ""
+
+msgid "The ASIO driver is the input and names its channels; the sound goes to its outputs or to a Windows output device. Capabilities are checked again when starting."
+msgstr ""
+
+msgid "This driver did not load: {0}"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "NAM model browser"
+msgstr ""
+
+msgid "Unknown NAM model size."
+msgstr ""
+
+msgid "Reading the NAM files…"
+msgstr ""
+
+msgid "Models &folder; Enter reads it"
+msgstr ""
+
+msgid "Model &details"
+msgstr ""
+
+msgid "Models folder"
+msgstr ""
+
+msgid "Open a NAM model"
+msgstr ""
+
+msgid "NAM model (*.nam)|*.nam|All files (*.*)|*.*"
+msgstr ""
+
+msgid "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
+msgstr ""
+
+msgid "Chooses the models folder in a folder picker, then reads it."
+msgstr ""
+
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. Ctrl+F comes back here."
+msgstr ""
+
+msgid "The models found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected model."
+msgstr ""
+
+msgid "The selected model's metadata. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
+msgstr ""
+
+msgid "Loads a NAM file chosen in a file dialog, without going through the list."
+msgstr ""
+
+msgid "Loads the selected model and closes the window."
+msgstr ""
+
+msgid "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
+msgstr ""
+
+msgid "Impulse response browser"
+msgstr ""
+
+msgid "Reading the WAV files…"
+msgstr ""
+
+msgid "Impulse responses &folder; Enter reads it"
+msgstr ""
+
+msgid "Impulse response &details"
+msgstr ""
+
+msgid "Impulse responses folder"
+msgstr ""
+
+msgid "Impulse response WAV (*.wav)|*.wav|All files (*.*)|*.*"
+msgstr ""
+
+msgid "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
+msgstr ""
+
+msgid "Chooses the impulse responses folder in a folder picker, then reads it."
+msgstr ""
+
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. Ctrl+F comes back here."
+msgstr ""
+
+msgid "The impulse responses found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected impulse response."
+msgstr ""
+
+msgid "The selected impulse response's sound: its sample rate, its channels and its duration, or why the engine cannot play it."
+msgstr ""
+
+msgid "When checked, the impulse response tried is heard after a model alone, without the rest of the chain: the block's own model, or, for a convolution block, the nearest NAM block with a model before it. Unchecked, the whole chain is heard."
+msgstr ""
+
+msgid "Loads a WAV file chosen in a file dialog, without going through the list."
+msgstr ""
+
+msgid "Loads the selected impulse response and closes the window."
+msgstr ""
+
+msgid "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels."
+msgstr ""
+
+msgid "C&hoose a folder…"
+msgstr ""
+
+msgid "&Refresh"
+msgstr ""
+
+msgid "&Search names, folders and metadata"
+msgstr ""
+
+msgid "&Open a file…"
+msgstr ""
+
+msgid "&Load"
+msgstr ""
+
+msgid "&Model size to load"
+msgstr ""
+
+msgid "Reads the folder again, as Ctrl+R does."
+msgstr ""
+
+msgid "A model published in the recent format holds several sizes: the list “Model size to load” offers them, the largest chosen by default. A reduced size costs less computation and sounds slightly less close. The size is fixed at load time: the engine never changes it while the sound plays."
+msgstr ""
+
+msgid "Reading failed; see the details."
+msgstr ""
+
+msgid "Unreadable file"
+msgstr ""
+
+msgid "Type a folder or open a file."
+msgstr ""
+
+msgid "Folders"
+msgstr ""
+
+msgid "&Models folder"
+msgstr ""
+
+msgid "&Impulse responses folder"
+msgstr ""
+
+msgid "The models folder and the impulse responses folder: each field shows a path, and the button after it chooses another. OK keeps them; Cancel changes nothing."
+msgstr ""
+
+msgid "The folder where choosing a NAM model starts by default, and where the models downloaded from TONE3000 go."
+msgstr ""
+
+msgid "The folder where choosing an impulse response starts by default, and where the impulse responses downloaded from TONE3000 go."
+msgstr ""
+
+msgid "Chooses another folder for the field before it. Nothing is kept before OK."
+msgstr ""
+
+msgid "Keeps these folders and closes the window."
+msgstr ""
+
+#. TRANSLATORS: The button that chooses another folder, after the field that shows one.
+msgid "Browse"
+msgstr ""
+
+msgid "Journal"
+msgstr ""
+
+msgid "Event &journal"
+msgstr ""
+
+msgid "Arrows, Home and End: browse the events. Enter opens the full text, to select and copy; Escape closes it and comes back to the journal. Escape in the journal closes its window and comes back where you were. The last 500 events are kept while Namplivi runs; nothing of them is kept after closing."
+msgstr ""
+
+msgid "NAM file size is invalid."
+msgstr ""
+
+msgid "A NAM document must be an object."
+msgstr ""
+
+msgid "Invalid NAM container sizes."
+msgstr ""
+
+msgid "Invalid NAM container size."
+msgstr ""
+
+msgid "Nested NAM containers are not supported."
+msgstr ""
+
+msgid "Missing required NAM fields."
+msgstr ""
+
+msgid "Invalid NAM sample rate."
+msgstr ""
+
+msgid "Invalid NAM metadata."
+msgstr ""
+
+msgid "NAM text metadata too long: {0}"
+msgstr ""
+
+msgid "Invalid NAM text metadata: {0}"
+msgstr ""
+
+msgid "Invalid NAM numeric metadata: {0}"
+msgstr ""
+
+msgid "Folder not found: {0}"
+msgstr ""
+
+msgid "NAM numeric meter"
+msgstr ""
+
+msgid "NAM numeric meter &details"
+msgstr ""
+
+msgid "&Measure two seconds"
+msgstr ""
+
+msgid "Ca&ncel measurement"
+msgstr ""
+
+msgid "&Close"
+msgstr ""
+
+msgid "The report of the last measurement, line by line, at three points."
+msgstr ""
+
+msgid "Stops the measurement under way and leaves its state available for review."
+msgstr ""
+
+msgid "&Search"
+msgstr ""
+
+msgid "&Open / run"
+msgstr ""
+
+msgid "Parameters for {0}"
+msgstr ""
+
+msgid "Parameters: no setting available for the selection"
+msgstr ""
+
+msgid "Browse TONE3000"
+msgstr ""
+
+msgid "&Sign in to TONE3000"
+msgstr ""
+
+msgid "Sign in with a &code"
+msgstr ""
+
+msgid "Code to &type at {0}"
+msgstr ""
+
+msgid "Co&py the code"
+msgstr ""
+
+#. TRANSLATORS: The button that copies the code, then opens the page where it is typed.
+msgid "Open the sign-&in page"
+msgstr ""
+
+msgid "&List"
+msgstr ""
+
+msgid "T&ype"
+msgstr ""
+
+#. TRANSLATORS: The list of the categories of gear TONE3000's tones are filtered by, a
+#. check box each.
+msgid "&Gear"
+msgstr ""
+
+msgid "A&rchitecture"
+msgstr ""
+
+msgid "&Filter"
+msgstr ""
+
+msgid "To&nes"
+msgstr ""
+
+msgid "Tone &details"
+msgstr ""
+
+#. TRANSLATORS: The field where the text to search TONE3000 for is typed.
+msgid "S&earch"
+msgstr ""
+
+msgid "S&ort by"
+msgstr ""
+
+#. TRANSLATORS: The list of the models of the tone opened, a check box each.
+msgid "&Models"
+msgstr ""
+
+msgid "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; Ctrl+D adds it to the favorites or removes it. Escape goes back, then closes the window."
+msgstr ""
+
+msgid "Opens TONE3000's sign-in page in the browser; once signed in there, the browser comes back to Namplivi."
+msgstr ""
+
+msgid "Gives a code to type on TONE3000's activation page, for when the browser cannot come back to Namplivi."
+msgstr ""
+
+msgid "The code to type on TONE3000's activation page to sign in."
+msgstr ""
+
+msgid "Copies the code to the clipboard."
+msgstr ""
+
+msgid "Copies the code, then opens the activation page in the browser, to paste it there."
+msgstr ""
+
+msgid "Which tones are shown: a search, the favorites, the trending tones, the new ones, or those downloaded with this account."
+msgstr ""
+
+msgid "Shows the tones of NAM models, of impulse responses, or both."
+msgstr ""
+
+msgid "Shows only the tones of the checked categories of gear; none checked shows them all. Space checks a category, Enter asks for the list again."
+msgstr ""
+
+msgid "Shows only the NAM models of this architecture."
+msgstr ""
+
+msgid "The text the list is filtered by; for a search, the words to look for, then Enter. Unavailable for a list that is not filtered."
+msgstr ""
+
+msgid "The order of a search's results."
+msgstr ""
+
+msgid "The tones of the list: Enter opens one, to download its models; Ctrl+D adds it to the favorites or removes it."
+msgstr ""
+
+msgid "The models of the opened tone: Space checks the ones to download. Escape goes back to the tones."
+msgstr ""
+
+msgid "What TONE3000 says of the selected tone."
+msgstr ""
+
+msgid "Adds the opened tone to the favorites, or removes it from them."
+msgstr ""
+
+msgid "Downloads the checked models into the models folder, or the impulse responses into theirs. Escape cancels a download under way."
+msgstr ""
+
+msgid "Opens TONE3000's site in the browser."
+msgstr ""
+
+msgid "Signed in to TONE3000 as {0}."
+msgstr ""
+
+msgid "Code copied."
+msgstr ""
+
+msgid "The code could not be copied."
+msgstr ""
+
+msgid "Remove from favorites"
+msgstr ""
+
+msgid "Add to favorites"
+msgstr ""
+
+msgid "Added to favorites."
+msgstr ""
+
+msgid "Removed from favorites."
+msgstr ""
+
+msgid "Type the code at {0}. Namplivi waits for it, and stops when it expires."
+msgstr ""
+
+msgid "Powered by TONE3000"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Sign in in the browser that opened, then come back to Namplivi."
+msgstr ""
+
+msgid "Asking TONE3000 for a code…"
+msgstr ""
+
+msgid "Models folder: {0}."
+msgstr ""
+
+msgid "Impulse responses folder: {0}."
+msgstr ""
+
+msgid "Input mode of the plugin's instance: what it plays. Up and Down choose it."
+msgstr ""
+
+msgid "Tabs: Left and Right go from one tab to the other. Ctrl+Tab, and Ctrl+1 to Ctrl+9, reach them from anywhere in the window."
+msgstr ""
+
+msgid "Parallel"
+msgstr ""
+
+msgid "Lane"
+msgstr ""
+
+msgid "Empty chain."
+msgstr ""
+
+msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} Alt: the menu bar."
+msgstr ""
+
+msgid "Tab and Shift+Tab: the chain, the Keyboard help button, then the tabs."
+msgstr ""
+
+msgid "&Help text"
+msgstr ""
+
+msgid "A read-only text: the arrows read it, Shift with the arrows selects, Ctrl+C copies. Escape closes the window."
+msgstr ""
+
+msgid "Language: {0}."
+msgstr ""
+
+msgid "Audio and model status"
+msgstr ""
+
+msgid "&Status text"
+msgstr ""
+
+msgid "{0} not downloaded: {1}"
+msgstr ""
+
+msgid "Signed out of TONE3000."
+msgstr ""
+
+msgid "The update was not installed: Namplivi is still version {0}. The installer's log is in the log folder."
+msgstr ""
+
+msgid "Namplivi started, interface in {0}."
+msgstr ""
+
+msgid "Speech channel: {0}."
+msgstr ""
+
+msgid "{0}."
+msgstr ""
+
+msgid "System mute shortcut: {0}."
+msgstr ""
+
+msgid "Add a block"
+msgstr ""
+
+msgid "Add a block in parallel"
+msgstr ""
+
+msgid "Rename block"
+msgstr ""
+
+msgid "Action undone."
+msgstr ""
+
+msgid "Action redone."
+msgstr ""
+
+msgid "Block copied."
+msgstr ""
+
+msgid "The journal is empty."
+msgstr ""
+
+msgid "Journal event"
+msgstr ""
+
+msgid "&Event text"
+msgstr ""
+
+msgid "Namplivi has no data folder."
+msgstr ""
+
+msgid "Windows did not open the browser."
+msgstr ""
+
+msgid "The manual did not open: {0}"
+msgstr ""
+
+msgid "&About text"
+msgstr ""
+
+msgid "Command help"
+msgstr ""
+
+msgid "no reader available"
+msgstr ""
+
+msgid "{0} ({1} occurrences.)"
+msgstr ""
+
+msgid "Announcement not delivered: {0}"
+msgstr ""
+
+msgid "Tabs"
+msgstr ""
+
+msgid "&Chain"
+msgstr ""
+
+msgid "Input mode"
+msgstr ""
+
+msgid "Block &name (1 to 120 characters)"
+msgstr ""
+
+msgid "The help just heard, followed by every command, to read again. Escape closes it."
+msgstr ""
+
+msgid "Invalid gain preparation."
+msgstr ""
+
+msgid "Unknown compressor parameter identifier."
+msgstr ""
+
+msgid "Compressor memory of the plan over budget."
+msgstr ""
+
+msgid "Memory of the compressors in flight over budget."
+msgstr ""
+
+msgid "Invalid compressor preparation or parameters."
+msgstr ""
+
+msgid "Compressor factory returned no processor or nonzero algorithmic latency."
+msgstr ""
+
+msgid "Unknown delay parameter identifier."
+msgstr ""
+
+msgid "Invalid delay preparation."
+msgstr ""
+
+msgid "Delay memory of the plan over budget."
+msgstr ""
+
+msgid "Delay memory of the instances in flight over budget."
+msgstr ""
+
+msgid "Invalid delay parameters or memory requirement."
+msgstr ""
+
+msgid "Delay factory returned no processor or nonzero algorithmic latency."
+msgstr ""
+
+msgid "Invalid compressor preparation, parameters or concrete memory requirement."
+msgstr ""
+
+msgid "IR coefficients outside the convolution's numeric range."
+msgstr ""
+
+msgid "Invalid IR preparation."
+msgstr ""
+
+msgid "IR source out of range."
+msgstr ""
+
+msgid "Inconsistent IR coefficient size."
+msgstr ""
+
+msgid "Converted IR out of range."
+msgstr ""
+
+msgid "IR preparation memory over budget."
+msgstr ""
+
+msgid "IR conversion outside the numeric range."
+msgstr ""
+
+msgid "IR coefficient not finite."
+msgstr ""
+
+msgid "Invalid noise gate preparation."
+msgstr ""
+
+msgid "Unknown noise gate parameter identifier."
+msgstr ""
+
+msgid "Invalid pedal compressor preparation or parameters."
+msgstr ""
+
+msgid "Unknown pedal compressor parameter identifier."
+msgstr ""
+
+msgid "Invalid reverb parameters or concrete memory requirement."
+msgstr ""
+
+msgid "Invalid NAM tone stack preparation."
+msgstr ""
+
+msgid "Unknown native error."
+msgstr ""
+
+msgid "Engine document invalid or too large."
+msgstr ""
+
+msgid "Document nested too deeply."
+msgstr ""
+
+msgid "Duplicate JSON property."
+msgstr ""
+
+msgid "Invalid parameters."
+msgstr ""
+
+msgid "Parameter value not numeric."
+msgstr ""
+
+msgid "Parameter not finite."
+msgstr ""
+
+msgid "Invalid compensation."
+msgstr ""
+
+msgid "Pan out of range."
+msgstr ""
+
+msgid "Lane delay out of range."
+msgstr ""
+
+msgid "Invalid lane state."
+msgstr ""
+
+msgid "Gain out of range (-60 to +24 dB)."
+msgstr ""
+
+msgid "Invalid boost type."
+msgstr ""
+
+msgid "Invalid IR state."
+msgstr ""
+
+msgid "Invalid NAM output mode."
+msgstr ""
+
+msgid "NAM output gain out of range (-40 to +40 dB)."
+msgstr ""
+
+msgid "Tone stack setting out of range (0 to 10)."
+msgstr ""
+
+msgid "Unknown parameter identifier."
+msgstr ""
+
+msgid "Delay parameters out of range."
+msgstr ""
+
+msgid "Reverb parameters out of range."
+msgstr ""
+
+msgid "Compressor parameters out of range."
+msgstr ""
+
+msgid "Noise gate parameters out of range."
+msgstr ""
+
+msgid "Pedal compressor parameters out of range."
+msgstr ""
+
+msgid "Convolution parameters out of range."
+msgstr ""
+
+msgid "NAM tone stack factory missing."
+msgstr ""
+
+msgid "The NAM tone stack must keep zero latency."
+msgstr ""
+
+msgid "Measurement being published."
+msgstr ""
+
+msgid "Sample rate or block size out of range."
+msgstr ""
+
+msgid "Configuration revisions exhausted."
+msgstr ""
+
+msgid "The device stopped."
+msgstr ""
+
+msgid "Driver error, without a message."
+msgstr ""
+
+msgid "The driver did not reopen."
+msgstr ""
+
+msgid "Engine handle invalid or stale."
+msgstr ""
+
+msgid "ASIO unavailable in this engine."
+msgstr ""
+
+msgid "ASIO driver not loaded."
+msgstr ""
+
+msgid "The driver has no output."
+msgstr ""
+
+msgid "The device could not be created."
+msgstr ""
+
+msgid "Actual audio period out of range."
+msgstr ""
+
+msgid "Loading cancelled."
+msgstr ""
+
+msgid "This NAM model offers no size variants."
+msgstr ""
+
+msgid "NAM container without size variants."
+msgstr ""
+
+msgid "Invalid number of NAM variants."
+msgstr ""
+
+msgid "Invalid NAM model variant."
+msgstr ""
+
+msgid "NAM model variant does not exist."
+msgstr ""
+
+msgid "Nested NAM container: not supported."
+msgstr ""
+
+msgid "The audio plan accepts at most 32 nodes, containers included."
+msgstr ""
+
+msgid "Invalid audio topology: only one layer of parallel is allowed."
+msgstr ""
+
+msgid "Node identity invalid or duplicated."
+msgstr ""
+
+msgid "Unknown processing type."
+msgstr ""
+
+msgid "A container carries no model."
+msgstr ""
+
+msgid "Only a NAM block or a convolution carries an IR."
+msgstr ""
+
+msgid "A convolution block has no IR."
+msgstr ""
+
+msgid "A block contains no children."
+msgstr ""
+
+msgid "Only a NAM block carries a NAM model."
+msgstr ""
+
+msgid "The chain's NAM files exceed the loading budget."
+msgstr ""
+
+msgid "The noise gate factory returned no processor or a nonzero latency."
+msgstr ""
+
+msgid "The pedal compressor factory returned no processor or a nonzero latency."
+msgstr ""
+
+msgid "An active block has no NAM model."
+msgstr ""
+
+msgid "NAM model not found: {0}"
+msgstr ""
+
+msgid "NAM file empty or too large."
+msgstr ""
+
+msgid "Incomplete NAM read."
+msgstr ""
+
+msgid "The NAM file has changed. Select it again and check its sample rate again."
+msgstr ""
+
+msgid "NAM nested too deeply."
+msgstr ""
+
+msgid "This Slimmable model uses a shared exchange in process; its live path is not validated."
+msgstr ""
+
+msgid "Invalid NAM level metadata."
+msgstr ""
+
+msgid "Only mono NAM models are supported."
+msgstr ""
+
+msgid "Unknown NAM sample rate: explicit consent required for this rate and this file."
+msgstr ""
+
+msgid "Incompatible NAM sample rate: the chain runs at 48 kHz."
+msgstr ""
+
+msgid "NAM output not finite during the probe."
+msgstr ""
+
+msgid "Allocations or releases observed in process: model refused for live use."
+msgstr ""
+
+msgid "Inconsistent NAM preparation."
+msgstr ""
+
+msgid "NAM output not finite after silent preparation."
+msgstr ""
+
+msgid "Allocations or releases after silent preparation: model refused for live use."
+msgstr ""
+
+msgid "Level metadata of the prepared model not finite."
+msgstr ""
+
+msgid "Select an IR before enabling it."
+msgstr ""
+
+msgid "Invalid IR identity."
+msgstr ""
+
+msgid "Invalid IR path or hash."
+msgstr ""
+
+msgid "IR metadata not integers."
+msgstr ""
+
+msgid "IR metadata out of range."
+msgstr ""
+
+msgid "IR memory of the plan over budget ({0} IRs)."
+msgstr ""
+
+msgid "IR not found: {0}"
+msgstr ""
+
+msgid "IR file empty or too large."
+msgstr ""
+
+msgid "IR files of the plan over budget."
+msgstr ""
+
+msgid "Incomplete IR read."
+msgstr ""
+
+msgid "The IR file changed while being read."
+msgstr ""
+
+msgid "The IR file has changed. Select it again."
+msgstr ""
+
+msgid "The IR metadata do not match the file."
+msgstr ""
+
+msgid "An audio section accepts 1 to 8 lanes."
+msgstr ""
+
+msgid "Invalid lane children."
+msgstr ""
+
+msgid "Lane latency above the 500 ms budget."
+msgstr ""
+
+msgid "Incompatible rate state size."
+msgstr ""
+
+msgid "Handle pointer missing."
+msgstr ""
+
+msgid "Handles exhausted."
+msgstr ""
+
+msgid "Stale handle."
+msgstr ""
+
+msgid "Invalid ASIO driver."
+msgstr ""
+
+msgid "ASIO driver missing."
+msgstr ""
+
+msgid "Invalid mute state."
+msgstr ""
+
+msgid "Invalid suspension state."
+msgstr ""
+
+msgid "Invalid bench mode."
+msgstr ""
+
+msgid "Offline bench required with no exchange pending."
+msgstr ""
+
+msgid "Channels out of range."
+msgstr ""
+
+msgid "Audio configuration out of range."
+msgstr ""
+
+msgid "Input channel missing."
+msgstr ""
+
+msgid "Output channel missing."
+msgstr ""
+
+msgid "The device did not start."
+msgstr ""
+
+msgid "Configure the audio before loading the chain."
+msgstr ""
+
+msgid "A plan is still waiting for the audio thread."
+msgstr ""
+
+msgid "Plan publication identifiers exhausted."
+msgstr ""
+
+msgid "Stale parameter revision."
+msgstr ""
+
+msgid "Incomplete parameter state."
+msgstr ""
+
+msgid "Parameter sequences exhausted."
+msgstr ""
+
+msgid "Invalid parameter shape."
+msgstr ""
+
+msgid "Unknown parameter block."
+msgstr ""
+
+msgid "Duplicate parameters."
+msgstr ""
+
+msgid "This change of delay mode needs a new plan."
+msgstr ""
+
+msgid "No IR prepared for this block."
+msgstr ""
+
+msgid "Incompatible parameter telemetry size."
+msgstr ""
+
+msgid "Invalid measurement identity or pointer."
+msgstr ""
+
+msgid "Measurement identity contains NUL."
+msgstr ""
+
+msgid "Configure the audio before a measurement."
+msgstr ""
+
+msgid "No plan prepared for the measurement."
+msgstr ""
+
+msgid "Stale measurement revision."
+msgstr ""
+
+msgid "Measurement node missing from the plan."
+msgstr ""
+
+msgid "The measurement needs a NAM block."
+msgstr ""
+
+msgid "Measurement identifiers or frames exhausted."
+msgstr ""
+
+msgid "Invalid measurement identifier."
+msgstr ""
+
+msgid "Measurement replaced."
+msgstr ""
+
+msgid "Measurement too large."
+msgstr ""
+
+msgid "Parameters busy."
+msgstr ""
+
+msgid "NAM output state too large."
+msgstr ""
+
+msgid "Incompatible telemetry size."
+msgstr ""
+
+msgid "Telemetry busy."
+msgstr ""
+
+msgid "Invalid buffers or size."
+msgstr ""
+
+msgid "Injection available only without a device."
+msgstr ""
+
+msgid "Invalid stereo buffers or size."
+msgstr ""
+
+msgid "The stereo outputs must be distinct."
+msgstr ""
+
+msgid "Audio pointer missing."
+msgstr ""
+
+msgid "Engine not prepared for a host."
+msgstr ""
+
+msgid "Invalid number of input channels."
+msgstr ""
+
+msgid "IR memory of the plans in flight over budget."
+msgstr ""
+
+msgid "Invalid IR preparation or latency."
+msgstr ""
+
+msgid "Invalid lane preparation."
+msgstr ""
+
+msgid "Invalid lane parameters."
+msgstr ""
+
+msgid "NAM dimension not an integer."
+msgstr ""
+
+msgid "NAM dimension out of range."
+msgstr ""
+
+msgid "NAM configuration nested too deeply."
+msgstr ""
+
+msgid "NAM configuration array empty or too large."
+msgstr ""
+
+msgid "Invalid NAM dimensions."
+msgstr ""
+
+msgid "NAM value out of range."
+msgstr ""
+
+msgid "NAM configuration integer too large."
+msgstr ""
+
+msgid "Invalid NAM document."
+msgstr ""
+
+msgid "Too many NAM weights."
+msgstr ""
+
+msgid "NAM weight not finite."
+msgstr ""
+
+msgid "Invalid NAM dimensions or groups."
+msgstr ""
+
+msgid "NAM memory over budget."
+msgstr ""
+
+msgid "Invalid NAM dilation."
+msgstr ""
+
+msgid "NAM buffers or warm-up over budget."
+msgstr ""
+
+msgid "Receptive field missing."
+msgstr ""
+
+msgid "Invalid LSTM dimensions."
+msgstr ""
+
+msgid "ConvNet dilations missing."
+msgstr ""
+
+msgid "Dilation not an integer."
+msgstr ""
+
+msgid "WaveNet condition_dsp: validation not available."
+msgstr ""
+
+msgid "Invalid WaveNet layers."
+msgstr ""
+
+msgid "Inconsistent WaveNet channels."
+msgstr ""
+
+msgid "WaveNet channels out of range."
+msgstr ""
+
+msgid "Incompatible WaveNet summation."
+msgstr ""
+
+msgid "WaveNet without dilations."
+msgstr ""
+
+msgid "Inconsistent WaveNet bottleneck."
+msgstr ""
+
+msgid "FiLM head without a head."
+msgstr ""
+
+msgid "WaveNet head missing."
+msgstr ""
+
+msgid "Incompatible WaveNet head."
+msgstr ""
+
+msgid "WaveNet output not mono."
+msgstr ""
+
+msgid "NAM architecture without structural validation available: {0}"
+msgstr ""
+
+msgid "Number of NAM weights incompatible with its configuration."
+msgstr ""
+
+msgid "NAM loudness not finite."
+msgstr ""
+
+msgid "Normalization correction out of range (-60 to +60 dB)."
+msgstr ""
+
+msgid "Normalization unavailable: the prepared model gives no known loudness."
+msgstr ""
+
+msgid "Total NAM output gain out of range."
+msgstr ""
+
+msgid "NAM output coefficient not finite."
+msgstr ""
+
+msgid "Invalid NAM output preparation."
+msgstr ""
+
+msgid "Invalid NAM output coefficient."
+msgstr ""
+
+msgid "Audio sample rate not an integer: the resampling boundary needs an integer rate."
+msgstr ""
+
+msgid "Unknown reverb parameter identifier."
+msgstr ""
+
+msgid "Invalid reverb preparation."
+msgstr ""
+
+msgid "Reverb memory of the plan over budget."
+msgstr ""
+
+msgid "Memory of the reverbs in flight over budget."
+msgstr ""
+
+msgid "Invalid reverb parameters or memory requirement."
+msgstr ""
+
+msgid "Reverb factory returned no processor or nonzero algorithmic latency."
+msgstr ""
+
+msgid "The Windows output device {0} is held by another application in exclusive mode."
+msgstr ""
+
+msgid "The Windows output device {0} was removed or disabled."
+msgstr ""
+
+msgid "The Windows output device {0} did not open (WASAPI error {1})."
+msgstr ""
+
+msgid "Windows did not give its output devices (WASAPI error {0})."
+msgstr ""
+
+msgid "The Windows output device's events could not be created."
+msgstr ""
+
+msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
+msgstr ""
+
+msgid "The Windows output device {0} plays a format Namplivi does not write."
+msgstr ""
+
+msgid "The Windows output device {0} asks for a buffer too large."
+msgstr ""
+
+msgid "The Windows output device was removed or disabled."
+msgstr ""
+
+msgid "The Windows output device was taken by another application."
+msgstr ""
+
+msgid "The Windows output device stopped."
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Errors"
+msgstr ""
+
+msgid "Edit in Namplivi"
+msgstr ""
+
+msgid "No project loaded."
+msgstr ""
+
+msgid "Project: {0}."
+msgstr ""
+
+msgid "The Namplivi application (protocol {0}) cannot link to this plugin (protocol {1}): install the plugin and the application at the same version."
+msgstr ""
+
+msgid "Application linked."
+msgstr ""
+
+msgid "Connecting to the application…"
+msgstr ""
+
+msgid "The Namplivi application does not answer."
+msgstr ""
+
+msgid "Namplivi application not found: reinstall Namplivi."
+msgstr ""
+
+msgid "Engine error."
+msgstr ""
+
+msgid "Input"
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "Engine unavailable."
+msgstr ""
+
+msgid "Damaged state package: {0}."
+msgstr ""
+
+msgid "this is not a Namplivi state"
+msgstr ""
+
+msgid "Namplivi state in format {0}: this plugin reads format {1}."
+msgstr ""
+
+msgid "announced size out of bounds"
+msgstr ""
+
+msgid "content truncated or altered"
+msgstr ""
+
+msgid "manifest missing"
+msgstr ""
+
+msgid "manifest size"
+msgstr ""
+
+msgid "manifest unreadable"
+msgstr ""
+
+msgid "manifest without {0}"
+msgstr ""
+
+msgid "unknown input mode"
+msgstr ""
+
+msgid "manifest without a plan"
+msgstr ""
+
+msgid "manifest without files"
+msgstr ""
+
+msgid "invalid file fingerprint"
+msgstr ""
+
+msgid "invalid file size"
+msgstr ""
+
+msgid "files truncated"
+msgstr ""
+
+msgid "duplicate file"
+msgstr ""
+
+msgid "a file does not match its fingerprint"
+msgstr ""
+
+msgid "length of the files"
+msgstr ""
+
+msgid "file of the plan without a fingerprint"
+msgstr ""
+
+msgid "a file of the plan is missing"
+msgstr ""
+
+msgid "Cache folder inaccessible: {0}"
+msgstr ""
+
+msgid "Cannot write to the cache: {0}"
+msgstr ""

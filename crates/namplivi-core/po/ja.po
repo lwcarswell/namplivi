@@ -1,0 +1,3321 @@
+# ja translation of Namplivi.
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Namplivi, version {0}."
+msgstr "Namplivi バージョン {0}"
+
+msgid "A guitar pedalboard built on Neural Amp Modeler, driven from the keyboard with a screen reader."
+msgstr "Neural Amp Modeler を基にしたギター用ペダルボード。キーボードとスクリーンリーダーで操作します。"
+
+msgid "Licence: GNU Affero General Public License, version 3 or later."
+msgstr "ライセンス: GNU Affero General Public License バージョン 3 以降"
+
+msgid "Source code: {0}"
+msgstr "ソースコード: {0}"
+
+msgid "TONE3000 is the service where Namplivi finds and downloads tones; the noise gate is a port of the TONE3000 plugin's."
+msgstr "TONE3000 は Namplivi がサウンドを探してダウンロードするサービスです。ノイズゲートは TONE3000 プラグインのものを移植したものです。"
+
+#. TRANSLATORS: {0} and {1} are file names.
+msgid "Licence texts: {0} and {1}, in Namplivi's folder and in its plugin."
+msgstr "ライセンス文: {0} と {1}。Namplivi のフォルダーとそのプラグインの中にあります。"
+
+msgid "Built into Namplivi, its engine and its plugin, under their own licences:"
+msgstr "Namplivi、そのエンジンとプラグインに組み込まれているもの（それぞれのライセンス）:"
+
+msgid "About Namplivi"
+msgstr "Namplivi について"
+
+msgid "Configured ASIO driver absent: {0}. Choose another one in Audio configuration."
+msgstr "構成した ASIO ドライバーが見つかりません：{0}。オーディオ構成で別のドライバーを選んでください。"
+
+msgid "No ASIO driver installed. Install your audio interface's driver, or failing that FlexASIO or ASIO4ALL, then choose it in Audio configuration."
+msgstr "ASIO ドライバーがインストールされていません。オーディオインターフェイスのドライバー、それがなければ FlexASIO または ASIO4ALL をインストールしてから、オーディオ構成で選んでください。"
+
+msgid "Preparing the audio chain…"
+msgstr "オーディオチェーンを準備しています…"
+
+msgid "Chain applied; audio started."
+msgstr "チェーンを適用しました。オーディオを開始しました。"
+
+msgid "Audio stopped."
+msgstr "オーディオを停止しました。"
+
+msgid "An audio operation is already in progress."
+msgstr "オーディオの操作は既に実行中です。"
+
+msgid "Audio configuration applied."
+msgstr "オーディオ構成を適用しました。"
+
+msgid "Audio fault. Output muted."
+msgstr "オーディオの障害。出力をミュートしました。"
+
+msgid "Emergency mute enabled. Explicit resume required."
+msgstr "緊急ミュートを有効にしました。再開するには明示的な操作が必要です。"
+
+msgid "Sound restored."
+msgstr "音声を復帰しました。"
+
+msgid "The system mute shortcut {0} is unavailable. Use Emergency mute from the menu or palette. Another application may intercept this shortcut even in this window."
+msgstr "システムのミュート用ショートカット {0} は使用できません。メニューまたはパレットから「緊急ミュート」を使ってください。このウィンドウ内でも、別のアプリがこのショートカットを横取りすることがあります。"
+
+msgid "Audio muted. Error: {0}"
+msgstr "オーディオをミュートしました。エラー：{0}"
+
+msgid "Audio engine unavailable: {0}"
+msgstr "オーディオエンジンを使用できません：{0}"
+
+msgid "Audio devices unavailable: {0}"
+msgstr "オーディオデバイスを使用できません：{0}"
+
+msgid "Audio driver interrupted: {0} The sound will come back by itself."
+msgstr "オーディオドライバーが中断しました: {0} 音は自動的に戻ります。"
+
+msgid "Audio driver back; the sound resumes."
+msgstr "オーディオドライバーが戻りました。音を再開します。"
+
+msgid "Audio driver back; output still muted."
+msgstr "オーディオドライバーが戻りました。出力はミュートのままです。"
+
+msgid "Audio driver settings changed: {0} Hz, {1} samples."
+msgstr "オーディオドライバーの設定が変わりました: {0} Hz、{1} サンプル。"
+
+msgid "Waiting for the audio driver to come back."
+msgstr "オーディオドライバーが戻るのを待っています。"
+
+msgid "Audio driver reset; settings unchanged."
+msgstr "オーディオドライバーがリセットされました。設定は変わっていません。"
+
+msgid "Select a block of the chain."
+msgstr "チェーンのブロックを選択してください。"
+
+msgid "This block is not a NAM block."
+msgstr "このブロックは NAM ブロックではありません。"
+
+msgid "This block has no impulse response."
+msgstr "このブロックにはインパルスレスポンスがありません。"
+
+msgid "Select a lane of a parallel section."
+msgstr "並列セクションのレーンを選択してください。"
+
+msgid "Not signed in to TONE3000."
+msgstr "TONE3000 にサインインしていません。"
+
+msgid "An update check is already under way."
+msgstr "更新の確認はすでに進行中です。"
+
+msgid "This copy of Namplivi does not look for updates."
+msgstr "この Namplivi は更新を確認しません。"
+
+msgid "NAM"
+msgstr "NAM"
+
+msgid "Boost"
+msgstr "ブースト"
+
+msgid "Delay"
+msgstr "ディレイ"
+
+msgid "Reverb"
+msgstr "リバーブ"
+
+msgid "Compressor"
+msgstr "コンプレッサー"
+
+msgid "Noise gate"
+msgstr "ノイズゲート"
+
+msgid "Convolution"
+msgstr "畳み込み"
+
+msgid "The Namplivi plugin (protocol {0}) cannot link to this application (protocol {1}): install the plugin and the application at the same version."
+msgstr "Namplivi プラグイン（プロトコル {0}）はこのアプリ（プロトコル {1}）に接続できません。プラグインとアプリを同じバージョンでインストールしてください。"
+
+msgid "The instance keeps its previous chain."
+msgstr "インスタンスは前のチェーンを保持します。"
+
+msgid "The instance's chain could not be read: its tab does not open."
+msgstr "インスタンスのチェーンを読み取れません。タブは開きません。"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Alt"
+msgstr "Alt"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Up"
+msgstr "上方向"
+
+msgid "Down"
+msgstr "下方向"
+
+msgid "Left"
+msgstr "左方向"
+
+msgid "Right"
+msgstr "右方向"
+
+msgid "Space"
+msgstr "スペース"
+
+msgid "Enter"
+msgstr "Enter"
+
+msgid "Escape"
+msgstr "Esc"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "End"
+msgstr "End"
+
+msgid "Page Up"
+msgstr "Page Up"
+
+msgid "Page Down"
+msgstr "Page Down"
+
+msgid "Insert"
+msgstr "Insert"
+
+msgid "Caps Lock"
+msgstr "Caps Lock"
+
+msgid "numeric keypad"
+msgstr "テンキー"
+
+msgid "Compact settings on."
+msgstr "コンパクト設定をオンにしました。"
+
+msgid "Compact settings off."
+msgstr "コンパクト設定をオフにしました。"
+
+msgid "Block {0}, of type {1}."
+msgstr "ブロック {0}、種類 {1}。"
+
+msgid "Its keys: {0}."
+msgstr "キー：{0}。"
+
+msgid "{0}, also outside the window"
+msgstr "{0}（ウィンドウの外でも有効）"
+
+msgid "Available."
+msgstr "使用できます。"
+
+msgid "Unavailable."
+msgstr "使用できません。"
+
+msgid "Invalid IR WAV: RIFF PCM 16/24/32 or float32, 1–2 channels, 8–192 kHz, up to {0} seconds and {1} MiB required."
+msgstr "IR の WAV が無効です。RIFF PCM 16/24/32 または float32、1～2 チャンネル、8～192 kHz、{0} 秒以内かつ {1} MiB 以内である必要があります。"
+
+msgid "Impulse response set on the block: {0}. {1} Hz, {2} channels, {3} second(s)."
+msgstr "ブロックにインパルスレスポンスを設定しました：{0}。{1} Hz、{2} チャンネル、{3} 秒。"
+
+msgid "File: {0}\nSample rate: {1} Hz\nChannels: {2}\nDuration: {3} second(s)\nSHA-256 fingerprint: {4}"
+msgstr "ファイル：{0}\nサンプルレート：{1} Hz\nチャンネル：{2}\n長さ：{3} 秒\nSHA-256 フィンガープリント：{4}"
+
+msgid "Impulse response removed from the block."
+msgstr "ブロックからインパルスレスポンスを削除しました。"
+
+msgid "Detailed journal on."
+msgstr "詳細ジャーナルをオンにしました。"
+
+msgid "Detailed journal off."
+msgstr "詳細ジャーナルをオフにしました。"
+
+msgid "Priority"
+msgstr "優先"
+
+msgid "This processor does not support the AVX2 instructions Namplivi needs. Namplivi cannot run on this computer."
+msgstr "このプロセッサーは、Namplivi に必要な AVX2 命令に対応していません。Namplivi はこのコンピューターでは動作しません。"
+
+msgid "Outside the menus"
+msgstr "メニュー外"
+
+msgid "Command"
+msgstr "コマンド"
+
+msgid "Shortcut"
+msgstr "ショートカット"
+
+#. TRANSLATORS: A decimal number: {0} is the whole part, {1} the fraction. Write the decimal
+#. separator of the language.
+msgid "{0}.{1}"
+msgstr "{0}.{1}"
+
+msgid "Digital silence"
+msgstr "デジタル無音"
+
+msgid "Unknown, no usable measurement"
+msgstr "不明（使用できる測定値なし）"
+
+msgid "No request admitted."
+msgstr "受け付けた要求はありません。"
+
+msgid "Waiting for the audio window to begin."
+msgstr "オーディオウィンドウの開始を待っています。"
+
+msgid "Measurement in progress."
+msgstr "測定中です。"
+
+msgid "Measurement window completed. Review each point’s availability separately."
+msgstr "測定ウィンドウが完了しました。各ポイントの可用性を個別に確認してください。"
+
+msgid "Measurement cancelled; the full window is not valid."
+msgstr "測定を取り消しました。ウィンドウ全体は有効ではありません。"
+
+msgid "Measurement unavailable."
+msgstr "測定できません。"
+
+msgid "Cancellation requested."
+msgstr "取り消しを要求しました。"
+
+msgid "Another request replaced this measurement."
+msgstr "別の要求がこの測定を置き換えました。"
+
+msgid "The chain structure changed."
+msgstr "チェーンの構造が変更されました。"
+
+msgid "Published parameters changed."
+msgstr "公開パラメーターが変更されました。"
+
+msgid "The engine was stopped."
+msgstr "エンジンが停止されました。"
+
+msgid "Audio configuration changed."
+msgstr "オーディオ構成が変更されました。"
+
+msgid "The device changed."
+msgstr "デバイスが変更されました。"
+
+msgid "The device reported a fault."
+msgstr "デバイスが障害を報告しました。"
+
+msgid "A non-finite value was observed."
+msgstr "有限でない値が観測されました。"
+
+msgid "Processing encountered a fault."
+msgstr "処理中に障害が発生しました。"
+
+msgid "The input source is unavailable."
+msgstr "入力ソースを使用できません。"
+
+msgid "The sample counter limit was reached."
+msgstr "サンプルカウンターの上限に達しました。"
+
+msgid "Unknown"
+msgstr "不明"
+
+msgid "Offline rendering"
+msgstr "オフラインレンダリング"
+
+msgid "Plugin host"
+msgstr "プラグインのホスト"
+
+msgid "Engine input: original source"
+msgstr "エンジン入力：元のソース"
+
+msgid "NAM input after input gain"
+msgstr "入力ゲイン後の NAM 入力"
+
+msgid "Block output after IR and output volume, before mixing and protection"
+msgstr "IR と出力音量の後、ミックスと保護の前のブロック出力"
+
+msgid "Point available."
+msgstr "ポイントを使用できます。"
+
+msgid "Block or route bypassed."
+msgstr "ブロックまたはルートがバイパスされています。"
+
+msgid "No model prepared."
+msgstr "準備されたモデルはありません。"
+
+msgid "Input unavailable."
+msgstr "入力を使用できません。"
+
+msgid "Point not observed."
+msgstr "ポイントは観測されていません。"
+
+msgid "Incomplete observation."
+msgstr "観測が不完全です。"
+
+msgid "The measurement covers two seconds actually processed, including transitions in progress. Without observed samples, no measurement is available. The text remains stable during collection."
+msgstr "測定は、進行中の切り替えを含め、実際に処理された 2 秒間を対象とします。観測されたサンプルがなければ、測定値はありません。収集中もテキストは変わりません。"
+
+msgid "Each channel is described separately. Peak is the largest observed magnitude; RMS is the square root of the mean square. dBFS equals 20 × log10(amplitude), with 1 representing 0 dBFS. Zero with observed samples means digital silence; no samples means unknown level. Non-finite values outside the common prefix were actually observed but provide no value for an unreached channel. A count of values ≥ 1 is not evidence of analog clipping. These data do not calibrate the interface or propose a target or automatic gain."
+msgstr "各チャンネルは個別に記述されます。ピークは観測された最大の絶対値です。RMS は二乗平均の平方根です。dBFS は 20 × log10(振幅) で、1 が 0 dBFS に相当します。サンプルが観測されてゼロの場合はデジタル無音、サンプルがない場合はレベル不明を意味します。共通プレフィックスの外にある有限でない値は実際に観測されたものですが、到達していないチャンネルの値にはなりません。1 以上の値の数は、アナログのクリッピングの証拠ではありません。これらのデータはインターフェイスを校正するものではなく、目標値や自動ゲインを提案するものでもありません。"
+
+msgid "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and Shift+Tab move through controls. F1 explains the values. The measurement never adjusts gain automatically."
+msgstr "エンジンが既に開いている場合、「2 秒間測定」は選択したブロックで 2 秒間の測定を要求します。チェーンをまだエンジンに送信中の場合は、待ってからもう一度「2 秒間測定」を選んでください。「測定をキャンセル」は要求を中止し、その状態を確認できるように残します。「閉じる」または Esc キーでこのウィンドウを閉じ、要求を取り消します。Tab キーと Shift+Tab キーでコントロール間を移動します。F1 キーで値の説明を表示します。測定によってゲインが自動調整されることはありません。"
+
+msgid "Source: {0}. Effective sample rate: {1} Hz."
+msgstr "ソース：{0}。実効サンプルレート：{1} Hz。"
+
+msgid "Observed samples per channel: {0}, from a target of {1}. First sample: {2}."
+msgstr "チャンネルごとの観測サンプル：{0}（目標 {1}）。最初のサンプル：{2}。"
+
+msgid "Any values below describe only the observed part. They are not a valid two-second result."
+msgstr "以下の値は、観測された部分のみを表します。有効な 2 秒間の結果ではありません。"
+
+msgid "No channel observed."
+msgstr "観測されたチャンネルはありません。"
+
+msgid "Mono channel"
+msgstr "モノラルチャンネル"
+
+msgid "Left channel"
+msgstr "左チャンネル"
+
+msgid "Right channel"
+msgstr "右チャンネル"
+
+msgid "{0}. Finite samples: {1}. Peak: {2}. RMS level: {3}. Values with magnitude at least 1: {4}. Non-finite values: {5}. Non-finite values seen outside the common prefix: {6}."
+msgstr "{0}。有限のサンプル：{1}。ピーク：{2}。RMS レベル：{3}。絶対値が 1 以上の値：{4}。有限でない値：{5}。共通プレフィックスの外で見られた有限でない値：{6}。"
+
+msgid "Request {0}. Block: {1}. Prepared NAM hash: {2}."
+msgstr "要求 {0}。ブロック：{1}。準備された NAM のハッシュ：{2}。"
+
+msgid "Configuration revision {0}; structure {1}; parameter sequence {2}."
+msgstr "構成リビジョン {0}、構造 {1}、パラメーターシーケンス {2}。"
+
+msgid "Ready to request a measurement from the already open engine. Choose Measure two seconds."
+msgstr "既に開いているエンジンに測定を要求できます。「2 秒間測定」を選んでください。"
+
+msgid "Engine stopped. Start audio with its usual commands before requesting a measurement. This window does not start it."
+msgstr "エンジンは停止しています。測定を要求する前に、通常のコマンドでオーディオを開始してください。このウィンドウからは開始しません。"
+
+msgid "A load is in progress. Wait for it to finish, then choose Measure two seconds."
+msgstr "読み込み中です。完了を待ってから「2 秒間測定」を選んでください。"
+
+msgid "Engine data do not yet match the current request. Wait, then choose Measure two seconds."
+msgstr "エンジンのデータがまだ現在の要求と一致していません。待ってから「2 秒間測定」を選んでください。"
+
+msgid "Select a NAM block to request a measurement."
+msgstr "測定を要求するには NAM ブロックを選択してください。"
+
+msgid "Request cancelled."
+msgstr "要求を取り消しました。"
+
+msgid "The measurement could not be obtained: {0}"
+msgstr "測定値を取得できませんでした：{0}"
+
+msgid "the selection changed"
+msgstr "選択が変更されました"
+
+msgid "the chain or its settings changed"
+msgstr "チェーンまたはその設定が変更されました"
+
+msgid "audio state or configuration changed"
+msgstr "オーディオの状態または構成が変更されました"
+
+msgid "Numeric measurement completed for {0}. The result can be reviewed in the meter window."
+msgstr "{0} の数値測定が完了しました。結果はメーターウィンドウで確認できます。"
+
+msgid "Historical result. It does not describe the current context: {0}"
+msgstr "過去の結果です。現在のコンテキストを表していません：{0}"
+
+msgid "State: {0}."
+msgstr "状態：{0}。"
+
+msgid "running"
+msgstr "実行中"
+
+msgid "muted or stopped"
+msgstr "ミュートまたは停止中"
+
+msgid "Driver: {0}, {1}."
+msgstr "ドライバー：{0}、{1}。"
+
+msgid "Resampling boundary: active. Added delay: {0} samples, {1} ms."
+msgstr "リサンプリング境界：有効。追加される遅延：{0} サンプル、{1} ms。"
+
+msgid "Resampling boundary: inactive. Added delay: {0} samples, {1} ms."
+msgstr "リサンプリング境界：無効。追加される遅延：{0} サンプル、{1} ms。"
+
+msgid "Total reported latency: {0} ms, that is {1} samples: driver input {2}, driver output {3}, engine {4}. This is not a measured round trip."
+msgstr "報告された合計レイテンシー：{0} ms、{1} サンプル（ドライバーの入力 {2}、ドライバーの出力 {3}、エンジン {4}）。測定した往復の遅延ではありません。"
+
+msgid "Input peak: {0}; output: {1}."
+msgstr "入力ピーク：{0}、出力：{1}。"
+
+msgid "Last callback load: {0}; maximum: {1}. Overruns: {2}."
+msgstr "最後のコールバック負荷：{0}、最大：{1}。オーバーラン：{2}。"
+
+msgid "Faults: {0}. Allocations or deallocations observed during rendering: {1}."
+msgstr "障害：{0}。レンダリング中に観測された割り当てまたは解放：{1}。"
+
+msgid "Applied audio revision: {0}."
+msgstr "適用されたオーディオリビジョン：{0}。"
+
+msgid "No model assigned to the selected block."
+msgstr "選択したブロックにモデルが割り当てられていません。"
+
+msgid "Assumed sample rate: {0} Hz."
+msgstr "仮定したサンプルレート：{0} Hz。"
+
+msgid "Sample rate declared by the file."
+msgstr "ファイルで宣言されたサンプルレート。"
+
+msgid "Selected model: {0}\nSHA-256: {1}\n{2}"
+msgstr "選択したモデル：{0}\nSHA-256：{1}\n{2}"
+
+msgid "Audio not configured."
+msgstr "オーディオが構成されていません。"
+
+msgid "Device sample rate: {0} Hz. Chain sample rate: {1} Hz."
+msgstr "デバイスのサンプルレート：{0} Hz。チェーンのサンプルレート：{1} Hz。"
+
+msgid "Effective period: {0} samples. Processing block: {1} samples."
+msgstr "実効周期：{0} サンプル。処理ブロック：{1} サンプル。"
+
+msgid "Host: {0}."
+msgstr "ホスト：{0}。"
+
+msgid "Track: {0}."
+msgstr "トラック：{0}。"
+
+msgid "Host sample rate: {0} Hz. Chain sample rate: {1} Hz."
+msgstr "ホストのサンプルレート：{0} Hz。チェーンのサンプルレート：{1} Hz。"
+
+msgid "Delay announced to the host: {0} samples, {1} ms."
+msgstr "ホストに通知した遅延：{0} サンプル、{1} ms。"
+
+msgid "File: {0}\nName: {1}\nAuthor: {2}\nArchitecture: {3}\nFormat version: {4}\nSize: {5}\nExpected sample rate: {6}\nDeclared loudness: {7}\nDeclared input level: {8}\nDeclared output level: {9}\nSHA-256 fingerprint: {10}"
+msgstr "ファイル：{0}\n名前：{1}\n作成者：{2}\nアーキテクチャ：{3}\n形式のバージョン：{4}\nサイズ：{5}\n想定されるサンプルレート：{6}\n宣言されたラウドネス：{7}\n宣言された入力レベル：{8}\n宣言された出力レベル：{9}\nSHA-256 フィンガープリント：{10}"
+
+msgid "Size {0} of {1} — the largest, {2} weights"
+msgstr "サイズ {0}/{1} — 最大、{2} 個の重み"
+
+msgid "Size {0} of {1} — reduced, {2} weights"
+msgstr "サイズ {0}/{1} — 縮小、{2} 個の重み"
+
+msgid "Single size"
+msgstr "単一サイズ"
+
+#. TRANSLATORS: A whole number's thousands: {0} is what comes before, {1} the next three
+#. digits. Write the thousands separator of the language.
+msgid "{0},{1}"
+msgstr "{0},{1}"
+
+msgid "Declared sample rate: {0} Hz."
+msgstr "宣言されたサンプルレート：{0} Hz。"
+
+msgid "Model set on the block: {0}. {1}"
+msgstr "ブロックにモデルを設定しました：{0}。{1}"
+
+msgid "Size {0} of {1}."
+msgstr "サイズ {0}/{1}。"
+
+msgid "This model does not declare its sample rate. Try it at {0} Hz? This agreement is remembered only for this content and this sample rate."
+msgstr "このモデルはサンプルレートを宣言していません。{0} Hz で試しますか？この同意は、この内容とこのサンプルレートについてのみ記憶されます。"
+
+msgid "This model declares {0} Hz. It is not loaded: the chain runs at {1} Hz and a model never plays at another sample rate than its own."
+msgstr "このモデルは {0} Hz を宣言しています。チェーンは {1} Hz で動作し、モデルは自身のサンプルレート以外では再生されないため、読み込みません。"
+
+msgid "{0} — unreadable file"
+msgstr "{0} — 読み取れないファイル"
+
+msgid "Unreadable file\n{0}\n{1}"
+msgstr "読み取れないファイル\n{0}\n{1}"
+
+msgid "Models: {0} results"
+msgstr "モデル：{0} 件の結果"
+
+msgid "Impulse responses: {0} results"
+msgstr "インパルスレスポンス：{0} 件の結果"
+
+msgid "No results. Change the search."
+msgstr "結果がありません。検索を変更してください。"
+
+msgid "selected setting"
+msgstr "選択した設定"
+
+msgid "Go to this block in the chain. Its identity and the structure stay unchanged."
+msgstr "チェーン内のこのブロックに移動します。ブロックの識別情報と構造は変わりません。"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "On"
+msgstr "オン"
+
+msgid "No settings available for this block."
+msgstr "このブロックで使用できる設定はありません。"
+
+msgid "Results: {0}."
+msgstr "結果：{0}。"
+
+msgid "Search palette"
+msgstr "検索パレット"
+
+msgid "> commands; @ blocks; # settings of the selected block; ? help. Down or Tab: the results; Enter: open or run; F1: help on the selected result; Escape: back."
+msgstr "> コマンド、@ ブロック、# 選択したブロックの設定、? ヘルプ。下方向キーまたは Tab キー：結果へ。Enter キー：開くまたは実行。F1 キー：選択した結果のヘルプ。Esc キー：戻る。"
+
+msgid "decibels"
+msgstr "デシベル"
+
+msgid "decibels full scale"
+msgstr "デシベルフルスケール"
+
+msgid "milliseconds"
+msgstr "ミリ秒"
+
+msgid "percent"
+msgstr "パーセント"
+
+msgid "Sets the lane's level in the mix of its parallel section."
+msgstr "並列セクションのミックスの中で、このレーンのレベルを設定します。"
+
+msgid "Sets how much the boost raises the level, to push what follows it."
+msgstr "ブーストがレベルをどれだけ上げるかを設定します。後に続くものを押し上げるためです。"
+
+msgid "Sets how hard the signal drives the model: the more gain, the more saturation."
+msgstr "信号がモデルをどれだけ強くドライブするかを設定します。ゲインを上げるほど歪みが増えます。"
+
+msgid "Sets the block's level after the model and its impulse response, to match it with the other blocks."
+msgstr "モデルとそのインパルスレスポンスの後のブロックのレベルを設定します。ほかのブロックと合わせるためです。"
+
+msgid "Raises or lowers the low frequencies of the model's sound."
+msgstr "モデルの音の低域を上げ下げします。"
+
+msgid "Raises or lowers the middle frequencies of the model's sound."
+msgstr "モデルの音の中域を上げ下げします。"
+
+msgid "Raises or lowers the high frequencies of the model's sound."
+msgstr "モデルの音の高域を上げ下げします。"
+
+msgid "Raw plays the model at the level it was recorded at; Normalized brings its loudness to a common level, so that models can be compared."
+msgstr "未加工は、モデルを録音されたときのレベルで再生します。正規化は、モデルを比べられるように、ラウドネスを共通のレベルにそろえます。"
+
+msgid "Sets the boost's character: Clean only raises the level; Treble cuts the bass and Middle stresses the middle frequencies, both saturating softly."
+msgstr "ブーストの性格を設定します。クリーンはレベルを上げるだけです。トレブルは低域を削り、ミドルは中域を強調し、どちらも穏やかに歪ませます。"
+
+msgid "Sets the time between a note and its echo."
+msgstr "音とそのエコーのあいだの時間を設定します。"
+
+msgid "Sets how much of each echo comes back as a new one: the more, the longer the repeats last."
+msgstr "各エコーのうち、新しいエコーとして戻る量を設定します。多いほど繰り返しが長く続きます。"
+
+msgid "Sets the balance between the original sound and the echoes: at the minimum the original alone, at the maximum the echoes alone."
+msgstr "元の音とエコーのバランスを設定します。最小では元の音だけ、最大ではエコーだけになります。"
+
+msgid "Chooses how the echoes use the two sides: Normal leaves the sound where it is; Ping-pong sends the echoes from one side to the other; Offset delays one side a little more than the other."
+msgstr "エコーが左右をどう使うかを選びます。ノーマルは音をそのままの位置に置きます。ピンポンはエコーを左右交互に送ります。オフセットは片側をもう片側より少し遅らせます。"
+
+msgid "Sets how far apart the echoes of the two sides sit, in Ping-pong and Offset: at the minimum they meet in the middle."
+msgstr "ピンポンとオフセットで、左右のエコーをどれだけ離すかを設定します。最小では中央で重なります。"
+
+msgid "In Ping-pong, starts the echoes on the right instead of the left."
+msgstr "ピンポンで、エコーを左ではなく右から始めます。"
+
+msgid "In Offset, sets how much later the echo of one side comes than the other's: a little widens the echo, more splits it in two."
+msgstr "オフセットで、片側のエコーがもう片側よりどれだけ遅れて来るかを設定します。少しならエコーが広がり、大きくすると二つに分かれます。"
+
+msgid "In Offset, makes the echo on the right come first instead of the one on the left."
+msgstr "オフセットで、左ではなく右のエコーを先に鳴らします。"
+
+msgid "Chooses the character of the reverb: digital, a room, a plate or a spring."
+msgstr "リバーブの性格を選びます。デジタル、ルーム、プレート、スプリングのいずれかです。"
+
+msgid "Sets how long the reverb lasts."
+msgstr "リバーブが続く長さを設定します。"
+
+msgid "Sets how fast the high frequencies fade in the reverb: the more, the darker it sounds."
+msgstr "リバーブの中で高域が消えていく速さを設定します。大きいほど暗い音になります。"
+
+msgid "Sets the balance between the original sound and the reverb."
+msgstr "元の音とリバーブのバランスを設定します。"
+
+msgid "Sets how far the reverb spreads to the left and right: at the minimum it stays in the centre; the original sound does not move."
+msgstr "リバーブが左右にどれだけ広がるかを設定します。最小では中央にとどまり、元の音は動きません。"
+
+msgid "Chooses between a pedal compressor, with a few simple settings, and a studio compressor, with all of them; the settings that follow change with it, and each type keeps its values."
+msgstr "簡単な設定が少しだけのペダル型コンプレッサーと、すべての設定があるスタジオ型コンプレッサーを切り替えます。後に続く設定はこれに合わせて変わり、種類ごとに値が保持されます。"
+
+msgid "Sets how much the compressor evens out the level and holds the notes."
+msgstr "コンプレッサーがレベルをどれだけ均一にし、音を伸ばすかを設定します。"
+
+msgid "Fast catches the start of each note; Slow lets the attack of the pick through."
+msgstr "高速は各音の出だしをとらえます。低速はピッキングのアタックを通します。"
+
+msgid "Sets the balance between the original sound and the compressed one."
+msgstr "元の音と圧縮した音のバランスを設定します。"
+
+msgid "Sets the compressor's output level, to make up for the level the compression takes away."
+msgstr "コンプレッサーの出力レベルを設定します。圧縮で下がったレベルを補うためです。"
+
+msgid "Sets the threshold, the ratio, the attack, the release and the output gain at once from a profile; changing one of them by hand makes it Custom settings."
+msgstr "スレッショルド、レシオ、アタック、リリース、出力ゲインをプロファイルから一度に設定します。どれかを手で変えるとカスタムになります。"
+
+msgid "Sets the level above which the compressor starts lowering the sound."
+msgstr "コンプレッサーが音を下げ始めるレベルを設定します。"
+
+msgid "Sets how strongly the level over the threshold is reduced: at 4, 4 dB over the threshold come out as 1 dB."
+msgstr "スレッショルドを超えたレベルをどれだけ強く下げるかを設定します。4 では、スレッショルドを 4 dB 超えた分が 1 dB になります。"
+
+msgid "Sets how fast the compressor reacts once the level goes over the threshold."
+msgstr "レベルがスレッショルドを超えたあと、コンプレッサーが反応する速さを設定します。"
+
+msgid "Sets how fast the compressor lets go once the level falls back under the threshold."
+msgstr "レベルがスレッショルドの下に戻ったあと、コンプレッサーが解放する速さを設定します。"
+
+msgid "Raises or lowers the level after the compression, to make up for the level it takes away."
+msgstr "圧縮の後のレベルを上げ下げして、圧縮で下がったレベルを補います。"
+
+msgid "Sets the level the signal must reach for the gate to open; under it, the gate closes and silences the noise."
+msgstr "ゲートが開くために信号が達する必要のあるレベルを設定します。それより下ではゲートが閉じ、ノイズを消します。"
+
+msgid "Sets how fast the gate closes once the signal falls under the threshold."
+msgstr "信号がスレッショルドを下回ったあと、ゲートが閉じる速さを設定します。"
+
+msgid "Sets how long the gate stays open after the signal falls under the threshold, so that the ends of notes are not cut."
+msgstr "信号がスレッショルドを下回ったあと、ゲートが開いたままでいる時間を設定します。音の終わりが切れないようにするためです。"
+
+msgid "Sets how much the gate lowers the sound while it is closed."
+msgstr "ゲートが閉じているあいだに音をどれだけ下げるかを設定します。"
+
+msgid "Raises or lowers the level of the impulse response alone; the original sound does not change."
+msgstr "インパルスレスポンスだけのレベルを上げ下げします。元の音は変わりません。"
+
+msgid "Sets the balance between the original sound and the impulse response: at the minimum the original alone, at the maximum the response alone."
+msgstr "元の音とインパルスレスポンスのバランスを設定します。最小では元の音だけ、最大ではレスポンスだけになります。"
+
+msgid "At the centre, both sides play at full volume. Towards one side, the other side gets quieter, down to silence at 100%. The lane's stereo sound is kept. {0} and {1} move it from the chain, {2} brings it back to the centre."
+msgstr "中央では左右とも最大音量で鳴ります。片側へ寄せると反対側が小さくなり、100% で無音になります。レーンのステレオ音は保たれます。{0} と {1} でチェーンから動かし、{2} で中央に戻します。"
+
+msgid "Turns the lane's waveform upside down, for two lanes that cancel each other out."
+msgstr "レーンの波形を上下反転します。打ち消し合う 2 つのレーンのためです。"
+
+msgid "Silences this lane without removing it."
+msgstr "このレーンを削除せずに消音します。"
+
+msgid "Silences the lanes of the section that are not in solo."
+msgstr "セクションのレーンのうち、ソロになっていないものを消音します。"
+
+msgid "Delays the lane's sound, to shift it against the other lanes."
+msgstr "レーンの音を遅らせて、ほかのレーンとずらします。"
+
+msgid "Delays the faster lanes so that all the lanes of the section stay in time with each other."
+msgstr "速いレーンを遅らせて、セクションのすべてのレーンのタイミングをそろえます。"
+
+#. TRANSLATORS: A model of a tone: {0} is its name, {1} its NAM size, such as
+#. "standard" or "lite", as TONE3000 gives it.
+#. TRANSLATORS: A row of the list of tones for a tone on the disk: {0} is its row, {1}
+#. how much of it was downloaded.
+msgid "{0}, {1}"
+msgstr "{0}、{1}"
+
+msgid "Lane volume"
+msgstr "レーンの音量"
+
+msgid "Input gain"
+msgstr "入力ゲイン"
+
+msgid "Bass"
+msgstr "ベース"
+
+msgid "Middle"
+msgstr "ミドル"
+
+msgid "Treble"
+msgstr "トレブル"
+
+msgid "NAM output mode"
+msgstr "NAM 出力モード"
+
+msgid "Output volume"
+msgstr "出力音量"
+
+msgid "Time"
+msgstr "タイム"
+
+msgid "Feedback"
+msgstr "フィードバック"
+
+msgid "Mix"
+msgstr "ミックス"
+
+#. TRANSLATORS: How a delay places its echoes: Normal, Ping-pong or Offset.
+msgid "Mode"
+msgstr "モード"
+
+msgid "First echo on the right"
+msgstr "最初のエコーを右に"
+
+#. TRANSLATORS: In a delay's Offset mode, how much later one side's echo comes.
+msgid "Spread"
+msgstr "ずれ"
+
+msgid "Right side ahead"
+msgstr "右を先に"
+
+msgid "Decay"
+msgstr "ディケイ"
+
+msgid "High-frequency damping"
+msgstr "高域ダンピング"
+
+#. TRANSLATORS: The stereo width of a reverb's tail, or how far apart a delay's echoes
+#. sit between left and right, in percent.
+msgid "Width"
+msgstr "幅"
+
+#. TRANSLATORS: The kind of a reverb block (Digital, Room, Plate or Spring), of a boost
+#. (Clean, Treble or Middle), or of a compressor (Pedal or Studio).
+msgid "Type"
+msgstr "種類"
+
+#. TRANSLATORS: The compressor's list of profiles: Custom settings, Light, Sustain, Squash, Limiter.
+msgid "Preset"
+msgstr "プリセット"
+
+msgid "Threshold"
+msgstr "スレッショルド"
+
+msgid "Ratio"
+msgstr "レシオ"
+
+msgid "Attack"
+msgstr "アタック"
+
+#. TRANSLATORS: How long a pedal compressor holds a note, from 0 to 10.
+msgid "Sustain"
+msgstr "サステイン"
+
+#. TRANSLATORS: A pedal compressor's output volume, or the volume of a convolution
+#. block's impulse response.
+msgid "Level"
+msgstr "レベル"
+
+msgid "Release"
+msgstr "リリース"
+
+msgid "Hold"
+msgstr "ホールド"
+
+msgid "Range"
+msgstr "レンジ"
+
+msgid "Output gain"
+msgstr "出力ゲイン"
+
+#. TRANSLATORS: A lane's place between left and right, the word a mixing desk uses.
+msgid "Pan"
+msgstr "パン"
+
+msgid "Invert polarity"
+msgstr "極性を反転"
+
+msgid "Mute this lane"
+msgstr "このレーンをミュート"
+
+msgid "Solo this lane"
+msgstr "このレーンをソロ"
+
+msgid "Lane delay"
+msgstr "レーンのディレイ"
+
+msgid "Compensate latency differences"
+msgstr "レイテンシーの差を補正"
+
+msgid "Raw"
+msgstr "未加工"
+
+msgid "Normalized"
+msgstr "正規化"
+
+#. TRANSLATORS: A boost's type: Clean only raises the level, as the gain block did.
+msgid "Clean"
+msgstr "クリーン"
+
+#. TRANSLATORS: A delay's modes. Normal leaves the sound where it is; Ping-pong sends
+#. the echoes from one side to the other; Offset delays one side more than the other.
+msgid "Normal"
+msgstr "ノーマル"
+
+msgid "Ping-pong"
+msgstr "ピンポン"
+
+msgid "Offset"
+msgstr "オフセット"
+
+#. TRANSLATORS: The four kinds of reverb; Digital is the one it always had.
+msgid "Digital"
+msgstr "デジタル"
+
+msgid "Room"
+msgstr "ルーム"
+
+msgid "Plate"
+msgstr "プレート"
+
+msgid "Spring"
+msgstr "スプリング"
+
+#. TRANSLATORS: A compressor's types: Pedal has a pedal's few settings (sustain,
+#. attack, mix, level); Studio those of a studio compressor (threshold, ratio, times).
+#. TRANSLATORS: A category of gear on TONE3000: an effect pedal.
+msgid "Pedal"
+msgstr "ペダル"
+
+msgid "Studio"
+msgstr "スタジオ"
+
+#. TRANSLATORS: The compressor's presets. Custom settings: the values set by hand. Light smooths
+#. a clean sound; Sustain holds the notes; Squash compresses hard (funk, country);
+#. Limiter only holds back the peaks.
+msgid "Custom settings"
+msgstr "カスタム"
+
+msgid "Light"
+msgstr "ライト"
+
+msgid "Squash"
+msgstr "スカッシュ"
+
+msgid "Limiter"
+msgstr "リミッター"
+
+#. TRANSLATORS: A pedal compressor's attack, the feminine "attaque" in French: Slow lets
+#. the pick through.
+msgid "Fast"
+msgstr "高速"
+
+msgid "Slow"
+msgstr "低速"
+
+msgid "Enter a value between {0} and {1}. The unit is optional."
+msgstr "{0} から {1} までの値を入力してください。単位は省略できます。"
+
+msgid "{0}% left"
+msgstr "左 {0}%"
+
+msgid "{0}% right"
+msgstr "右 {0}%"
+
+#. TRANSLATORS: A lane's pan in the middle, between left and right.
+msgid "Centre"
+msgstr "中央"
+
+#. TRANSLATORS: The letter typed before or after a pan's percentage for the left side, as
+#. "25 l" or "l25".
+msgid "l"
+msgstr "l"
+
+#. TRANSLATORS: The letter typed before or after a pan's percentage for the right side.
+msgid "r"
+msgstr "r"
+
+msgid "{0}: {1}."
+msgstr "{0}：{1}。"
+
+#. TRANSLATORS: A lane's name, then its pan, which a pan command left where it was.
+msgid "{0}: {1}, no change."
+msgstr "{0}：{1}、変更なし。"
+
+msgid "Up and Down change the value by {0}; Page Up and Page Down by {1}. The limits go from {2} to {3}. Type an exact value, the unit optional, then Enter. Holding a key makes one change, undone in one step."
+msgstr "上方向キーと下方向キーで値を {0} ずつ、Page Up キーと Page Down キーで {1} ずつ変更します。範囲は {2} から {3} までです。正確な値を入力し（単位は省略可）、Enter キーを押してください。キーを押し続けても変更は 1 回となり、1 回の操作で元に戻せます。"
+
+msgid "Space turns this setting on or off."
+msgstr "スペースキーでこの設定のオンとオフを切り替えます。"
+
+msgid "Up and Down choose a value; Alt+Down opens the list."
+msgstr "上方向キーと下方向キーで値を選びます。Alt+下方向キーでリストを開きます。"
+
+msgid "Each change can be undone: Ctrl+Z and Ctrl+Y undo and redo it when no typed text waits. Tab and Shift+Tab: the other settings, then the journal or the chain. Escape goes back to the block."
+msgstr "変更はすべて元に戻せます。入力中のテキストがないときは、Ctrl+Z キーで元に戻し、Ctrl+Y キーでやり直します。Tab キーと Shift+Tab キー：ほかの設定、次にジャーナルまたはチェーンへ。Esc キーでブロックに戻ります。"
+
+msgid "{0}, from {1} to {2}. Up and Down change it by {3}, Page Up and Page Down by {4}; Home and End go to its limits."
+msgstr "{0}、{1} から {2} まで。上方向キーと下方向キーで {3}、Page Up キーと Page Down キーで {4} ずつ変更し、Home キーと End キーで限界値にします。"
+
+msgid "{0}. Up ticks it, Down clears it."
+msgstr "{0}。上方向キーでオン、下方向キーでオフにします。"
+
+msgid "{0}. Up and Down go through its values; Home and End go to the first and the last."
+msgstr "{0}。上方向キーと下方向キーで値を順に選び、Home キーと End キーで最初と最後の値にします。"
+
+msgid "Left and Right: the other settings. Escape goes back to the block."
+msgstr "左方向キーと右方向キー：ほかの設定。Esc キーでブロックに戻ります。"
+
+msgid "No NAM model is set on this block."
+msgstr "このブロックには NAM モデルが設定されていません。"
+
+msgid "The model does not give its reference loudness."
+msgstr "このモデルは基準ラウドネスを示していません。"
+
+msgid "The normalization correction falls outside −60 to +60 dB."
+msgstr "正規化の補正値が −60～+60 dB の範囲外です。"
+
+msgid "Normalized is unavailable: {0}"
+msgstr "「正規化」は使用できません：{0}"
+
+msgid "Played without a declared sample rate, at {0} Hz. Loading it asks for your agreement."
+msgstr "サンプルレートの宣言がないため {0} Hz で再生しています。読み込むときに同意を求めます。"
+
+msgid "Preview silent: {0}"
+msgstr "試聴は無音です：{0}"
+
+msgid "No NAM block with a model comes before this block: only the whole chain can be heard."
+msgstr "このブロックの前にモデルのある NAM ブロックがありません。チェーン全体しか聞けません。"
+
+msgid "The block has no model: only the whole chain can be heard."
+msgstr "ブロックにモデルがありません。チェーン全体しか聞けません。"
+
+msgid "Preview: {0}."
+msgstr "試聴：{0}。"
+
+msgid "Preview of {0} silent: {1}"
+msgstr "{0} の試聴は無音です：{1}"
+
+msgid "Pre&view"
+msgstr "試聴(&V)"
+
+msgid "When checked, the selected file is heard at once in place of the block's, until it is loaded or the window is cancelled. Unchecked, the arrows play nothing."
+msgstr "オンにすると、選択したファイルがブロックのファイルの代わりにすぐ聞こえます。読み込むかウィンドウをキャンセルするまで続きます。オフにすると、矢印キーでは何も再生されません。"
+
+msgid "Listen &alone"
+msgstr "単独で聞く(&A)"
+
+msgid "When checked, the block is heard by itself, with the file tried, its settings and its impulse response, without the rest of the chain. Unchecked, the whole chain is heard."
+msgstr "オンにすると、試しているファイル、ブロックの設定とインパルスレスポンスだけでブロックを単独で聞きます。チェーンの残りは鳴りません。オフにすると、チェーン全体が聞こえます。"
+
+msgid "The file could not be read: {0}"
+msgstr "ファイルを読み取れませんでした：{0}"
+
+msgid "The project exceeds the size limit of 8 MB."
+msgstr "プロジェクトがサイズの上限 8 MB を超えています。"
+
+msgid "This project comes from a later version of Namplivi, whose format this one does not know."
+msgstr "このプロジェクトは新しいバージョンの Namplivi で作成されたもので、このバージョンはその形式を認識できません。"
+
+msgid "this file is damaged or is not a Namplivi project."
+msgstr "このファイルは破損しているか、Namplivi のプロジェクトではありません。"
+
+msgid "The chain was not saved: {0}"
+msgstr "チェーンは保存されませんでした：{0}"
+
+msgid "Project not opened: {0} The open chain is unchanged."
+msgstr "プロジェクトを開けませんでした：{0} 開いているチェーンは変更されていません。"
+
+msgid "Chain opened."
+msgstr "チェーンを開きました。"
+
+msgid "Chain opened. Models will be checked again when starting."
+msgstr "チェーンを開きました。モデルは開始時に再確認されます。"
+
+msgid "New chain."
+msgstr "新しいチェーン。"
+
+msgid "Chain saved: {0}."
+msgstr "チェーンを保存しました：{0}。"
+
+msgid "Save changes to the chain before continuing?"
+msgstr "続行する前に、チェーンへの変更を保存しますか？"
+
+msgid "Namplivi chain (*.namplivi)|*.namplivi|All files (*.*)|*.*"
+msgstr "Namplivi チェーン (*.namplivi)|*.namplivi|すべてのファイル (*.*)|*.*"
+
+msgid "{0} already exists. Replace it?"
+msgstr "{0} は既に存在します。置き換えますか？"
+
+msgid "Settings not saved: the application's folder is unknown."
+msgstr "設定は保存されませんでした：アプリのフォルダーが不明です。"
+
+msgid "Settings not saved: {0}"
+msgstr "設定は保存されませんでした：{0}"
+
+msgid "Agreement not saved: the application's folder is unknown. It holds until the application closes."
+msgstr "同意は保存されませんでした：アプリのフォルダーが不明です。アプリを閉じるまで有効です。"
+
+msgid "Agreement not saved: {0} It holds until the application closes."
+msgstr "同意は保存されませんでした：{0} アプリを閉じるまで有効です。"
+
+msgid "Average of both channels"
+msgstr "両チャンネルの平均"
+
+msgid "Left only"
+msgstr "左のみ"
+
+msgid "Right only"
+msgstr "右のみ"
+
+msgid "Dual mono"
+msgstr "デュアルモノ"
+
+msgid "The DAW holds this instance's sound: starting, stopping and audio devices are set in the DAW."
+msgstr "このインスタンスの音は DAW が扱います。開始、停止、オーディオデバイスは DAW で設定します。"
+
+msgid "Chain opened in the instance."
+msgstr "チェーンをインスタンスで開きました。"
+
+msgid "Instance closed: {0}."
+msgstr "インスタンスが閉じられました：{0}。"
+
+msgid "There is no tab {0}."
+msgstr "タブ {0} はありません。"
+
+msgid "The local tab does not close."
+msgstr "ローカルタブは閉じられません。"
+
+msgid "Local"
+msgstr "ローカル"
+
+msgid "{0} (local)"
+msgstr "{0} (ローカル)"
+
+msgid "{0} ({1})"
+msgstr "{0}（{1}）"
+
+msgid "Instance {0}"
+msgstr "インスタンス {0}"
+
+msgid "&New chain"
+msgstr "新しいチェーン(&N)"
+
+msgid "&Open a chain…"
+msgstr "チェーンを開く(&O)…"
+
+msgid "&Save the chain"
+msgstr "チェーンを保存(&S)"
+
+msgid "Save &as…"
+msgstr "名前を付けて保存(&A)…"
+
+msgid "&Browse TONE3000…"
+msgstr "TONE3000 を参照(&B)…"
+
+msgid "Sign out of &TONE3000"
+msgstr "TONE3000 からサインアウト(&T)"
+
+msgid "Open the &models folder"
+msgstr "モデルフォルダーを開く(&M)"
+
+msgid "Open the &impulse responses folder"
+msgstr "インパルスレスポンスのフォルダーを開く(&I)"
+
+msgid "&Folders…"
+msgstr "フォルダー(&F)…"
+
+msgid "E&xit"
+msgstr "終了(&X)"
+
+msgid "&Add a block…"
+msgstr "ブロックを追加(&A)…"
+
+msgid "Add a &boost…"
+msgstr "ブーストを追加(&B)…"
+
+msgid "Add a dela&y…"
+msgstr "ディレイを追加(&Y)…"
+
+msgid "Add a re&verb…"
+msgstr "リバーブを追加(&V)…"
+
+msgid "Add a c&ompressor…"
+msgstr "コンプレッサーを追加(&O)…"
+
+msgid "Add a &noise gate…"
+msgstr "ノイズゲートを追加(&N)…"
+
+msgid "Add a &convolution…"
+msgstr "畳み込みを追加(&C)…"
+
+msgid "Add &in parallel…"
+msgstr "並列に追加(&I)…"
+
+msgid "Move to previous &lane"
+msgstr "前のレーンへ移動(&L)"
+
+msgid "Move to ne&xt lane"
+msgstr "次のレーンへ移動(&X)"
+
+msgid "&Rename…"
+msgstr "名前の変更(&R)…"
+
+msgid "Move &up"
+msgstr "上へ移動(&U)"
+
+msgid "Move &down"
+msgstr "下へ移動(&D)"
+
+msgid "Du&plicate"
+msgstr "複製(&P)"
+
+msgid "&Bypass / enable"
+msgstr "バイパス/有効(&B)"
+
+msgid "De&lete"
+msgstr "削除(&L)"
+
+msgid "&Undo"
+msgstr "元に戻す(&U)"
+
+msgid "R&edo"
+msgstr "やり直し(&E)"
+
+msgid "&Copy"
+msgstr "コピー(&C)"
+
+msgid "Cu&t"
+msgstr "切り取り(&T)"
+
+msgid "Pa&ste"
+msgstr "貼り付け(&S)"
+
+msgid "Audio &configuration…"
+msgstr "オーディオ構成(&C)…"
+
+msgid "Start &or stop audio"
+msgstr "オーディオの開始/停止(&O)"
+
+msgid "Choose the block's NAM &model…"
+msgstr "ブロックの NAM モデルを選択(&M)…"
+
+msgid "Choose an im&pulse response…"
+msgstr "インパルスレスポンスを選択(&P)…"
+
+msgid "Remo&ve the impulse response"
+msgstr "インパルスレスポンスを削除(&V)"
+
+msgid "NAM &numeric meter…"
+msgstr "NAM 数値メーター(&N)…"
+
+msgid "&Compact settings"
+msgstr "コンパクト設定(&C)"
+
+msgid "Pan lef&t"
+msgstr "パンを左へ(&T)"
+
+msgid "Pan &right"
+msgstr "パンを右へ(&R)"
+
+msgid "Centre p&an"
+msgstr "パンを中央へ(&A)"
+
+msgid "&Emergency mute"
+msgstr "緊急ミュート(&E)"
+
+msgid "&Audio and model status…"
+msgstr "オーディオとモデルの状態(&A)…"
+
+msgid "&Keyboard help"
+msgstr "キーボードヘルプ(&K)"
+
+msgid "&Search palette…"
+msgstr "検索パレット(&S)…"
+
+msgid "&Journal"
+msgstr "ジャーナル(&J)"
+
+msgid "&Detailed journal"
+msgstr "詳細ジャーナル(&D)"
+
+msgid "Open the &log folder"
+msgstr "ログのフォルダーを開く(&L)"
+
+msgid "Check for &updates…"
+msgstr "更新を確認(&U)…"
+
+msgid "&About Namplivi"
+msgstr "Namplivi について(&A)"
+
+msgid "&Manual"
+msgstr "マニュアル(&M)"
+
+msgid "&Next tab"
+msgstr "次のタブ(&N)"
+
+msgid "&Previous tab"
+msgstr "前のタブ(&P)"
+
+msgid "Tab &{0}"
+msgstr "タブ &{0}"
+
+msgid "&Close tab"
+msgstr "タブを閉じる(&C)"
+
+msgid "Announcements: &Minimal"
+msgstr "アナウンス：最小(&M)"
+
+msgid "Announcements: &Normal"
+msgstr "アナウンス：標準(&N)"
+
+msgid "&Minimal"
+msgstr "最小(&M)"
+
+msgid "&Normal"
+msgstr "標準(&N)"
+
+msgid "&Language"
+msgstr "言語(&L)"
+
+msgid "&Announcement level"
+msgstr "アナウンスのレベル(&A)"
+
+msgid "Empty the chain and forget its file name, after protecting unsaved changes. Audio keeps playing. For a plugin instance, empty that instance's chain; undo gives it back."
+msgstr "未保存の変更を保護したうえで、チェーンを空にしてファイルの名前を忘れます。オーディオは再生を続けます。プラグインのインスタンスでは、そのインスタンスのチェーンを空にします。元に戻すで復元できます。"
+
+msgid "Open a saved chain, after protecting unsaved changes. The audio configuration does not change; audio that was playing goes on through the opened chain."
+msgstr "未保存の変更を保護したうえで、保存済みのチェーンを開きます。オーディオ構成は変わりません。再生中のオーディオは、開いたチェーンを通して再生を続けます。"
+
+msgid "Save the chain: its blocks, their settings and the paths of their models and impulse responses. The audio configuration is not saved there. A .bak copy protects the previous save."
+msgstr "チェーンを保存します。ブロック、その設定、モデルとインパルスレスポンスのパスが保存されます。オーディオ構成は保存されません。.bak のコピーで前回の保存内容を保護します。"
+
+msgid "Save to another file, with confirmation before overwriting."
+msgstr "別のファイルに保存します。上書きする前に確認します。"
+
+msgid "Open the TONE3000 window: sign in to your TONE3000 account once, through your browser or with a code to type on tone3000.com/activate. Then browse your favorites, your downloads, the trending or new tones, or search TONE3000, by type and architecture. Enter on a tone shows its models: download those you check, models into your models folder, impulse responses into your impulse responses folder."
+msgstr "TONE3000 のウィンドウを開きます。ブラウザーで、または tone3000.com/activate で入力するコードで、TONE3000 アカウントに一度サインインします。その後、お気に入り、ダウンロード、トレンドや新着のトーンを参照するか、種類とアーキテクチャで TONE3000 を検索します。トーンで Enter キーを押すとそのモデルが表示されます。チェックしたものをダウンロードします。モデルはモデルフォルダーに、インパルスレスポンスはインパルスレスポンスのフォルダーに入ります。"
+
+msgid "Forget the TONE3000 session kept on this computer. Signing in again is needed to reach your account."
+msgstr "このコンピューターに保存された TONE3000 のセッションを破棄します。アカウントを使うには再度サインインが必要です。"
+
+msgid "Open the models folder in the Explorer: the tones of models downloaded from TONE3000 are there, one folder per tone."
+msgstr "モデルフォルダーをエクスプローラーで開きます。TONE3000 からダウンロードしたモデルのトーンが、トーンごとに 1 つのフォルダーに入っています。"
+
+msgid "Open the impulse responses folder in the Explorer: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone."
+msgstr "インパルスレスポンスのフォルダーをエクスプローラーで開きます。TONE3000 からダウンロードしたインパルスレスポンスのトーンが、トーンごとに 1 つのフォルダーに入っています。"
+
+msgid "Choose the models folder and the impulse responses folder: the next downloads go there, and choosing a model or an impulse response starts there when nothing closer is known. Nothing already there is moved."
+msgstr "モデルフォルダーとインパルスレスポンスのフォルダーを選びます。次回からのダウンロードはそこに入り、より近いフォルダーがわからないときは、モデルやインパルスレスポンスの選択がそこから始まります。すでにあるものは移動しません。"
+
+msgid "Close Namplivi."
+msgstr "Namplivi を閉じます。"
+
+msgid "Add a block after the selection or inside the selected lane. A dialog asks for its name."
+msgstr "選択の後、または選択したレーンの中にブロックを追加します。ダイアログで名前を尋ねます。"
+
+msgid "Add a boost after the selection or inside the selected lane: Clean raises the level, Treble cuts the lows, Middle raises the mids. A dialog asks for its name."
+msgstr "選択範囲の後、または選択したレーンの中にブーストを追加します。クリーンはレベルを上げ、トレブルは低音を削り、ミドルは中音域を持ち上げます。ダイアログで名前を尋ねます。"
+
+msgid "Add a standalone delay after the selection or inside the selected lane. A dialog asks for its name."
+msgstr "単独のディレイを、選択の後、または選択したレーンの中に追加します。ダイアログで名前を尋ねます。"
+
+msgid "Add a standalone reverb after the selection or inside the selected lane. A dialog asks for its name."
+msgstr "単独のリバーブを、選択の後、または選択したレーンの中に追加します。ダイアログで名前を尋ねます。"
+
+msgid "Add a compressor after the selection or inside the selected lane. Its type comes first. Pedal is set like a pedal: Sustain holds the notes longer at about the same level, Slow attack lets the pick through. Studio is set by threshold, ratio, times, output gain and mix, or by a preset. In Studio, ratio R means R to 1: at steady state, R additional dB above the threshold produce 1 additional dB at the output. In stereo, the greater absolute level of the two channels drives detection; the same attenuation is applied to both. Times follow the JUCE convention: after a sudden rise to a constant level, the envelope has covered about 99.813% of the change at the displayed time. The 63.2% time constant is the displayed time divided by 2π. Studio is not a limiter and does not compensate level automatically; output gain is manual. A dialog asks for its name."
+msgstr "コンプレッサーを選択範囲の後、または選択したレーンの中に追加します。最初の設定は種類です。ペダルはペダルのように設定します。Sustain はほぼ同じレベルで音を長く伸ばし、低速のアタックはピッキングの音を通します。スタジオはスレッショルド、レシオ、時間、出力ゲイン、ミックス、またはプリセットで設定します。スタジオでは、レシオ R は R:1 を意味します。定常状態では、スレッショルドを超える入力が R dB 増えると、出力は 1 dB 増えます。ステレオでは、2 つのチャンネルのうち絶対レベルの大きい方で検出し、両方に同じ減衰を適用します。時間は JUCE の慣例に従います。一定のレベルへ急に上昇した後、表示された時間でエンベロープは変化の約 99.813% に達します。63.2% の時定数は、表示された時間を 2π で割った値です。スタジオはリミッターではなく、レベルを自動で補正しません。出力ゲインは手動で調整します。ダイアログで名前を尋ねます。"
+
+msgid "Add a noise gate after the selection or inside the selected lane: it silences what is played under its threshold. A dialog asks for its name."
+msgstr "ノイズゲートを、選択の後、または選択したレーンの中に追加します。スレッショルドより小さい音を消します。ダイアログで名前を尋ねます。"
+
+msgid "Choose an impulse response WAV file and add a convolution block after the selection or inside the selected lane, named after the file. It mixes the response with the original sound: a cabinet, a room, a spring or a plate."
+msgstr "インパルスレスポンスの WAV ファイルを選び、選択の後、または選択したレーンの中に、ファイル名を付けた畳み込みブロックを追加します。レスポンスを元の音に混ぜます：キャビネット、部屋、スプリング、プレートなど。"
+
+msgid "Add a block in a new parallel lane, around the selected block or in the selected parallel section. A dialog asks for its name."
+msgstr "選択したブロックを囲む新しい並列レーン、または選択した並列セクションの中にブロックを追加します。ダイアログで名前を尋ねます。"
+
+msgid "Move the selected block to the end of the previous lane. A lane left empty goes, and a section left with one plain lane gives its blocks back to the chain, in the same undo step."
+msgstr "選択したブロックを前のレーンの末尾に移動します。空になったレーンは削除され、通常のレーンが 1 つだけ残ったセクションはそのブロックをチェーンに戻します。これらは 1 回の元に戻す操作にまとめられます。"
+
+msgid "Move the selected block to the end of the next lane. A lane left empty goes, and a section left with one plain lane gives its blocks back to the chain, in the same undo step."
+msgstr "選択したブロックを次のレーンの末尾に移動します。空になったレーンは削除され、通常のレーンが 1 つだけ残ったセクションはそのブロックをチェーンに戻します。これらは 1 回の元に戻す操作にまとめられます。"
+
+msgid "Rename the selection with a name distinct from its siblings."
+msgstr "選択項目の名前を、同じ階層のほかの項目と異なる名前に変更します。"
+
+msgid "Move the selection before its previous sibling, keeping its identity and its name."
+msgstr "選択項目を、識別情報と名前を保ったまま、同じ階層の前の項目の前に移動します。"
+
+msgid "Move the selection after its next sibling, keeping its identity and its name."
+msgstr "選択項目を、識別情報と名前を保ったまま、同じ階層の次の項目の後に移動します。"
+
+msgid "Create a distinct copy right after the selection. A name its siblings already have gets a number."
+msgstr "選択項目の直後に別個のコピーを作成します。同じ階層の項目と名前が重なる場合は番号が付きます。"
+
+msgid "Toggle between active and bypassed. The check box of the block tells its state."
+msgstr "有効とバイパスを切り替えます。ブロックのチェックボックスで状態がわかります。"
+
+msgid "Delete the selection. The focus goes to the next sibling, otherwise the previous one, otherwise the parent."
+msgstr "選択項目を削除します。フォーカスは同じ階層の次の項目、なければ前の項目、それもなければ親に移ります。"
+
+msgid "Undo the last change to the chain."
+msgstr "チェーンへの最後の変更を元に戻します。"
+
+msgid "Redo the last undone change."
+msgstr "最後に元に戻した変更をやり直します。"
+
+msgid "Copy the selection to the internal clipboard of the chain."
+msgstr "選択項目をチェーンの内部クリップボードにコピーします。"
+
+msgid "Copy the selection to the internal clipboard, then delete it. Undo is available."
+msgstr "選択項目を内部クリップボードにコピーしてから削除します。元に戻すことができます。"
+
+msgid "Paste a copy of the internal clipboard after the selection or inside the selected lane."
+msgstr "内部クリップボードのコピーを、選択の後、または選択したレーンの中に貼り付けます。"
+
+msgid "Choose devices, channels, sample rate and requested period. Applying stops audio; start it explicitly afterwards."
+msgstr "デバイス、チャンネル、サンプルレート、要求する周期を選びます。適用するとオーディオが停止します。その後、明示的に開始してください。"
+
+msgid "One key for sound: starts audio when stopped, resumes sound after the output was muted, stops audio while it runs."
+msgstr "音のための 1 つのキーです。停止中はオーディオを開始し、出力がミュートされた後は音を再開し、動作中はオーディオを停止します。"
+
+msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block. Agreement is asked if its sample rate is unknown."
+msgstr "NAM モデルのフォルダーとそのサブフォルダーを参照し、名前、フォルダー、メタデータを検索して、選択したブロックにファイルを設定します。サンプルレートが不明な場合は同意を求めます。"
+
+msgid "Choose the impulse response WAV file of the selected NAM or convolution block, checked before it is set. It replaces the block's response if it has one; undo puts that one back."
+msgstr "選択した NAM ブロックまたは畳み込みブロックのインパルスレスポンスの WAV ファイルを選択します。ファイルは設定前に確認されます。ブロックにレスポンスがある場合は置き換えます。元に戻すとそのレスポンスが復元されます。"
+
+msgid "Take the impulse response off the selected NAM block; undo puts it back. A convolution block keeps its file."
+msgstr "選択した NAM ブロックからインパルスレスポンスを外します。元に戻すと復元されます。畳み込みブロックのファイルは外されません。"
+
+msgid "Move the pan of the selected lane, or of the lane that holds the selected block, by {0} to the left. The focus stays where it is."
+msgstr "選択したレーン、または選択したブロックを含むレーンのパンを左へ {0} 動かします。フォーカスはそのままです。"
+
+msgid "Move the pan of the selected lane, or of the lane that holds the selected block, by {0} to the right. The focus stays where it is."
+msgstr "選択したレーン、または選択したブロックを含むレーンのパンを右へ {0} 動かします。フォーカスはそのままです。"
+
+msgid "Put the pan of the selected lane, or of the lane that holds the selected block, back in the centre. The focus stays where it is."
+msgstr "選択したレーン、または選択したブロックを含むレーンのパンを中央に戻します。フォーカスはそのままです。"
+
+msgid "Open the descriptive meter of the selected NAM block, in a window that leaves the main window usable. From the meter, the same command goes back to the main window, and from there to the meter again. Measurements are read on demand, never spoken continuously."
+msgstr "選択した NAM ブロックの記述的なメーターを、メインウィンドウを使える状態のまま別のウィンドウで開きます。メーターから同じコマンドを使うとメインウィンドウに戻り、そこからもう一度使うとメーターに戻ります。測定値は要求時に読み取られ、継続的に読み上げられることはありません。"
+
+msgid "Show the selected element's settings in one control instead of one field each, everywhere in the application, or go back to the fields. Tab from the chain reaches the control; Left and Right choose the setting; Up and Down change it by a small step, Page Up and Page Down by a large one, Home and End go to its limits; Enter on a value opens a field to type it. Escape goes back to the block."
+msgstr "選択した要素の設定を、設定ごとのフィールドではなく 1 つのコントロールで表示します。アプリケーション全体に適用され、もう一度選ぶとフィールドに戻ります。チェーンから Tab キーでコントロールに移動します。左方向キーと右方向キーで設定を選び、上方向キーと下方向キーで小さく、Page Up キーと Page Down キーで大きく変更し、Home キーと End キーで限界値にします。値で Enter キーを押すと入力用のフィールドが開きます。Esc キーでブロックに戻ります。"
+
+msgid "View the driver, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously."
+msgstr "ドライバー、実効サンプルレートと周期、報告された合計レイテンシー、レベル、負荷、障害を、選択したモデルとともに表示します。測定値は継続的には読み上げられません。"
+
+msgid "Mute at once, with no fade, the local tab and every instance of the plugin linked to Namplivi, from Namplivi or from any application. Used again within a second and a half of the last time, it can only mute. After that, it brings the sound back. For three tenths of a second after the sound comes back, it does nothing. Holding it down counts as using it again and again. F5 also brings the sound back, to the local tab and to every linked instance."
+msgstr "ローカルタブと、Namplivi にリンクされたプラグインの各インスタンスを、フェードなしで即座にミュートします。Namplivi からでも、ほかのどのアプリケーションからでも使えます。前回から 1.5 秒以内にもう一度使うと、ミュートしかできません。それを過ぎると音声を戻します。音声が戻ってから 0.3 秒間は何もしません。押し続けると、何度も使ったことになります。F5 でも、ローカルタブとリンクされた各インスタンスの音声を戻せます。"
+
+msgid "Show the keys and the commands available where you are. The text can be selected and copied."
+msgstr "現在の場所で使用できるキーとコマンドを表示します。テキストは選択してコピーできます。"
+
+msgid "Open Namplivi's manual in your web browser: how to build a chain, load models and impulse responses, use the plugin, and every shortcut."
+msgstr "Namplivi のマニュアルを Web ブラウザーで開きます。チェーンの組み方、モデルとインパルスレスポンスの読み込み、プラグインの使い方、すべてのショートカットを説明しています。"
+
+msgid "Switch the interface to this language at once. The next starts keep it."
+msgstr "インターフェイスをすぐにこの言語に切り替えます。次回以降の起動でもこの言語を使用します。"
+
+msgid "Search for a command, a block, a setting of the selected block or a help. The search ignores case and accents and requires every word."
+msgstr "コマンド、ブロック、選択したブロックの設定、またはヘルプを検索します。検索では大文字と小文字、アクセントを区別せず、すべての語を含むものを探します。"
+
+msgid "Open the journal of this session in its own window, on its newest event. Enter opens an event; Escape closes the window and comes back where you were."
+msgstr "このセッションのジャーナルを専用のウィンドウで、最新のイベントの位置で開きます。Enter キーでイベントを開き、Esc キーでウィンドウを閉じて元の場所に戻ります。"
+
+msgid "Also write the technical entries to the journal and to the diagnostic log: commands, the announcement queue, lost announcements, the voice and the exchanges with the engine. Off, both keep what concerns you and the errors."
+msgstr "技術的な項目もジャーナルと診断ログに書き込みます：コマンド、アナウンスのキュー、失われたアナウンス、音声、エンジンとのやり取り。オフのときは、どちらもあなたに関係する内容とエラーだけを残します。"
+
+msgid "Ask whether a later version of Namplivi is published. If so, its notes are shown and Namplivi asks whether to install it: Yes downloads it, verifies its signature, closes Namplivi, installs it and starts it again."
+msgstr "Namplivi の新しいバージョンが公開されているかを確認します。公開されていれば、そのリリースノートを表示し、インストールするかを尋ねます。「はい」を選ぶと、ダウンロードして署名を検証し、Namplivi を閉じてインストールし、再び起動します。"
+
+msgid "Show the version, the licence, where the source code is and the components built into Namplivi, each with its licence. Escape closes."
+msgstr "バージョン、ライセンス、ソースコードの場所、Namplivi に組み込まれたコンポーネントとそれぞれのライセンスを表示します。Esc で閉じます。"
+
+msgid "Open the folder of the diagnostic log in the Explorer, the log selected, to send it with a bug report."
+msgstr "診断ログのフォルダーをエクスプローラーで開き、ログを選択した状態にします。不具合の報告に添えて送るためです。"
+
+msgid "Go to the next tab, the first after the last. Only its name is announced, and the focus returns where it was in that tab."
+msgstr "次のタブに移動します。最後のタブの次は最初のタブです。タブの名前だけが読み上げられ、フォーカスはそのタブで最後にあった場所に戻ります。"
+
+msgid "Go to the previous tab, the last before the first. Only its name is announced, and the focus returns where it was in that tab."
+msgstr "前のタブに移動します。最初のタブの前は最後のタブです。タブの名前だけが読み上げられ、フォーカスはそのタブで最後にあった場所に戻ります。"
+
+msgid "Go to the tab at this place, counted from the first."
+msgstr "最初から数えてこの位置にあるタブに移動します。"
+
+msgid "Close the current tab. The local tab, the first, does not close."
+msgstr "現在のタブを閉じます。最初のタブであるローカルタブは閉じられません。"
+
+msgid "Announce only the essentials. The journal keeps everything."
+msgstr "重要なものだけをアナウンスします。ジャーナルにはすべて残ります。"
+
+msgid "Announce every result."
+msgstr "すべての結果をアナウンスします。"
+
+msgid "unknown"
+msgstr "不明"
+
+#. TRANSLATORS: A model of a tone already in its folder on the disk: {0} is its row.
+msgid "{0}, already downloaded"
+msgstr "{0}、ダウンロード済み"
+
+msgid "this tone"
+msgstr "このトーン"
+
+msgid "No model chosen"
+msgstr "モデルが選ばれていません"
+
+msgid "No impulse response chosen"
+msgstr "インパルスレスポンスが選ばれていません"
+
+msgid "Download the model of {0}"
+msgstr "{0} のモデルをダウンロード"
+
+msgid "Download the impulse response of {0}"
+msgstr "{0} のインパルスレスポンスをダウンロード"
+
+msgid "Download the {0} models of {1}"
+msgstr "{1} の {0} 個のモデルをダウンロード"
+
+msgid "Download the {0} impulse responses of {1}"
+msgstr "{1} の {0} 個のインパルスレスポンスをダウンロード"
+
+msgid "Download the new model of {0}"
+msgstr "{0} の新しいモデルをダウンロード"
+
+msgid "Download the new impulse response of {0}"
+msgstr "{0} の新しいインパルスレスポンスをダウンロード"
+
+msgid "Download the {0} new models of {1}"
+msgstr "{1} の新しいモデル {0} 個をダウンロード"
+
+msgid "Download the {0} new impulse responses of {1}"
+msgstr "{1} の新しいインパルスレスポンス {0} 個をダウンロード"
+
+msgid "Download 1 model out of {0} of {1}"
+msgstr "{1} のモデル {0} 個のうち 1 個をダウンロード"
+
+msgid "Download 1 impulse response out of {0} of {1}"
+msgstr "{1} のインパルスレスポンス {0} 個のうち 1 個をダウンロード"
+
+msgid "Download {0} models out of {1} of {2}"
+msgstr "{2} のモデル {1} 個のうち {0} 個をダウンロード"
+
+msgid "Download {0} impulse responses out of {1} of {2}"
+msgstr "{2} のインパルスレスポンス {1} 個のうち {0} 個をダウンロード"
+
+msgid "Model {0} of {1}"
+msgstr "モデル {0}/{1}"
+
+msgid "Impulse response {0} of {1}"
+msgstr "インパルスレスポンス {0}/{1}"
+
+msgid "downloaded"
+msgstr "ダウンロード済み"
+
+msgid "1 model out of {0} downloaded"
+msgstr "モデル {0} 個のうち 1 個をダウンロード済み"
+
+msgid "1 impulse response out of {0} downloaded"
+msgstr "インパルスレスポンス {0} 個のうち 1 個をダウンロード済み"
+
+msgid "{0} models out of {1} downloaded"
+msgstr "モデル {1} 個のうち {0} 個をダウンロード済み"
+
+msgid "{0} impulse responses out of {1} downloaded"
+msgstr "インパルスレスポンス {1} 個のうち {0} 個をダウンロード済み"
+
+msgid "1 model downloaded"
+msgstr "モデル 1 個をダウンロード済み"
+
+msgid "1 impulse response downloaded"
+msgstr "インパルスレスポンス 1 個をダウンロード済み"
+
+msgid "{0} models downloaded"
+msgstr "モデル {0} 個をダウンロード済み"
+
+msgid "{0} impulse responses downloaded"
+msgstr "インパルスレスポンス {0} 個をダウンロード済み"
+
+msgid "Download cancelled. No model downloaded."
+msgstr "ダウンロードを取り消しました。ダウンロードしたモデルはありません。"
+
+msgid "Download cancelled. No impulse response downloaded."
+msgstr "ダウンロードを取り消しました。ダウンロードしたインパルスレスポンスはありません。"
+
+msgid "Download cancelled. 1 model downloaded into {0}."
+msgstr "ダウンロードを取り消しました。{0} にモデル 1 個をダウンロードしました。"
+
+msgid "Download cancelled. 1 impulse response downloaded into {0}."
+msgstr "ダウンロードを取り消しました。{0} にインパルスレスポンス 1 個をダウンロードしました。"
+
+msgid "Download cancelled. {0} models downloaded into {1}."
+msgstr "ダウンロードを取り消しました。{1} にモデル {0} 個をダウンロードしました。"
+
+msgid "Download cancelled. {0} impulse responses downloaded into {1}."
+msgstr "ダウンロードを取り消しました。{1} にインパルスレスポンス {0} 個をダウンロードしました。"
+
+msgid "1 model downloaded into {0}."
+msgstr "{0} にモデル 1 個をダウンロードしました。"
+
+msgid "1 impulse response downloaded into {0}."
+msgstr "{0} にインパルスレスポンス 1 個をダウンロードしました。"
+
+msgid "{0} models downloaded into {1}."
+msgstr "{1} にモデル {0} 個をダウンロードしました。"
+
+msgid "{0} impulse responses downloaded into {1}."
+msgstr "{1} にインパルスレスポンス {0} 個をダウンロードしました。"
+
+msgid "No model downloaded, {0} failed."
+msgstr "ダウンロードしたモデルはありません。{0} 個が失敗しました。"
+
+msgid "No impulse response downloaded, {0} failed."
+msgstr "ダウンロードしたインパルスレスポンスはありません。{0} 個が失敗しました。"
+
+msgid "1 model downloaded, {0} failed."
+msgstr "モデル 1 個をダウンロードしました。{0} 個が失敗しました。"
+
+msgid "1 impulse response downloaded, {0} failed."
+msgstr "インパルスレスポンス 1 個をダウンロードしました。{0} 個が失敗しました。"
+
+msgid "{0} models downloaded, {1} failed."
+msgstr "モデル {0} 個をダウンロードしました。{1} 個が失敗しました。"
+
+msgid "{0} impulse responses downloaded, {1} failed."
+msgstr "インパルスレスポンス {0} 個をダウンロードしました。{1} 個が失敗しました。"
+
+#. TRANSLATORS: A list of TONE3000: the tones found by the text typed.
+msgid "Search"
+msgstr "検索"
+
+msgid "Favorites"
+msgstr "お気に入り"
+
+msgid "Trending"
+msgstr "トレンド"
+
+#. TRANSLATORS: A list of TONE3000: the tones published last.
+msgid "New"
+msgstr "新着"
+
+msgid "My downloads on TONE3000"
+msgstr "TONE3000 でのダウンロード"
+
+msgid "NAM models"
+msgstr "NAM モデル"
+
+msgid "Impulse responses"
+msgstr "インパルスレスポンス"
+
+#. TRANSLATORS: A type of tone to list: every type.
+msgid "All"
+msgstr "すべて"
+
+msgid "A2"
+msgstr "A2"
+
+msgid "A1"
+msgstr "A1"
+
+#. TRANSLATORS: An architecture of NAM models: one of their creator's own.
+msgid "Custom"
+msgstr "カスタム"
+
+#. TRANSLATORS: An order of the search's results: the closest to the text first.
+msgid "Relevance"
+msgstr "関連度順"
+
+#. TRANSLATORS: An order of the search's results: the tones in vogue first.
+msgid "Trending first"
+msgstr "トレンド順"
+
+msgid "Newest"
+msgstr "新しい順"
+
+msgid "Most downloaded"
+msgstr "ダウンロード数順"
+
+#. TRANSLATORS: A category of gear on TONE3000: an amplifier captured with its cabinet.
+msgid "Amp and cabinet"
+msgstr "アンプとキャビネット"
+
+#. TRANSLATORS: A category of gear on TONE3000: an amplifier captured without a cabinet.
+msgid "Amp head"
+msgstr "アンプヘッド"
+
+#. TRANSLATORS: A category of gear on TONE3000: a speaker cabinet.
+msgid "Cabinet"
+msgstr "キャビネット"
+
+#. TRANSLATORS: A category of gear on TONE3000: rack or studio equipment, such as a
+#. compressor or a preamplifier.
+msgid "Outboard"
+msgstr "アウトボード"
+
+#. TRANSLATORS: A category of gear on TONE3000: a room or another acoustic space.
+#. Not "Space": that string names the Space key, and one string has one translation.
+msgid "Acoustic space"
+msgstr "音響空間"
+
+#. TRANSLATORS: A category of gear on TONE3000: whatever fits no other category.
+msgid "Experimental"
+msgstr "実験的"
+
+msgid "creator unknown"
+msgstr "作成者不明"
+
+msgid "number of models unknown"
+msgstr "モデル数不明"
+
+msgid "no models"
+msgstr "モデルなし"
+
+msgid "1 model"
+msgstr "1 モデル"
+
+msgid "{0} models"
+msgstr "{0} モデル"
+
+msgid "no impulse responses"
+msgstr "インパルスレスポンスなし"
+
+msgid "1 impulse response"
+msgstr "1 インパルスレスポンス"
+
+msgid "{0} impulse responses"
+msgstr "{0} インパルスレスポンス"
+
+#. TRANSLATORS: A row of the list of tones: {0} is its title, {1} its category of
+#. gear, {2} its creator, {3} how many models it has.
+msgid "{0}, {1}, {2}, {3}"
+msgstr "{0}、{1}、{2}、{3}"
+
+#. TRANSLATORS: A row of the list of tones: {0} is its title, {1} its creator, {2} how
+#. many models it has.
+msgid "{0}, {1}, {2}"
+msgstr "{0}、{1}、{2}"
+
+msgid "NAM model"
+msgstr "NAM モデル"
+
+msgid "Impulse response"
+msgstr "インパルスレスポンス"
+
+msgid "Gear: {0}"
+msgstr "機材：{0}"
+
+msgid "Title: {0}"
+msgstr "タイトル：{0}"
+
+msgid "Creator: {0}"
+msgstr "作成者：{0}"
+
+msgid "Type: {0}"
+msgstr "種類：{0}"
+
+msgid "License: {0}"
+msgstr "ライセンス：{0}"
+
+msgid "Impulse response: 1"
+msgstr "インパルスレスポンス：1"
+
+msgid "Impulse responses: {0}"
+msgstr "インパルスレスポンス：{0}"
+
+msgid "Models: {0}"
+msgstr "モデル：{0}"
+
+msgid "Downloads: {0}"
+msgstr "ダウンロード数：{0}"
+
+msgid "Favorites: {0}"
+msgstr "お気に入り数：{0}"
+
+msgid "Published: {0}"
+msgstr "公開日：{0}"
+
+msgid "Description: {0}"
+msgstr "説明：{0}"
+
+#. TRANSLATORS: A date in the language's short format, without the time: {0} is the year in
+#. four digits, {1} the month in two, {2} the day in two. Order them and write the separators
+#. of the language.
+msgid "{1}/{2}/{0}"
+msgstr "{0}/{1}/{2}"
+
+msgid "No tones."
+msgstr "トーンはありません。"
+
+msgid "1 tone."
+msgstr "1 トーン。"
+
+msgid "{0} tones."
+msgstr "{0} トーン。"
+
+msgid "TONE3000 could not be reached. Check the Internet connection."
+msgstr "TONE3000 に接続できません。インターネット接続を確認してください。"
+
+msgid "TONE3000 is receiving too many requests from Namplivi. Wait a minute, then try again."
+msgstr "TONE3000 への Namplivi からの要求が多すぎます。1 分待ってから、もう一度お試しください。"
+
+msgid "TONE3000 refused the request (HTTP {0})."
+msgstr "TONE3000 が要求を拒否しました (HTTP {0})。"
+
+msgid "The TONE3000 session has ended. Sign in again."
+msgstr "TONE3000 のセッションが終了しました。もう一度サインインしてください。"
+
+msgid "The browser's answer does not match this sign-in. It was refused; sign in again."
+msgstr "ブラウザーの応答がこのサインインと一致しません。拒否しました。もう一度サインインしてください。"
+
+msgid "Access to the TONE3000 account was refused in the browser."
+msgstr "ブラウザーで TONE3000 アカウントへのアクセスが拒否されました。"
+
+msgid "TONE3000 refused the sign-in."
+msgstr "TONE3000 がサインインを拒否しました。"
+
+msgid "The sign-in code has expired. Ask for a new one."
+msgstr "サインイン用のコードの有効期限が切れました。新しいコードを要求してください。"
+
+msgid "Sign-in cancelled."
+msgstr "サインインを取り消しました。"
+
+msgid "The browser could not be opened. Sign in with a code instead."
+msgstr "ブラウザーを開けませんでした。代わりにコードでサインインしてください。"
+
+msgid "TONE3000 gave an answer Namplivi cannot read."
+msgstr "TONE3000 から Namplivi が読み取れない応答がありました。"
+
+msgid "Namplivi could not write the downloaded files."
+msgstr "Namplivi はダウンロードしたファイルを書き込めませんでした。"
+
+msgid "The download stopped on an error in Namplivi."
+msgstr "Namplivi のエラーでダウンロードが停止しました。"
+
+msgid "Namplivi and TONE3000"
+msgstr "Namplivi と TONE3000"
+
+msgid "Signed in to TONE3000. You can return to Namplivi."
+msgstr "TONE3000 にサインインしました。Namplivi に戻ってください。"
+
+msgid "Sign-in to TONE3000 failed. Return to Namplivi to know why."
+msgstr "TONE3000 へのサインインに失敗しました。理由は Namplivi に戻って確認してください。"
+
+msgid "The unsaved changes from before the update are restored."
+msgstr "更新の前に保存されていなかった変更を復元しました。"
+
+msgid "The unsaved changes from before the update could not be restored: {0}"
+msgstr "更新の前に保存されていなかった変更を復元できませんでした: {0}"
+
+msgid "Update to %s"
+msgstr "%s に更新"
+
+msgid "A new version of %s is available. Here's what's new:"
+msgstr "%s の新しいバージョンがあります。新しい点は次のとおりです:"
+
+msgid "&Yes"
+msgstr "はい(&Y)"
+
+msgid "&No"
+msgstr "いいえ(&N)"
+
+msgid "No release notes provided."
+msgstr "リリース ノートはありません。"
+
+msgid "%s Update"
+msgstr "%s の更新"
+
+msgid "Downloading update..."
+msgstr "更新をダウンロードしています..."
+
+msgid "Error"
+msgstr "エラー"
+
+msgid "Update Ready"
+msgstr "更新の準備ができました"
+
+msgid "No updates available."
+msgstr "利用できる更新はありません。"
+
+msgid "No updates available. Latest version: %s"
+msgstr "利用できる更新はありません。最新バージョン: %s"
+
+msgid "Info"
+msgstr "情報"
+
+msgid "Security verification failed. The update might have been tampered with: %s"
+msgstr "セキュリティの検証に失敗しました。更新が改ざんされた可能性があります: %s"
+
+msgid "Security Error"
+msgstr "セキュリティ エラー"
+
+msgid "The update server returned HTTP error %s."
+msgstr "更新サーバーが HTTP エラー %s を返しました。"
+
+msgid "Could not reach the update server: %s"
+msgstr "更新サーバーに接続できませんでした: %s"
+
+msgid "Update cancelled."
+msgstr "更新をキャンセルしました。"
+
+msgid "Current version is not a valid semver."
+msgstr "現在のバージョンは有効な semver ではありません。"
+
+msgid "No release has a valid semver tag."
+msgstr "有効な semver タグを持つリリースがありません。"
+
+msgid "Latest release tag is not a valid semver."
+msgstr "最新リリースのタグは有効な semver ではありません。"
+
+msgid "Failed to parse release JSON"
+msgstr "リリースの JSON を解析できませんでした"
+
+msgid "Latest release does not include downloadable assets."
+msgstr "最新リリースにはダウンロードできるファイルが含まれていません。"
+
+msgid "Update is available but no matching download asset or signature was found."
+msgstr "更新はありますが、対応するダウンロード ファイルまたは署名が見つかりませんでした。"
+
+msgid "Invalid public key"
+msgstr "公開鍵が無効です"
+
+msgid "Failed to read signature"
+msgstr "署名を読み取れませんでした"
+
+msgid "Invalid signature"
+msgstr "署名が無効です"
+
+msgid "Failed to create file"
+msgstr "ファイルを作成できませんでした"
+
+msgid "Failed to write file"
+msgstr "ファイルに書き込めませんでした"
+
+msgid "Failed to read file for verification"
+msgstr "検証するファイルを読み取れませんでした"
+
+msgid "Signature verification failed"
+msgstr "署名の検証に失敗しました"
+
+msgid "Failed to rename verified file"
+msgstr "検証済みファイルの名前を変更できませんでした"
+
+msgid "Failed to determine exe path"
+msgstr "実行ファイルのパスを特定できませんでした"
+
+msgid "Failed to get exe directory"
+msgstr "実行ファイルのフォルダーを取得できませんでした"
+
+msgid "Failed to get current exe path"
+msgstr "実行中のファイルのパスを取得できませんでした"
+
+msgid "Failed to launch update script"
+msgstr "更新スクリプトを起動できませんでした"
+
+msgid "&Type"
+msgstr "種類(&T)"
+
+msgid "The type of the new block, then its name, from 1 to {0} characters. OK adds it; Cancel adds nothing."
+msgstr "新しいブロックの種類、次にその名前（1～{0} 文字）。OK で追加し、キャンセルでは何も追加しません。"
+
+msgid "The type of the new block: Up and Down choose it. The name after it follows the type until it is changed."
+msgstr "新しいブロックの種類です。上方向キーと下方向キーで選びます。後に続く名前は、変更するまで種類に合わせて変わります。"
+
+msgid "The new block's name, from 1 to {0} characters, different from the other names at its level of the chain. Enter adds the block."
+msgstr "新しいブロックの名前です。1～{0} 文字で、チェーンの同じレベルにあるほかの名前と異なるものにします。Enter キーでブロックを追加します。"
+
+msgid "&OK"
+msgstr "OK(&O)"
+
+msgid "&Cancel"
+msgstr "キャンセル(&C)"
+
+msgid "Enter a name with 1 to 120 characters, no line breaks, and different from the other names at this level of the chain."
+msgstr "1～120 文字で改行を含まず、チェーンのこのレベルにあるほかの名前と異なる名前を入力してください。"
+
+msgid "Audio configuration"
+msgstr "オーディオ構成"
+
+msgid "ASIO dri&ver"
+msgstr "ASIO ドライバー(&V)"
+
+msgid "Driver control pa&nel…"
+msgstr "ドライバーのコントロールパネル(&N)…"
+
+msgid "Sample &rate in hertz"
+msgstr "サンプルレート（ヘルツ）(&R)"
+
+msgid "Requested &period in samples"
+msgstr "要求する周期（サンプル）(&P)"
+
+msgid "Input &channel"
+msgstr "入力チャンネル(&C)"
+
+msgid "&Output device"
+msgstr "出力デバイス(&O)"
+
+msgid "&Left output channel"
+msgstr "左出力チャンネル(&L)"
+
+msgid "Ri&ght output channel"
+msgstr "右出力チャンネル(&G)"
+
+msgid "Re&fresh devices"
+msgstr "デバイスを更新(&F)"
+
+msgid "&Apply"
+msgstr "適用(&A)"
+
+msgid "The ASIO driver, then its sample rate, the requested period, the input channel, the output device and the output channels; F4 or Alt+Down opens a list. The driver's control panel sets the driver itself. Apply uses these choices; Cancel closes the window."
+msgstr "ASIO ドライバー、次にそのサンプルレート、要求する周期、入力チャンネル、出力デバイス、出力チャンネル。F4 キーまたは Alt+下方向キーでリストを開きます。ドライバーのコントロールパネルではドライバー自体を設定します。「適用」でこれらの設定を使い、「キャンセル」でウィンドウを閉じます。"
+
+msgid "The ASIO driver of the audio interface Namplivi plays through: its input, and its outputs unless the output device is a Windows one. The lists after it show what this driver offers; F4 or Alt+Down opens the list."
+msgstr "Namplivi が音を出すオーディオインターフェイスの ASIO ドライバーです。その入力と、出力デバイスが Windows のものでない限りその出力を使います。後に続くリストに、このドライバーが提供するものが表示されます。F4 キーまたは Alt+下方向キーでリストを開きます。"
+
+msgid "Opens the driver's own control panel, which sets the driver itself. The lists are read again once it closes."
+msgstr "ドライバー自身を設定する、ドライバーのコントロールパネルを開きます。閉じるとリストを読み直します。"
+
+msgid "The sample rate the driver runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
+msgstr "ドライバーが動作するサンプルレートです。チェーンは常に 48 kHz で動作し、ほかのレートは入力時と出力時に変換されます。"
+
+msgid "How many samples the driver passes at a time: fewer give less latency, but more risk of dropouts. The driver may not take the size asked for."
+msgstr "ドライバーが一度に渡すサンプル数です。少ないほどレイテンシーは減りますが、音切れの危険が増えます。ドライバーが要求したサイズを受け入れないこともあります。"
+
+msgid "The driver's channel the guitar comes in on."
+msgstr "ギターが入ってくるドライバーのチャンネルです。"
+
+msgid "Where the sound goes: the ASIO driver's outputs, chosen in the two lists after this one, or a Windows output device such as a headset. A Windows output device adds latency; Namplivi keeps the two devices in step."
+msgstr "音の出力先です。ASIO ドライバーの出力（この後の 2 つのリストで選択）か、ヘッドセットなどの Windows の出力デバイスです。Windows の出力デバイスはレイテンシーが増えます。Namplivi は 2 つのデバイスの歩調を合わせます。"
+
+msgid "The driver's channel that plays the left side of the sound."
+msgstr "音の左側を再生するドライバーのチャンネルです。"
+
+msgid "The driver's channel that plays the right side of the sound."
+msgstr "音の右側を再生するドライバーのチャンネルです。"
+
+msgid "Lists the ASIO drivers again, for an interface plugged in or a driver installed since the window opened."
+msgstr "ASIO ドライバーを一覧し直します。ウィンドウを開いた後に接続したインターフェイスやインストールしたドライバーのためです。"
+
+msgid "Uses these choices and closes the window."
+msgstr "これらの選択を適用してウィンドウを閉じます。"
+
+msgid "ASIO driver outputs"
+msgstr "ASIO ドライバーの出力"
+
+msgid "{0} (WASAPI)"
+msgstr "{0} (WASAPI)"
+
+msgid "The ASIO driver is the input and names its channels; the sound goes to its outputs or to a Windows output device. Capabilities are checked again when starting."
+msgstr "ASIO ドライバーは入力で、チャンネルに名前を付けます。音はその出力か Windows の出力デバイスに送られます。機能は開始時に再確認されます。"
+
+msgid "This driver did not load: {0}"
+msgstr "このドライバーは読み込まれませんでした：{0}"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "NAM model browser"
+msgstr "NAM モデルブラウザー"
+
+msgid "Unknown NAM model size."
+msgstr "NAM モデルのサイズは不明です。"
+
+msgid "Reading the NAM files…"
+msgstr "NAM ファイルを読み取っています…"
+
+msgid "Models &folder; Enter reads it"
+msgstr "モデルフォルダー（Enter キーで読み取り）(&F)"
+
+msgid "Model &details"
+msgstr "モデルの詳細(&D)"
+
+msgid "Models folder"
+msgstr "モデルフォルダー"
+
+msgid "Open a NAM model"
+msgstr "NAM モデルを開く"
+
+msgid "NAM model (*.nam)|*.nam|All files (*.*)|*.*"
+msgstr "NAM モデル (*.nam)|*.nam|すべてのファイル (*.*)|*.*"
+
+msgid "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
+msgstr "NAM ファイルとそのサブフォルダーの NAM ファイルを一覧するフォルダーです。入力して Enter キーを押すと読み取ります。Ctrl+L キーでウィンドウのどこからでもここに戻ります。"
+
+msgid "Chooses the models folder in a folder picker, then reads it."
+msgstr "フォルダー選択ダイアログでモデルのフォルダーを選び、読み取ります。"
+
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. Ctrl+F comes back here."
+msgstr "入力に合わせてリストを絞り込みます。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。下方向キーでリストに移動し、Enter キーで選択したモデルを読み込みます。Ctrl+F キーでここに戻ります。"
+
+msgid "The models found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected model."
+msgstr "見つかったモデルです。方向キーで、読み込まずに移動でき、詳細は選択に合わせて変わります。Enter キーで選択したモデルを読み込みます。"
+
+msgid "The selected model's metadata. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
+msgstr "選択したモデルのメタデータです。メタデータにない項目は不明のままです。メタデータを読み取れても、エンジンがそのモデルを再生できるとは限りません。"
+
+msgid "Loads a NAM file chosen in a file dialog, without going through the list."
+msgstr "ファイルダイアログで選んだ NAM ファイルを、リストを通さずに読み込みます。"
+
+msgid "Loads the selected model and closes the window."
+msgstr "選択したモデルを読み込んでウィンドウを閉じます。"
+
+msgid "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
+msgstr "フォルダーを入力して Enter キーを押すか、フォルダーを選択してください。そのフォルダーとサブフォルダーにある NAM ファイルが読み取られます。Ctrl+L キーでフォルダーへ、Ctrl+F キーで検索へ移動し、Ctrl+R キーでフォルダーを再度読み取ります。F5 キーは、どこでも同じように音を開始または停止します。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。検索から下方向キーを押すとリストに移動します。リストでは方向キーで、モデルを読み込まずに移動できます。Tab キーで詳細に移動します。リストまたは検索で Enter キーを押すと、選択したモデルを読み込みます。Esc キーで取り消します。メタデータにない項目は不明のままです。メタデータを読み取れても、エンジンがそのモデルを再生できるとは限りません。"
+
+msgid "Impulse response browser"
+msgstr "インパルスレスポンスブラウザー"
+
+msgid "Reading the WAV files…"
+msgstr "WAV ファイルを読み取っています…"
+
+msgid "Impulse responses &folder; Enter reads it"
+msgstr "インパルスレスポンスのフォルダー（Enter キーで読み取り）(&F)"
+
+msgid "Impulse response &details"
+msgstr "インパルスレスポンスの詳細(&D)"
+
+msgid "Impulse responses folder"
+msgstr "インパルスレスポンスのフォルダー"
+
+msgid "Impulse response WAV (*.wav)|*.wav|All files (*.*)|*.*"
+msgstr "インパルスレスポンス WAV (*.wav)|*.wav|すべてのファイル (*.*)|*.*"
+
+msgid "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
+msgstr "WAV ファイルとそのサブフォルダーの WAV ファイルを一覧するフォルダーです。入力して Enter キーを押すと読み取ります。Ctrl+L キーでウィンドウのどこからでもここに戻ります。"
+
+msgid "Chooses the impulse responses folder in a folder picker, then reads it."
+msgstr "フォルダー選択ダイアログでインパルスレスポンスのフォルダーを選び、読み取ります。"
+
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. Ctrl+F comes back here."
+msgstr "入力に合わせてリストを絞り込みます。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。下方向キーでリストに移動し、Enter キーで選択したインパルスレスポンスを読み込みます。Ctrl+F キーでここに戻ります。"
+
+msgid "The impulse responses found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected impulse response."
+msgstr "見つかったインパルスレスポンスです。方向キーで、読み込まずに移動でき、詳細は選択に合わせて変わります。Enter キーで選択したインパルスレスポンスを読み込みます。"
+
+msgid "The selected impulse response's sound: its sample rate, its channels and its duration, or why the engine cannot play it."
+msgstr "選択したインパルスレスポンスの音です。サンプルレート、チャンネル、長さ、またはエンジンが再生できない理由を示します。"
+
+msgid "When checked, the impulse response tried is heard after a model alone, without the rest of the chain: the block's own model, or, for a convolution block, the nearest NAM block with a model before it. Unchecked, the whole chain is heard."
+msgstr "オンにすると、試しているインパルスレスポンスを、チェーンの残りなしで、1 つのモデルの後に聞きます。モデルはブロック自身のもの、コンボリューションブロックではその前にある最も近い、モデルのある NAM ブロックのものです。オフにすると、チェーン全体が聞こえます。"
+
+msgid "Loads a WAV file chosen in a file dialog, without going through the list."
+msgstr "ファイルダイアログで選んだ WAV ファイルを、リストを通さずに読み込みます。"
+
+msgid "Loads the selected impulse response and closes the window."
+msgstr "選択したインパルスレスポンスを読み込んでウィンドウを閉じます。"
+
+msgid "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels."
+msgstr "フォルダーを入力して Enter キーを押すか、フォルダーを選択してください。そのフォルダーとサブフォルダーにある WAV ファイルが読み取られます。Ctrl+L キーでフォルダーへ、Ctrl+F キーで検索へ移動し、Ctrl+R キーでフォルダーを再度読み取ります。F5 キーは、どこでも同じように音を開始または停止します。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。検索から下方向キーを押すとリストに移動します。リストでは方向キーで、インパルスレスポンスを読み込まずに移動できます。Tab キーで詳細に移動します。リストまたは検索で Enter キーを押すと、選択したインパルスレスポンスを読み込みます。Esc キーで取り消します。"
+
+msgid "C&hoose a folder…"
+msgstr "フォルダーを選択(&H)…"
+
+msgid "&Refresh"
+msgstr "更新(&R)"
+
+msgid "&Search names, folders and metadata"
+msgstr "名前、フォルダー、メタデータを検索(&S)"
+
+msgid "&Open a file…"
+msgstr "ファイルを開く(&O)…"
+
+msgid "&Load"
+msgstr "読み込み(&L)"
+
+msgid "&Model size to load"
+msgstr "読み込むモデルのサイズ(&M)"
+
+msgid "Reads the folder again, as Ctrl+R does."
+msgstr "Ctrl+R キーと同じく、フォルダーを読み直します。"
+
+msgid "A model published in the recent format holds several sizes: the list “Model size to load” offers them, the largest chosen by default. A reduced size costs less computation and sounds slightly less close. The size is fixed at load time: the engine never changes it while the sound plays."
+msgstr "新しい形式で公開されたモデルには、複数のサイズが含まれます。リスト「読み込むモデルのサイズ」で選ぶことができ、既定では最大のサイズが選ばれます。縮小サイズは計算量が少なく、音は元の機材からわずかに遠くなります。サイズは読み込み時に決まり、音の再生中にエンジンが変更することはありません。"
+
+msgid "Reading failed; see the details."
+msgstr "読み取りに失敗しました。詳細を参照してください。"
+
+msgid "Unreadable file"
+msgstr "読み取れないファイル"
+
+msgid "Type a folder or open a file."
+msgstr "フォルダーを入力するか、ファイルを開いてください。"
+
+msgid "Folders"
+msgstr "フォルダー"
+
+msgid "&Models folder"
+msgstr "モデルフォルダー(&M)"
+
+msgid "&Impulse responses folder"
+msgstr "インパルスレスポンスのフォルダー(&I)"
+
+msgid "The models folder and the impulse responses folder: each field shows a path, and the button after it chooses another. OK keeps them; Cancel changes nothing."
+msgstr "モデルのフォルダーとインパルスレスポンスのフォルダー：各フィールドに場所が表示され、その後のボタンで別の場所を選びます。OK で保持し、キャンセルでは何も変更しません。"
+
+msgid "The folder where choosing a NAM model starts by default, and where the models downloaded from TONE3000 go."
+msgstr "NAM モデルを選ぶときに最初に開くフォルダーで、TONE3000 からダウンロードしたモデルの保存先でもあります。"
+
+msgid "The folder where choosing an impulse response starts by default, and where the impulse responses downloaded from TONE3000 go."
+msgstr "インパルスレスポンスを選ぶときに最初に開くフォルダーで、TONE3000 からダウンロードしたインパルスレスポンスの保存先でもあります。"
+
+msgid "Chooses another folder for the field before it. Nothing is kept before OK."
+msgstr "直前のフィールドに別のフォルダーを選びます。OK を押すまで何も保存されません。"
+
+msgid "Keeps these folders and closes the window."
+msgstr "これらのフォルダーを保存してウィンドウを閉じます。"
+
+#. TRANSLATORS: The button that chooses another folder, after the field that shows one.
+msgid "Browse"
+msgstr "参照"
+
+msgid "Journal"
+msgstr "ジャーナル"
+
+msgid "Event &journal"
+msgstr "イベントジャーナル(&J)"
+
+msgid "Arrows, Home and End: browse the events. Enter opens the full text, to select and copy; Escape closes it and comes back to the journal. Escape in the journal closes its window and comes back where you were. The last 500 events are kept while Namplivi runs; nothing of them is kept after closing."
+msgstr "方向キー、Home キー、End キー：イベントを参照します。Enter キーで全文を開き、選択してコピーできます。Esc キーで閉じてジャーナルに戻ります。ジャーナルで Esc キーを押すとそのウィンドウを閉じ、元の場所に戻ります。Namplivi の実行中は直近 500 件のイベントが保持され、終了後は何も保持されません。"
+
+msgid "NAM file size is invalid."
+msgstr "NAM ファイルのサイズが無効です。"
+
+msgid "A NAM document must be an object."
+msgstr "NAM ドキュメントはオブジェクトである必要があります。"
+
+msgid "Invalid NAM container sizes."
+msgstr "NAM コンテナーの各サイズが無効です。"
+
+msgid "Invalid NAM container size."
+msgstr "NAM コンテナーのサイズが無効です。"
+
+msgid "Nested NAM containers are not supported."
+msgstr "入れ子になった NAM コンテナーはサポートされていません。"
+
+msgid "Missing required NAM fields."
+msgstr "必須の NAM フィールドがありません。"
+
+msgid "Invalid NAM sample rate."
+msgstr "NAM のサンプルレートが無効です。"
+
+msgid "Invalid NAM metadata."
+msgstr "NAM のメタデータが無効です。"
+
+msgid "NAM text metadata too long: {0}"
+msgstr "NAM のテキストメタデータが長すぎます：{0}"
+
+msgid "Invalid NAM text metadata: {0}"
+msgstr "NAM のテキストメタデータが無効です：{0}"
+
+msgid "Invalid NAM numeric metadata: {0}"
+msgstr "NAM の数値メタデータが無効です：{0}"
+
+msgid "Folder not found: {0}"
+msgstr "フォルダーが見つかりません：{0}"
+
+msgid "NAM numeric meter"
+msgstr "NAM 数値メーター"
+
+msgid "NAM numeric meter &details"
+msgstr "NAM 数値メーターの詳細(&D)"
+
+msgid "&Measure two seconds"
+msgstr "2 秒間測定(&M)"
+
+msgid "Ca&ncel measurement"
+msgstr "測定をキャンセル(&N)"
+
+msgid "&Close"
+msgstr "閉じる(&C)"
+
+msgid "The report of the last measurement, line by line, at three points."
+msgstr "最後の測定の報告を、3 つのポイントについて 1 行ずつ示します。"
+
+msgid "Stops the measurement under way and leaves its state available for review."
+msgstr "進行中の測定を止め、その状態を確認できるように残します。"
+
+msgid "&Search"
+msgstr "検索(&S)"
+
+msgid "&Open / run"
+msgstr "開く/実行(&O)"
+
+msgid "Parameters for {0}"
+msgstr "{0} のパラメーター"
+
+msgid "Parameters: no setting available for the selection"
+msgstr "パラメーター：選択に使用できる設定はありません"
+
+msgid "Browse TONE3000"
+msgstr "TONE3000 を参照"
+
+msgid "&Sign in to TONE3000"
+msgstr "TONE3000 にサインイン(&S)"
+
+msgid "Sign in with a &code"
+msgstr "コードでサインイン(&C)"
+
+msgid "Code to &type at {0}"
+msgstr "{0} で入力するコード(&T)"
+
+msgid "Co&py the code"
+msgstr "コードをコピー(&P)"
+
+#. TRANSLATORS: The button that copies the code, then opens the page where it is typed.
+msgid "Open the sign-&in page"
+msgstr "サインイン ページを開く(&I)"
+
+msgid "&List"
+msgstr "リスト(&L)"
+
+msgid "T&ype"
+msgstr "種類(&Y)"
+
+#. TRANSLATORS: The list of the categories of gear TONE3000's tones are filtered by, a
+#. check box each.
+msgid "&Gear"
+msgstr "機材(&G)"
+
+msgid "A&rchitecture"
+msgstr "アーキテクチャ(&R)"
+
+msgid "&Filter"
+msgstr "フィルター(&F)"
+
+msgid "To&nes"
+msgstr "トーン(&N)"
+
+msgid "Tone &details"
+msgstr "トーンの詳細(&D)"
+
+#. TRANSLATORS: The field where the text to search TONE3000 for is typed.
+msgid "S&earch"
+msgstr "検索(&E)"
+
+msgid "S&ort by"
+msgstr "並べ替え(&O)"
+
+#. TRANSLATORS: The list of the models of the tone opened, a check box each.
+msgid "&Models"
+msgstr "モデル(&M)"
+
+msgid "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; Ctrl+D adds it to the favorites or removes it. Escape goes back, then closes the window."
+msgstr "TONE3000 アカウントにサインインし、そのトーンを参照します。リスト、種類、機材、アーキテクチャ、フィルター、並び順で表示する内容を選びます。トーンで Enter キーを押すと開き、そのモデルをダウンロードできます。Ctrl+D キーでお気に入りに追加または削除します。Esc キーで前に戻り、次にウィンドウを閉じます。"
+
+msgid "Opens TONE3000's sign-in page in the browser; once signed in there, the browser comes back to Namplivi."
+msgstr "ブラウザーで TONE3000 のサインインページを開きます。そこでサインインすると、ブラウザーから Namplivi に戻ります。"
+
+msgid "Gives a code to type on TONE3000's activation page, for when the browser cannot come back to Namplivi."
+msgstr "TONE3000 のアクティベーションページで入力するコードを表示します。ブラウザーが Namplivi に戻れないときに使います。"
+
+msgid "The code to type on TONE3000's activation page to sign in."
+msgstr "サインインするために TONE3000 のアクティベーションページで入力するコードです。"
+
+msgid "Copies the code to the clipboard."
+msgstr "コードをクリップボードにコピーします。"
+
+msgid "Copies the code, then opens the activation page in the browser, to paste it there."
+msgstr "コードをコピーしてから、ブラウザーでアクティベーションページを開きます。そこに貼り付けてください。"
+
+msgid "Which tones are shown: a search, the favorites, the trending tones, the new ones, or those downloaded with this account."
+msgstr "表示するトーンです。検索、お気に入り、トレンドのトーン、新着、またはこのアカウントでダウンロードしたものです。"
+
+msgid "Shows the tones of NAM models, of impulse responses, or both."
+msgstr "NAM モデルのトーン、インパルスレスポンスのトーン、またはその両方を表示します。"
+
+msgid "Shows only the tones of the checked categories of gear; none checked shows them all. Space checks a category, Enter asks for the list again."
+msgstr "チェックした機材のカテゴリーのトーンだけを表示します。何もチェックしていなければすべて表示します。Space キーでカテゴリーをチェックし、Enter キーでリストを再度要求します。"
+
+msgid "Shows only the NAM models of this architecture."
+msgstr "このアーキテクチャーの NAM モデルだけを表示します。"
+
+msgid "The text the list is filtered by; for a search, the words to look for, then Enter. Unavailable for a list that is not filtered."
+msgstr "リストを絞り込むテキストです。検索では、探す語を入力して Enter キーを押します。絞り込めないリストでは使用できません。"
+
+msgid "The order of a search's results."
+msgstr "検索結果の並び順です。"
+
+msgid "The tones of the list: Enter opens one, to download its models; Ctrl+D adds it to the favorites or removes it."
+msgstr "リストのトーンです。Enter キーで開いてモデルをダウンロードできます。Ctrl+D キーでお気に入りに追加または削除します。"
+
+msgid "The models of the opened tone: Space checks the ones to download. Escape goes back to the tones."
+msgstr "開いているトーンのモデルです。スペースキーでダウンロードするものにチェックを付けます。Esc キーでトーンに戻ります。"
+
+msgid "What TONE3000 says of the selected tone."
+msgstr "選択したトーンについて TONE3000 が示す内容です。"
+
+msgid "Adds the opened tone to the favorites, or removes it from them."
+msgstr "開いているトーンをお気に入りに追加するか、お気に入りから削除します。"
+
+msgid "Downloads the checked models into the models folder, or the impulse responses into theirs. Escape cancels a download under way."
+msgstr "チェックしたモデルをモデルのフォルダーに、インパルスレスポンスはそのフォルダーにダウンロードします。Esc キーで進行中のダウンロードを取り消します。"
+
+msgid "Opens TONE3000's site in the browser."
+msgstr "ブラウザーで TONE3000 のサイトを開きます。"
+
+msgid "Signed in to TONE3000 as {0}."
+msgstr "{0} として TONE3000 にサインインしました。"
+
+msgid "Code copied."
+msgstr "コードをコピーしました。"
+
+msgid "The code could not be copied."
+msgstr "コードをコピーできませんでした。"
+
+msgid "Remove from favorites"
+msgstr "お気に入りから削除"
+
+msgid "Add to favorites"
+msgstr "お気に入りに追加"
+
+msgid "Added to favorites."
+msgstr "お気に入りに追加しました。"
+
+msgid "Removed from favorites."
+msgstr "お気に入りから削除しました。"
+
+msgid "Type the code at {0}. Namplivi waits for it, and stops when it expires."
+msgstr "{0} でコードを入力してください。Namplivi は入力を待ち、有効期限が切れると待機をやめます。"
+
+msgid "Powered by TONE3000"
+msgstr "Powered by TONE3000"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Sign in in the browser that opened, then come back to Namplivi."
+msgstr "開いたブラウザーでサインインしてから、Namplivi に戻ってください。"
+
+msgid "Asking TONE3000 for a code…"
+msgstr "TONE3000 にコードを要求しています…"
+
+msgid "Models folder: {0}."
+msgstr "モデルフォルダー: {0}。"
+
+msgid "Impulse responses folder: {0}."
+msgstr "インパルスレスポンスのフォルダー: {0}。"
+
+msgid "Input mode of the plugin's instance: what it plays. Up and Down choose it."
+msgstr "プラグインのインスタンスの入力モード：何を再生するか。上方向キーと下方向キーで選びます。"
+
+msgid "Tabs: Left and Right go from one tab to the other. Ctrl+Tab, and Ctrl+1 to Ctrl+9, reach them from anywhere in the window."
+msgstr "タブ：左方向キーと右方向キーでタブを切り替えます。Ctrl+Tab キー、および Ctrl+1 キーから Ctrl+9 キーで、ウィンドウのどこからでも移動できます。"
+
+msgid "Parallel"
+msgstr "並列"
+
+msgid "Lane"
+msgstr "レーン"
+
+msgid "Empty chain."
+msgstr "チェーンは空です。"
+
+msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} Alt: the menu bar."
+msgstr "方向キー：チェーン内を移動します。右方向キーと左方向キーで枝を開閉します。チェックされたブロックは有効、チェックされていないブロックはバイパスされます。{0} Alt キー：メニューバー。"
+
+msgid "Tab and Shift+Tab: the chain, the Keyboard help button, then the tabs."
+msgstr "Tab キーと Shift+Tab キー：チェーン、「キーボードヘルプ」ボタン、次にタブ。"
+
+msgid "&Help text"
+msgstr "ヘルプテキスト(&H)"
+
+msgid "A read-only text: the arrows read it, Shift with the arrows selects, Ctrl+C copies. Escape closes the window."
+msgstr "読み取り専用のテキスト：方向キーで読み、Shift キーと方向キーで範囲を指定し、Ctrl+C キーでコピーします。Esc キーでウィンドウを閉じます。"
+
+msgid "Language: {0}."
+msgstr "言語：{0}。"
+
+msgid "Audio and model status"
+msgstr "オーディオとモデルの状態"
+
+msgid "&Status text"
+msgstr "状態のテキスト(&S)"
+
+msgid "{0} not downloaded: {1}"
+msgstr "{0} はダウンロードされませんでした: {1}"
+
+msgid "Signed out of TONE3000."
+msgstr "TONE3000 からサインアウトしました。"
+
+msgid "The update was not installed: Namplivi is still version {0}. The installer's log is in the log folder."
+msgstr "更新はインストールされませんでした。Namplivi はバージョン {0} のままです。インストーラーのログはログのフォルダーにあります。"
+
+msgid "Namplivi started, interface in {0}."
+msgstr "Namplivi を起動しました。インターフェイスの言語：{0}。"
+
+msgid "Speech channel: {0}."
+msgstr "音声チャンネル：{0}。"
+
+msgid "{0}."
+msgstr "{0}。"
+
+msgid "System mute shortcut: {0}."
+msgstr "システムのミュート用ショートカット：{0}。"
+
+msgid "Add a block"
+msgstr "ブロックの追加"
+
+msgid "Add a block in parallel"
+msgstr "並列にブロックを追加"
+
+msgid "Rename block"
+msgstr "ブロックの名前の変更"
+
+msgid "Action undone."
+msgstr "操作を元に戻しました。"
+
+msgid "Action redone."
+msgstr "操作をやり直しました。"
+
+msgid "Block copied."
+msgstr "ブロックをコピーしました。"
+
+msgid "The journal is empty."
+msgstr "ジャーナルは空です。"
+
+msgid "Journal event"
+msgstr "ジャーナルのイベント"
+
+msgid "&Event text"
+msgstr "イベントのテキスト(&E)"
+
+msgid "Namplivi has no data folder."
+msgstr "Namplivi にデータフォルダーがありません。"
+
+msgid "Windows did not open the browser."
+msgstr "Windows がブラウザーを開きませんでした。"
+
+msgid "The manual did not open: {0}"
+msgstr "マニュアルを開けませんでした: {0}"
+
+msgid "&About text"
+msgstr "情報のテキスト(&A)"
+
+msgid "Command help"
+msgstr "コマンドのヘルプ"
+
+msgid "no reader available"
+msgstr "使用できるスクリーンリーダーがありません"
+
+msgid "{0} ({1} occurrences.)"
+msgstr "{0}（{1} 回発生）"
+
+msgid "Announcement not delivered: {0}"
+msgstr "アナウンスを配信できませんでした：{0}"
+
+msgid "&File"
+msgstr "ファイル(&F)"
+
+msgid "&Edit"
+msgstr "編集(&E)"
+
+msgid "Chai&n"
+msgstr "チェーン(&N)"
+
+msgid "&Block"
+msgstr "ブロック(&B)"
+
+msgid "&Audio"
+msgstr "オーディオ(&A)"
+
+msgid "&TONE3000"
+msgstr "TONE3000(&T)"
+
+msgid "&View"
+msgstr "表示(&V)"
+
+msgid "&Options"
+msgstr "オプション(&O)"
+
+msgid "&Help"
+msgstr "ヘルプ(&H)"
+
+msgid "Tabs"
+msgstr "タブ"
+
+msgid "&Chain"
+msgstr "チェーン(&C)"
+
+msgid "Input mode"
+msgstr "入力モード"
+
+msgid "Block &name (1 to 120 characters)"
+msgstr "ブロックの名前（1～120 文字）(&N)"
+
+msgid "The help just heard, followed by every command, to read again. Escape closes it."
+msgstr "いま読み上げたヘルプと、そのあとにすべてのコマンド。読み直すためのものです。Esc キーで閉じます。"
+
+msgid "Invalid gain preparation."
+msgstr "ゲインの準備が無効です。"
+
+msgid "Unknown compressor parameter identifier."
+msgstr "不明なコンプレッサーパラメーター識別子です。"
+
+msgid "Compressor memory of the plan over budget."
+msgstr "プランのコンプレッサーメモリーが上限を超えています。"
+
+msgid "Memory of the compressors in flight over budget."
+msgstr "処理中のコンプレッサーのメモリーが上限を超えています。"
+
+msgid "Invalid compressor preparation or parameters."
+msgstr "コンプレッサーの準備またはパラメーターが無効です。"
+
+msgid "Compressor factory returned no processor or nonzero algorithmic latency."
+msgstr "コンプレッサーのファクトリーがプロセッサーを返さないか、アルゴリズムのレイテンシーが0ではありません。"
+
+msgid "Unknown delay parameter identifier."
+msgstr "不明なディレイパラメーター識別子です。"
+
+msgid "Invalid delay preparation."
+msgstr "ディレイの準備が無効です。"
+
+msgid "Delay memory of the plan over budget."
+msgstr "プランのディレイメモリーが上限を超えています。"
+
+msgid "Delay memory of the instances in flight over budget."
+msgstr "処理中のインスタンスのディレイメモリーが上限を超えています。"
+
+msgid "Invalid delay parameters or memory requirement."
+msgstr "ディレイのパラメーターまたは必要メモリーが無効です。"
+
+msgid "Delay factory returned no processor or nonzero algorithmic latency."
+msgstr "ディレイのファクトリーがプロセッサーを返さないか、アルゴリズムのレイテンシーが0ではありません。"
+
+msgid "Invalid compressor preparation, parameters or concrete memory requirement."
+msgstr "コンプレッサーの準備、パラメーター、または実際の必要メモリーが無効です。"
+
+msgid "IR coefficients outside the convolution's numeric range."
+msgstr "IRの係数が畳み込みの数値範囲外です。"
+
+msgid "Invalid IR preparation."
+msgstr "IRの準備が無効です。"
+
+msgid "IR source out of range."
+msgstr "IRのソースが範囲外です。"
+
+msgid "Inconsistent IR coefficient size."
+msgstr "IRの係数のサイズに矛盾があります。"
+
+msgid "Converted IR out of range."
+msgstr "変換したIRが範囲外です。"
+
+msgid "IR preparation memory over budget."
+msgstr "IRの準備メモリーが上限を超えています。"
+
+msgid "IR conversion outside the numeric range."
+msgstr "IRの変換が数値範囲外です。"
+
+msgid "IR coefficient not finite."
+msgstr "IRの係数が有限ではありません。"
+
+msgid "Invalid noise gate preparation."
+msgstr "ノイズゲートの準備が無効です。"
+
+msgid "Unknown noise gate parameter identifier."
+msgstr "不明なノイズゲートパラメーター識別子です。"
+
+msgid "Invalid pedal compressor preparation or parameters."
+msgstr "ペダルコンプレッサーの準備またはパラメーターが無効です。"
+
+msgid "Unknown pedal compressor parameter identifier."
+msgstr "ペダルコンプレッサーのパラメーター識別子が不明です。"
+
+msgid "Invalid reverb parameters or concrete memory requirement."
+msgstr "リバーブのパラメーターまたは実際の必要メモリーが無効です。"
+
+msgid "Invalid NAM tone stack preparation."
+msgstr "NAMトーンスタックの準備が無効です。"
+
+msgid "Unknown native error."
+msgstr "不明なネイティブエラーです。"
+
+msgid "Engine document invalid or too large."
+msgstr "エンジンの文書が無効か大きすぎます。"
+
+msgid "Document nested too deeply."
+msgstr "文書の入れ子が深すぎます。"
+
+msgid "Duplicate JSON property."
+msgstr "JSONのプロパティが重複しています。"
+
+msgid "Invalid parameters."
+msgstr "パラメーターが無効です。"
+
+msgid "Parameter value not numeric."
+msgstr "パラメーターの値が数値ではありません。"
+
+msgid "Parameter not finite."
+msgstr "パラメーターが有限ではありません。"
+
+msgid "Invalid compensation."
+msgstr "補正が無効です。"
+
+msgid "Pan out of range."
+msgstr "パンが範囲外です。"
+
+msgid "Lane delay out of range."
+msgstr "レーンの遅延が範囲外です。"
+
+msgid "Invalid lane state."
+msgstr "レーンの状態が無効です。"
+
+msgid "Gain out of range (-60 to +24 dB)."
+msgstr "ゲインが範囲外です（-60～+24 dB）。"
+
+msgid "Invalid boost type."
+msgstr "ブーストの種類が無効です。"
+
+msgid "Invalid IR state."
+msgstr "IRの状態が無効です。"
+
+msgid "Invalid NAM output mode."
+msgstr "NAM出力モードが無効です。"
+
+msgid "NAM output gain out of range (-40 to +40 dB)."
+msgstr "NAM出力ゲインが範囲外です（-40～+40 dB）。"
+
+msgid "Tone stack setting out of range (0 to 10)."
+msgstr "トーンスタックの設定が範囲外です（0～10）。"
+
+msgid "Unknown parameter identifier."
+msgstr "不明なパラメーター識別子です。"
+
+msgid "Delay parameters out of range."
+msgstr "ディレイのパラメーターが範囲外です。"
+
+msgid "Reverb parameters out of range."
+msgstr "リバーブのパラメーターが範囲外です。"
+
+msgid "Compressor parameters out of range."
+msgstr "コンプレッサーのパラメーターが範囲外です。"
+
+msgid "Noise gate parameters out of range."
+msgstr "ノイズゲートのパラメーターが範囲外です。"
+
+msgid "Pedal compressor parameters out of range."
+msgstr "ペダルコンプレッサーのパラメーターが範囲外です。"
+
+msgid "Convolution parameters out of range."
+msgstr "畳み込みのパラメーターが範囲外です。"
+
+msgid "NAM tone stack factory missing."
+msgstr "NAMトーンスタックのファクトリーがありません。"
+
+msgid "The NAM tone stack must keep zero latency."
+msgstr "NAMトーンスタックはレイテンシー0を保つ必要があります。"
+
+msgid "Measurement being published."
+msgstr "測定を公開中です。"
+
+msgid "Sample rate or block size out of range."
+msgstr "サンプルレートまたはブロックサイズが範囲外です。"
+
+msgid "Configuration revisions exhausted."
+msgstr "構成のリビジョンを使い切りました。"
+
+msgid "The device stopped."
+msgstr "デバイスが停止しました。"
+
+msgid "Driver error, without a message."
+msgstr "ドライバーのエラーです（メッセージなし）。"
+
+msgid "The driver did not reopen."
+msgstr "ドライバーが再び開きませんでした。"
+
+msgid "Engine handle invalid or stale."
+msgstr "エンジンのハンドルが無効か古くなっています。"
+
+msgid "ASIO unavailable in this engine."
+msgstr "このエンジンではASIOを使用できません。"
+
+msgid "ASIO driver not loaded."
+msgstr "ASIOドライバーが読み込まれていません。"
+
+msgid "The driver has no output."
+msgstr "ドライバーに出力がありません。"
+
+msgid "The device could not be created."
+msgstr "デバイスを作成できませんでした。"
+
+msgid "Actual audio period out of range."
+msgstr "実際のオーディオ周期が範囲外です。"
+
+msgid "Loading cancelled."
+msgstr "読み込みを取り消しました。"
+
+msgid "This NAM model offers no size variants."
+msgstr "このNAMモデルにはサイズのバリエーションがありません。"
+
+msgid "NAM container without size variants."
+msgstr "サイズのバリエーションがないNAMコンテナーです。"
+
+msgid "Invalid number of NAM variants."
+msgstr "NAMバリエーションの数が無効です。"
+
+msgid "Invalid NAM model variant."
+msgstr "NAMモデルのバリエーションが無効です。"
+
+msgid "NAM model variant does not exist."
+msgstr "NAMモデルのバリエーションが存在しません。"
+
+msgid "Nested NAM container: not supported."
+msgstr "入れ子のNAMコンテナー：サポートされていません。"
+
+msgid "The audio plan accepts at most 32 nodes, containers included."
+msgstr "オーディオプランのノードはコンテナーを含めて最大32個です。"
+
+msgid "Invalid audio topology: only one layer of parallel is allowed."
+msgstr "オーディオのトポロジーが無効です。並列は1階層のみ使用できます。"
+
+msgid "Node identity invalid or duplicated."
+msgstr "ノードの識別情報が無効か重複しています。"
+
+msgid "Unknown processing type."
+msgstr "不明な処理の種類です。"
+
+msgid "A container carries no model."
+msgstr "コンテナーはモデルを持ちません。"
+
+msgid "Only a NAM block or a convolution carries an IR."
+msgstr "IRを持てるのはNAMブロックか畳み込みだけです。"
+
+msgid "A convolution block has no IR."
+msgstr "畳み込みブロックにIRがありません。"
+
+msgid "A block contains no children."
+msgstr "ブロックは子を持ちません。"
+
+msgid "Only a NAM block carries a NAM model."
+msgstr "NAMモデルを持てるのはNAMブロックだけです。"
+
+msgid "The chain's NAM files exceed the loading budget."
+msgstr "チェーンのNAMファイルが読み込みの上限を超えています。"
+
+msgid "The noise gate factory returned no processor or a nonzero latency."
+msgstr "ノイズゲートのファクトリーがプロセッサーを返さないか、レイテンシーが0ではありません。"
+
+msgid "The pedal compressor factory returned no processor or a nonzero latency."
+msgstr "ペダルコンプレッサーのファクトリーがプロセッサーを返さなかったか、ゼロ以外のレイテンシーを返しました。"
+
+msgid "An active block has no NAM model."
+msgstr "有効なブロックにNAMモデルがありません。"
+
+msgid "NAM model not found: {0}"
+msgstr "NAMモデルが見つかりません：{0}"
+
+msgid "NAM file empty or too large."
+msgstr "NAMファイルが空か大きすぎます。"
+
+msgid "Incomplete NAM read."
+msgstr "NAMの読み取りが不完全です。"
+
+msgid "The NAM file has changed. Select it again and check its sample rate again."
+msgstr "NAMファイルが変更されました。もう一度選択し、サンプルレートを確認し直してください。"
+
+msgid "NAM nested too deeply."
+msgstr "NAMの入れ子が深すぎます。"
+
+msgid "This Slimmable model uses a shared exchange in process; its live path is not validated."
+msgstr "このSlimmableモデルはprocess内で共有の受け渡しを使います。ライブでの処理経路は検証されていません。"
+
+msgid "Invalid NAM level metadata."
+msgstr "NAMのレベルのメタデータが無効です。"
+
+msgid "Only mono NAM models are supported."
+msgstr "モノラルのNAMモデルのみ対応しています。"
+
+msgid "Unknown NAM sample rate: explicit consent required for this rate and this file."
+msgstr "NAMのサンプルレートが不明です。このレートとこのファイルには明示的な同意が必要です。"
+
+msgid "Incompatible NAM sample rate: the chain runs at 48 kHz."
+msgstr "NAMのサンプルレートが合いません。チェーンは48 kHzで動作します。"
+
+msgid "NAM output not finite during the probe."
+msgstr "プローブ中にNAM出力が有限ではありません。"
+
+msgid "Allocations or releases observed in process: model refused for live use."
+msgstr "process内で確保または解放が見つかりました。モデルはライブ使用を拒否されました。"
+
+msgid "Inconsistent NAM preparation."
+msgstr "NAMの準備に矛盾があります。"
+
+msgid "NAM output not finite after silent preparation."
+msgstr "無音での準備の後、NAM出力が有限ではありません。"
+
+msgid "Allocations or releases after silent preparation: model refused for live use."
+msgstr "無音での準備の後に確保または解放がありました。モデルはライブ使用を拒否されました。"
+
+msgid "Level metadata of the prepared model not finite."
+msgstr "準備したモデルのレベルのメタデータが有限ではありません。"
+
+msgid "Select an IR before enabling it."
+msgstr "有効にする前にIRを選択してください。"
+
+msgid "Invalid IR identity."
+msgstr "IRの識別情報が無効です。"
+
+msgid "Invalid IR path or hash."
+msgstr "IRのパスまたはハッシュが無効です。"
+
+msgid "IR metadata not integers."
+msgstr "IRのメタデータが整数ではありません。"
+
+msgid "IR metadata out of range."
+msgstr "IRのメタデータが範囲外です。"
+
+msgid "IR memory of the plan over budget ({0} IRs)."
+msgstr "プランのIRメモリーが上限を超えています（IR {0}個）。"
+
+msgid "IR not found: {0}"
+msgstr "IRが見つかりません：{0}"
+
+msgid "IR file empty or too large."
+msgstr "IRファイルが空か大きすぎます。"
+
+msgid "IR files of the plan over budget."
+msgstr "プランのIRファイルが上限を超えています。"
+
+msgid "Incomplete IR read."
+msgstr "IRの読み取りが不完全です。"
+
+msgid "The IR file changed while being read."
+msgstr "読み取り中にIRファイルが変更されました。"
+
+msgid "The IR file has changed. Select it again."
+msgstr "IRファイルが変更されました。もう一度選択してください。"
+
+msgid "The IR metadata do not match the file."
+msgstr "IRのメタデータがファイルと一致しません。"
+
+msgid "An audio section accepts 1 to 8 lanes."
+msgstr "オーディオセクションのレーンは1～8本です。"
+
+msgid "Invalid lane children."
+msgstr "レーンの子が無効です。"
+
+msgid "Lane latency above the 500 ms budget."
+msgstr "レーンのレイテンシーが上限の500 msを超えています。"
+
+msgid "Incompatible rate state size."
+msgstr "レート状態のサイズが合いません。"
+
+msgid "Handle pointer missing."
+msgstr "ハンドルのポインターがありません。"
+
+msgid "Handles exhausted."
+msgstr "ハンドルを使い切りました。"
+
+msgid "Stale handle."
+msgstr "古いハンドルです。"
+
+msgid "Invalid ASIO driver."
+msgstr "ASIOドライバーが無効です。"
+
+msgid "ASIO driver missing."
+msgstr "ASIOドライバーがありません。"
+
+msgid "Invalid mute state."
+msgstr "ミュートの状態が無効です。"
+
+msgid "Invalid suspension state."
+msgstr "一時停止の状態が無効です。"
+
+msgid "Invalid bench mode."
+msgstr "ベンチのモードが無効です。"
+
+msgid "Offline bench required with no exchange pending."
+msgstr "保留中の受け渡しがないオフラインベンチが必要です。"
+
+msgid "Channels out of range."
+msgstr "チャンネルが範囲外です。"
+
+msgid "Audio configuration out of range."
+msgstr "オーディオの構成が範囲外です。"
+
+msgid "Input channel missing."
+msgstr "入力チャンネルがありません。"
+
+msgid "Output channel missing."
+msgstr "出力チャンネルがありません。"
+
+msgid "The device did not start."
+msgstr "デバイスが開始しませんでした。"
+
+msgid "Configure the audio before loading the chain."
+msgstr "チェーンを読み込む前にオーディオを設定してください。"
+
+msgid "A plan is still waiting for the audio thread."
+msgstr "プランがまだオーディオスレッドを待っています。"
+
+msgid "Plan publication identifiers exhausted."
+msgstr "プラン公開の識別子を使い切りました。"
+
+msgid "Stale parameter revision."
+msgstr "パラメーターのリビジョンが古くなっています。"
+
+msgid "Incomplete parameter state."
+msgstr "パラメーターの状態が不完全です。"
+
+msgid "Parameter sequences exhausted."
+msgstr "パラメーターのシーケンスを使い切りました。"
+
+msgid "Invalid parameter shape."
+msgstr "パラメーターの形式が無効です。"
+
+msgid "Unknown parameter block."
+msgstr "不明なパラメーターのブロックです。"
+
+msgid "Duplicate parameters."
+msgstr "パラメーターが重複しています。"
+
+msgid "This change of delay mode needs a new plan."
+msgstr "このディレイのモード変更には新しいプランが必要です。"
+
+msgid "No IR prepared for this block."
+msgstr "このブロックに準備されたIRがありません。"
+
+msgid "Incompatible parameter telemetry size."
+msgstr "パラメーターのテレメトリーのサイズが合いません。"
+
+msgid "Invalid measurement identity or pointer."
+msgstr "測定の識別情報またはポインターが無効です。"
+
+msgid "Measurement identity contains NUL."
+msgstr "測定の識別情報にNULが含まれています。"
+
+msgid "Configure the audio before a measurement."
+msgstr "測定の前にオーディオを設定してください。"
+
+msgid "No plan prepared for the measurement."
+msgstr "測定用に準備されたプランがありません。"
+
+msgid "Stale measurement revision."
+msgstr "測定のリビジョンが古くなっています。"
+
+msgid "Measurement node missing from the plan."
+msgstr "測定のノードがプランにありません。"
+
+msgid "The measurement needs a NAM block."
+msgstr "測定にはNAMブロックが必要です。"
+
+msgid "Measurement identifiers or frames exhausted."
+msgstr "測定の識別子またはフレームを使い切りました。"
+
+msgid "Invalid measurement identifier."
+msgstr "測定の識別子が無効です。"
+
+msgid "Measurement replaced."
+msgstr "測定が置き換えられました。"
+
+msgid "Measurement too large."
+msgstr "測定が大きすぎます。"
+
+msgid "Parameters busy."
+msgstr "パラメーターが使用中です。"
+
+msgid "NAM output state too large."
+msgstr "NAM出力の状態が大きすぎます。"
+
+msgid "Incompatible telemetry size."
+msgstr "テレメトリーのサイズが合いません。"
+
+msgid "Telemetry busy."
+msgstr "テレメトリーが使用中です。"
+
+msgid "Invalid buffers or size."
+msgstr "バッファーまたはサイズが無効です。"
+
+msgid "Injection available only without a device."
+msgstr "注入はデバイスがないときだけ使用できます。"
+
+msgid "Invalid stereo buffers or size."
+msgstr "ステレオバッファーまたはサイズが無効です。"
+
+msgid "The stereo outputs must be distinct."
+msgstr "ステレオ出力は別々である必要があります。"
+
+msgid "Audio pointer missing."
+msgstr "オーディオのポインターがありません。"
+
+msgid "Engine not prepared for a host."
+msgstr "エンジンがホスト用に準備されていません。"
+
+msgid "Invalid number of input channels."
+msgstr "入力チャンネルの数が無効です。"
+
+msgid "IR memory of the plans in flight over budget."
+msgstr "処理中のプランのIRメモリーが上限を超えています。"
+
+msgid "Invalid IR preparation or latency."
+msgstr "IRの準備またはレイテンシーが無効です。"
+
+msgid "Invalid lane preparation."
+msgstr "レーンの準備が無効です。"
+
+msgid "Invalid lane parameters."
+msgstr "レーンのパラメーターが無効です。"
+
+msgid "NAM dimension not an integer."
+msgstr "NAMの次元が整数ではありません。"
+
+msgid "NAM dimension out of range."
+msgstr "NAMの次元が範囲外です。"
+
+msgid "NAM configuration nested too deeply."
+msgstr "NAMの構成の入れ子が深すぎます。"
+
+msgid "NAM configuration array empty or too large."
+msgstr "NAMの構成の配列が空か大きすぎます。"
+
+msgid "Invalid NAM dimensions."
+msgstr "NAMの次元が無効です。"
+
+msgid "NAM value out of range."
+msgstr "NAMの値が範囲外です。"
+
+msgid "NAM configuration integer too large."
+msgstr "NAMの構成の整数が大きすぎます。"
+
+msgid "Invalid NAM document."
+msgstr "NAMの文書が無効です。"
+
+msgid "Too many NAM weights."
+msgstr "NAMの重みが多すぎます。"
+
+msgid "NAM weight not finite."
+msgstr "NAMの重みが有限ではありません。"
+
+msgid "Invalid NAM dimensions or groups."
+msgstr "NAMの次元またはグループが無効です。"
+
+msgid "NAM memory over budget."
+msgstr "NAMのメモリーが上限を超えています。"
+
+msgid "Invalid NAM dilation."
+msgstr "NAMのダイレーションが無効です。"
+
+msgid "NAM buffers or warm-up over budget."
+msgstr "NAMのバッファーまたはウォームアップが上限を超えています。"
+
+msgid "Receptive field missing."
+msgstr "受容野がありません。"
+
+msgid "Invalid LSTM dimensions."
+msgstr "LSTMの次元が無効です。"
+
+msgid "ConvNet dilations missing."
+msgstr "ConvNetのダイレーションがありません。"
+
+msgid "Dilation not an integer."
+msgstr "ダイレーションが整数ではありません。"
+
+msgid "WaveNet condition_dsp: validation not available."
+msgstr "WaveNet condition_dsp：検証は使用できません。"
+
+msgid "Invalid WaveNet layers."
+msgstr "WaveNetの層が無効です。"
+
+msgid "Inconsistent WaveNet channels."
+msgstr "WaveNetのチャンネルに矛盾があります。"
+
+msgid "WaveNet channels out of range."
+msgstr "WaveNetのチャンネルが範囲外です。"
+
+msgid "Incompatible WaveNet summation."
+msgstr "WaveNetの合算が合いません。"
+
+msgid "WaveNet without dilations."
+msgstr "ダイレーションのないWaveNetです。"
+
+msgid "Inconsistent WaveNet bottleneck."
+msgstr "WaveNetのボトルネックに矛盾があります。"
+
+msgid "FiLM head without a head."
+msgstr "headのないFiLM headです。"
+
+msgid "WaveNet head missing."
+msgstr "WaveNetのheadがありません。"
+
+msgid "Incompatible WaveNet head."
+msgstr "WaveNetのheadが合いません。"
+
+msgid "WaveNet output not mono."
+msgstr "WaveNetの出力がモノラルではありません。"
+
+msgid "NAM architecture without structural validation available: {0}"
+msgstr "構造の検証が使用できないNAMアーキテクチャーです：{0}"
+
+msgid "Number of NAM weights incompatible with its configuration."
+msgstr "NAMの重みの数が構成と合いません。"
+
+msgid "NAM loudness not finite."
+msgstr "NAMのラウドネスが有限ではありません。"
+
+msgid "Normalization correction out of range (-60 to +60 dB)."
+msgstr "正規化の補正が範囲外です（-60～+60 dB）。"
+
+msgid "Normalization unavailable: the prepared model gives no known loudness."
+msgstr "正規化は使用できません。準備したモデルのラウドネスが不明です。"
+
+msgid "Total NAM output gain out of range."
+msgstr "NAM出力の合計ゲインが範囲外です。"
+
+msgid "NAM output coefficient not finite."
+msgstr "NAM出力の係数が有限ではありません。"
+
+msgid "Invalid NAM output preparation."
+msgstr "NAM出力の準備が無効です。"
+
+msgid "Invalid NAM output coefficient."
+msgstr "NAM出力の係数が無効です。"
+
+msgid "Audio sample rate not an integer: the resampling boundary needs an integer rate."
+msgstr "オーディオのサンプルレートが整数ではありません。リサンプリングの境界には整数のレートが必要です。"
+
+msgid "Unknown reverb parameter identifier."
+msgstr "不明なリバーブパラメーター識別子です。"
+
+msgid "Invalid reverb preparation."
+msgstr "リバーブの準備が無効です。"
+
+msgid "Reverb memory of the plan over budget."
+msgstr "プランのリバーブメモリーが上限を超えています。"
+
+msgid "Memory of the reverbs in flight over budget."
+msgstr "処理中のリバーブのメモリーが上限を超えています。"
+
+msgid "Invalid reverb parameters or memory requirement."
+msgstr "リバーブのパラメーターまたは必要メモリーが無効です。"
+
+msgid "Reverb factory returned no processor or nonzero algorithmic latency."
+msgstr "リバーブのファクトリーがプロセッサーを返さないか、アルゴリズムのレイテンシーが0ではありません。"
+
+msgid "The Windows output device {0} is held by another application in exclusive mode."
+msgstr "Windows の出力デバイス {0} は、別のアプリケーションが排他モードで使用しています。"
+
+msgid "The Windows output device {0} was removed or disabled."
+msgstr "Windows の出力デバイス {0} が取り外されたか、無効になりました。"
+
+msgid "The Windows output device {0} did not open (WASAPI error {1})."
+msgstr "Windows の出力デバイス {0} を開けませんでした（WASAPI エラー {1}）。"
+
+msgid "Windows did not give its output devices (WASAPI error {0})."
+msgstr "Windows が出力デバイスを返しませんでした（WASAPI エラー {0}）。"
+
+msgid "The Windows output device's events could not be created."
+msgstr "Windows の出力デバイスのイベントを作成できませんでした。"
+
+msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
+msgstr "構成した出力デバイスが見つかりません：{0}。オーディオ構成で別のデバイスを選んでください。"
+
+msgid "The Windows output device {0} plays a format Namplivi does not write."
+msgstr "Windows の出力デバイス {0} は、Namplivi が書き出さない形式で再生します。"
+
+msgid "The Windows output device {0} asks for a buffer too large."
+msgstr "Windows の出力デバイス {0} が要求するバッファーが大きすぎます。"
+
+msgid "The Windows output device was removed or disabled."
+msgstr "Windows の出力デバイスが取り外されたか、無効になりました。"
+
+msgid "The Windows output device was taken by another application."
+msgstr "別のアプリケーションが Windows の出力デバイスを使用し始めました。"
+
+msgid "The Windows output device stopped."
+msgstr "Windows の出力デバイスが停止しました。"
+
+msgid "State"
+msgstr "状態"
+
+msgid "Errors"
+msgstr "エラー"
+
+msgid "Edit in Namplivi"
+msgstr "Namplivi で編集"
+
+msgid "No project loaded."
+msgstr "プロジェクトは読み込まれていません。"
+
+msgid "Project: {0}."
+msgstr "プロジェクト：{0}。"
+
+msgid "The Namplivi application (protocol {0}) cannot link to this plugin (protocol {1}): install the plugin and the application at the same version."
+msgstr "Namplivi アプリ（プロトコル {0}）はこのプラグイン（プロトコル {1}）に接続できません。プラグインとアプリを同じバージョンでインストールしてください。"
+
+msgid "Application linked."
+msgstr "アプリに接続しました。"
+
+msgid "Connecting to the application…"
+msgstr "アプリに接続しています…"
+
+msgid "The Namplivi application does not answer."
+msgstr "Namplivi アプリが応答しません。"
+
+msgid "Namplivi application not found: reinstall Namplivi."
+msgstr "Namplivi アプリが見つかりません。Namplivi を再インストールしてください。"
+
+msgid "Engine error."
+msgstr "エンジンのエラー。"
+
+msgid "Input"
+msgstr "入力"
+
+msgid "Output"
+msgstr "出力"
+
+msgid "Engine unavailable."
+msgstr "エンジンを使用できません。"
+
+msgid "Damaged state package: {0}."
+msgstr "状態パッケージが破損しています：{0}。"
+
+msgid "this is not a Namplivi state"
+msgstr "Namplivi の状態ではありません"
+
+msgid "Namplivi state in format {0}: this plugin reads format {1}."
+msgstr "Namplivi の状態の形式は {0} です。このプラグインが読める形式は {1} です。"
+
+msgid "announced size out of bounds"
+msgstr "宣言されたサイズが範囲外です"
+
+msgid "content truncated or altered"
+msgstr "内容が切り詰められているか改変されています"
+
+msgid "manifest missing"
+msgstr "マニフェストがありません"
+
+msgid "manifest size"
+msgstr "マニフェストのサイズ"
+
+msgid "manifest unreadable"
+msgstr "マニフェストを読み取れません"
+
+msgid "manifest without {0}"
+msgstr "マニフェストに {0} がありません"
+
+msgid "unknown input mode"
+msgstr "不明な入力モード"
+
+msgid "manifest without a plan"
+msgstr "マニフェストにプランがありません"
+
+msgid "manifest without files"
+msgstr "マニフェストにファイルがありません"
+
+msgid "invalid file fingerprint"
+msgstr "ファイルのフィンガープリントが無効です"
+
+msgid "invalid file size"
+msgstr "ファイルのサイズが無効です"
+
+msgid "files truncated"
+msgstr "ファイルが切り詰められています"
+
+msgid "duplicate file"
+msgstr "ファイルが重複しています"
+
+msgid "a file does not match its fingerprint"
+msgstr "ファイルがフィンガープリントと一致しません"
+
+msgid "length of the files"
+msgstr "ファイルの長さ"
+
+msgid "file of the plan without a fingerprint"
+msgstr "プランのファイルにフィンガープリントがありません"
+
+msgid "a file of the plan is missing"
+msgstr "プランのファイルが 1 つありません"
+
+msgid "Cache folder inaccessible: {0}"
+msgstr "キャッシュフォルダーにアクセスできません：{0}"
+
+msgid "Cannot write to the cache: {0}"
+msgstr "キャッシュに書き込めません：{0}"

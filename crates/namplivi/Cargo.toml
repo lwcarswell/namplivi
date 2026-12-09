@@ -1,0 +1,42 @@
+[package]
+name = "namplivi"
+description = "Namplivi: the wxDragon application."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# `wx`: wxWidgets' stock strings speak the language of Namplivi.
+namplivi-core = { path = "../namplivi-core", features = ["wx"] }
+wxdragon.workspace = true
+# `static` builds Prism into the executable: no prism.dll to ship.
+prismer = { version = "=0.1.7", features = ["static"] }
+# The engine's JSON: open configuration, device list, plans, snapshots and meter reports.
+# Also the JSON of a .nam file.
+serde_json = "=1.0.157"
+# The SHA-256 fingerprint of a model's or an impulse response's content,
+# as the engine checks it.
+sha2 = "=0.11.3"
+# The system-wide emergency mute chord, registered off the UI thread.
+wx-utils = { version = "=0.5.3", default-features = false, features = ["global-hotkeys"] }
+# The chord type wx-utils takes.
+key-chord = { version = "=0.2.2", default-features = false }
+ship-shape.workspace = true
+# The equalizer's control: its accessibility tree, written by the application.
+accesskit = "=0.25.2"
+
+[target.'cfg(windows)'.dependencies]
+# That tree given to the screen reader through UI Automation.
+accesskit_windows = "=0.35.3"
+
+[dev-dependencies]
+# The locale guard of `namplivi_core::text`: a test reading translated text outside
+# `with_locale` fails at once.
+# `test-server`: the local server that stands in for TONE3000.
+namplivi-core = { path = "../namplivi-core", features = ["wx", "locale-guard", "test-server"] }
+
+[build-dependencies]
+# The Windows manifest wxWidgets 3.3 needs to start without a warning dialog.
+embed-manifest = "=1.5.1"

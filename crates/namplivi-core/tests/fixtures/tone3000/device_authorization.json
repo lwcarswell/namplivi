@@ -1,0 +1,8 @@
+{
+  "device_code": "dc-fixture-1",
+  "user_code": "WDJB-MJHT",
+  "verification_uri": "https://www.tone3000.com/activate",
+  "verification_uri_complete": "https://www.tone3000.com/activate?user_code=WDJB-MJHT",
+  "expires_in": 600,
+  "interval": 5
+}

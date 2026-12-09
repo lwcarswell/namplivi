@@ -1,0 +1,63 @@
+name: Report a bug
+description: Namplivi does not do what it should.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Namplivi version
+      description: It is in Help, About Namplivi.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+  - type: input
+    id: screen-reader
+    attributes:
+      label: Screen reader and its version
+  - type: input
+    id: audio
+    attributes:
+      label: Audio interface, ASIO driver and driver version
+      description: If the sound goes out through a Windows device, name it too.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where the bug happens
+      options:
+        - In the application
+        - In the plugin, in music software
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: "For the plugin: music software and its version"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce the bug
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >-
+        Attach namplivi.log and namplivi.previous.log. Help, Open the log folder opens their
+        folder. If you can reproduce the bug, first turn on Help, Detailed journal, then repeat
+        the steps.
