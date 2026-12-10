@@ -629,11 +629,7 @@ impl Session {
         }
         let mut next = self.chain.clone();
         let block = next.node_mut(id).expect("the block exists");
-        if block.processor == Processor::Delay {
-            block.model = Some(asset);
-        } else {
-            give_model(block, asset, loudness);
-        }
+        give_model(block, asset, loudness);
         self.commit(next, self.selection);
         true
     }
@@ -969,8 +965,13 @@ pub(crate) fn unique_name(desired: &str, siblings: &[Node]) -> String {
 
 /// `block` given the model `asset`, whose file declares `loudness`, as choosing it does: a gain
 /// block becomes a NAM block, its input gain kept, and the output normalized when the model allows
-/// it and the user has not chosen Raw.
+/// it and the user has not chosen Raw. A delay stays a delay, its settings kept: the model plays in
+/// its loop.
 pub(crate) fn give_model(block: &mut Node, asset: ModelAsset, loudness: Option<f64>) {
+    if block.processor == Processor::Delay {
+        block.model = Some(asset);
+        return;
+    }
     // A NAM block has no boost type: the boost's own goes with it.
     if let Some(boost_type) = parameters::find(block, parameters::BOOST_TYPE) {
         block.parameters.set(boost_type, boost_type.default);

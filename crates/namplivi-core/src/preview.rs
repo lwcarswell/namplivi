@@ -395,6 +395,36 @@ mod tests {
         assert_eq!(*session.heard(), project);
     }
 
+    #[test]
+    fn a_trial_model_on_a_delay_plays_in_its_loop_in_the_chain_and_alone() {
+        let amp = Node::block("amp");
+        let mut echo = Node::block_of(Processor::Delay, "echo");
+        let time = crate::parameters::find(&echo, crate::parameters::DELAY_TIME).unwrap();
+        echo.parameters.set(time, 250.0);
+        let project = Chain::new(vec![amp, echo.clone()]).unwrap();
+        for alone in [false, true] {
+            let mut session = Session::new(project.clone());
+            session.set_preview(Some(Preview::new(
+                echo.id,
+                alone,
+                Trial::Model {
+                    asset: asset("tape.nam"),
+                    loudness: Some(-18.0),
+                },
+            )));
+            let heard = session.heard().node(echo.id).unwrap().clone();
+            assert_eq!(heard.processor, Processor::Delay, "alone: {alone}");
+            assert_eq!(heard.model, Some(asset("tape.nam")));
+            assert_eq!(heard.parameters.value(time), 250.0, "its settings kept");
+            if !alone {
+                assert_eq!(
+                    *session.heard(),
+                    chosen(&project, echo.id, asset("tape.nam"))
+                );
+            }
+        }
+    }
+
     fn response() -> ImpulseResponseAsset {
         ImpulseResponseAsset {
             path: "C:\\irs\\cab.wav".into(),

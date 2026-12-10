@@ -664,6 +664,32 @@ mod tests {
     }
 
     #[test]
+    fn a_delays_loop_model_and_settings_are_saved_and_opened_again() {
+        let mut echo = Node::block_of(crate::chain::Processor::Delay, "echo");
+        let cut = parameters::find(&echo, parameters::DELAY_HIGH_CUT).unwrap();
+        echo.parameters.set(cut, 3000.0);
+        echo.model = Some(crate::model::ModelAsset {
+            path: folder()
+                .join("models")
+                .join("Tape.nam")
+                .display()
+                .to_string(),
+            sha256: "3".repeat(64),
+            assumed_sample_rate: None,
+            submodel: None,
+        });
+        let project = Project {
+            chain: Chain::new(vec![echo]).unwrap(),
+        };
+        let reread = parse(&to_json(&project, &folder()), &folder()).unwrap();
+        assert_eq!(reread, project);
+        assert_eq!(
+            reread.chain.roots()[0].processor,
+            crate::chain::Processor::Delay
+        );
+    }
+
+    #[test]
     fn a_project_opens_as_it_was_written() {
         let project = parse(PROJECT, &folder()).expect("the project opens");
         let roots = project.chain.roots();
