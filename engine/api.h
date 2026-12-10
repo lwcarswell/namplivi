@@ -109,6 +109,9 @@ NAMPLIVI_API int32_t namplivi_host_audio(uint64_t handle, NampliviHostAudio** au
 // namplivi_stop or namplivi_destroy. Input null is silence; inputRight null is input again, and only a plan of
 // two input channels hears it; left and right are distinct; frames <= 8192.
 NAMPLIVI_API void namplivi_host_render(NampliviHostAudio* audio, const float* input, const float* inputRight, float* left, float* right, uint32_t frames);
+// Additive ABI-1, audio thread: the host's tempo in beats per minute for the blocks rendered from
+// now on, 0 or below when it gives none. A delay synced to tempo follows it; without it, its own.
+NAMPLIVI_API void namplivi_host_tempo(NampliviHostAudio* audio, double bpm);
 // Additive ABI-1: the input channels of the plans published from now on. 1, the default: one
 // signal through the chain. 2: each input channel through the chain on its own, every block with
 // its own state, a NAM block with one model per channel, so the cost of the chain doubles.

@@ -237,6 +237,12 @@ msgstr ""
 msgid "This block has no impulse response."
 msgstr ""
 
+msgid "This block is not a delay."
+msgstr ""
+
+msgid "This delay has no loop model."
+msgstr ""
+
 msgid "Select a lane of a parallel section."
 msgstr ""
 
@@ -396,6 +402,48 @@ msgid "{0} or {1}"
 msgstr ""
 
 msgid "{0} opens the list."
+
+msgid "Loop model removed."
+msgstr ""
+
+msgid "Save the delay as a preset"
+msgstr ""
+
+msgid "Name of the delay preset:"
+msgstr ""
+
+msgid "Load a delay preset"
+msgstr ""
+
+msgid "Choose a delay preset:"
+msgstr ""
+
+#. TRANSLATORS: {0} is the name of a delay preset the user saved.
+msgid "A delay preset named {0} exists. Replace it?"
+msgstr ""
+
+#. TRANSLATORS: {0} is the name of a delay preset the user saved.
+msgid "Delay preset {0} saved."
+msgstr ""
+
+#. TRANSLATORS: {0} is the name of a delay preset the user saved.
+msgid "Delay preset {0} set."
+msgstr ""
+
+msgid "A preset's name cannot be empty, start with a dot or hold any of / \\ : * ? \" < > |."
+msgstr ""
+
+msgid "The delay preset could not be saved."
+msgstr ""
+
+#. TRANSLATORS: {0} is the name of a delay preset the user saved.
+msgid "The delay preset {0} cannot be read."
+msgstr ""
+
+msgid "No delay preset is saved yet: save one first."
+msgstr ""
+
+msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again."
 msgstr ""
 
 msgid "Block {0}, of type {1}."
@@ -796,6 +844,12 @@ msgstr ""
 msgid "milliseconds"
 msgstr ""
 
+msgid "hertz"
+msgstr ""
+
+msgid "beats per minute"
+msgstr ""
+
 msgid "percent"
 msgstr ""
 
@@ -848,6 +902,51 @@ msgid "In Offset, sets how much later the echo of one side comes than the other'
 msgstr ""
 
 msgid "In Offset, makes the echo on the right come first instead of the one on the left."
+msgstr ""
+
+msgid "Sets the delay's mode, time and EQ at once, for a known sound: touching one of them makes it Custom settings again."
+msgstr ""
+
+msgid "Makes the time a note value at the tempo: the music software's when the delay plays in it, otherwise the delay's own."
+msgstr ""
+
+msgid "Chooses the note value the echoes follow, synced to the tempo."
+msgstr ""
+
+msgid "Sets the tempo the synced echoes follow when no music software gives its own."
+msgstr ""
+
+msgid "Removes the low frequencies under this one from the echoes, a little more at each repeat; at 20 Hz it is off."
+msgstr ""
+
+msgid "Removes the high frequencies over this one from the echoes, a little more at each repeat, as on a tape or an analog delay; at 20000 Hz it is off."
+msgstr ""
+
+msgid "Sets where the echoes' low shelf starts: it acts under this frequency."
+msgstr ""
+
+msgid "Raises or lowers the echoes' low frequencies, again at each repeat; at 0 dB it is off."
+msgstr ""
+
+msgid "Sets the center of the echoes' middle band."
+msgstr ""
+
+msgid "Raises or lowers the echoes' middle frequencies, again at each repeat; at 0 dB it is off."
+msgstr ""
+
+msgid "Sets how narrow the middle band is: low is wide and gentle, high is narrow."
+msgstr ""
+
+msgid "Sets where the echoes' high shelf starts: it acts over this frequency."
+msgstr ""
+
+msgid "Raises or lowers the echoes' high frequencies, again at each repeat; at 0 dB it is off."
+msgstr ""
+
+msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
+msgstr ""
+
+msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
 msgstr ""
 
 msgid "Chooses the character of the reverb: digital, a room, a plate or a spring."
@@ -985,6 +1084,52 @@ msgstr ""
 msgid "Right side ahead"
 msgstr ""
 
+#. TRANSLATORS: Whether a delay's time follows the tempo, as a note value.
+msgid "Sync to tempo"
+msgstr ""
+
+#. TRANSLATORS: The note value a delay synced to the tempo plays: quarter, dotted eighth…
+msgid "Note value"
+msgstr ""
+
+msgid "Tempo"
+msgstr ""
+
+msgid "Repeats low cut"
+msgstr ""
+
+msgid "Repeats high cut"
+msgstr ""
+
+msgid "Low shelf frequency"
+msgstr ""
+
+msgid "Low shelf gain"
+msgstr ""
+
+msgid "Middle band frequency"
+msgstr ""
+
+msgid "Middle band gain"
+msgstr ""
+
+#. TRANSLATORS: How narrow the delay EQ's middle band is: the more, the narrower.
+msgid "Middle band width (Q)"
+msgstr ""
+
+msgid "High shelf frequency"
+msgstr ""
+
+msgid "High shelf gain"
+msgstr ""
+
+#. TRANSLATORS: How hard a delay drives the NAM model its repeats pass through.
+msgid "Loop model drive"
+msgstr ""
+
+msgid "Loop model level"
+msgstr ""
+
 msgid "Decay"
 msgstr ""
 
@@ -1075,6 +1220,78 @@ msgstr ""
 msgid "Offset"
 msgstr ""
 
+#. TRANSLATORS: The note values a delay synced to the tempo plays.
+msgid "Whole note"
+msgstr ""
+
+msgid "Dotted half note"
+msgstr ""
+
+msgid "Half note"
+msgstr ""
+
+msgid "Half note triplet"
+msgstr ""
+
+msgid "Dotted quarter note"
+msgstr ""
+
+msgid "Quarter note"
+msgstr ""
+
+msgid "Quarter note triplet"
+msgstr ""
+
+msgid "Dotted eighth note"
+msgstr ""
+
+msgid "Eighth note"
+msgstr ""
+
+msgid "Eighth note triplet"
+msgstr ""
+
+msgid "Dotted sixteenth note"
+msgstr ""
+
+msgid "Sixteenth note"
+msgstr ""
+
+msgid "Sixteenth note triplet"
+msgstr ""
+
+msgid "32nd note"
+msgstr ""
+
+#. TRANSLATORS: The delay's presets. Slapback: one short echo; Tape echo and Analog
+#. darken their repeats like a tape or a bucket-brigade chip.
+#. TRANSLATORS: The compressor's presets. Custom settings: the values set by hand. Light smooths
+#. a clean sound; Sustain holds the notes; Squash compresses hard (funk, country);
+#. Limiter only holds back the peaks.
+msgid "Custom settings"
+msgstr ""
+
+msgid "Slapback"
+msgstr ""
+
+msgid "Dotted eighths"
+msgstr ""
+
+msgid "Quarter notes"
+msgstr ""
+
+msgid "Tape echo"
+msgstr ""
+
+msgid "Analog"
+msgstr ""
+
+msgid "Ping-pong eighths"
+msgstr ""
+
+msgid "Ambient"
+msgstr ""
+
 #. TRANSLATORS: The four kinds of reverb; Digital is the one it always had.
 msgid "Digital"
 msgstr ""
@@ -1095,12 +1312,6 @@ msgid "Pedal"
 msgstr ""
 
 msgid "Studio"
-msgstr ""
-
-#. TRANSLATORS: The compressor's presets. Custom settings: the values set by hand. Light smooths
-#. a clean sound; Sustain holds the notes; Squash compresses hard (funk, country);
-#. Limiter only holds back the peaks.
-msgid "Custom settings"
 msgstr ""
 
 msgid "Light"
@@ -1413,6 +1624,15 @@ msgstr ""
 msgid "Remo&ve the impulse response"
 msgstr ""
 
+msgid "Remove the delay's l&oop model"
+msgstr ""
+
+msgid "Load a delay pre&set…"
+msgstr ""
+
+msgid "Save the delay as a pres&et…"
+msgstr ""
+
 msgid "NAM &numeric meter…"
 msgstr ""
 
@@ -1620,7 +1840,16 @@ msgstr ""
 msgid "One key for sound: starts audio when stopped, resumes sound after the output was muted, stops audio while it runs."
 msgstr ""
 
-msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block. Agreement is asked if its sample rate is unknown."
+msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block; on a delay, every repeat passes through it. Agreement is asked if its sample rate is unknown."
+msgstr ""
+
+msgid "Take the loop model off the selected delay: its repeats no longer pass through a NAM model. Undo puts it back."
+msgstr ""
+
+msgid "Choose a preset you saved and set it on the selected delay: its settings, its tempo sync and its loop model. Undo puts the delay back as it was."
+msgstr ""
+
+msgid "Keep the selected delay's settings and loop model as a preset, by name, to set them on any delay later."
 msgstr ""
 
 msgid "Choose the impulse response WAV file of the selected NAM or convolution block, checked before it is set. It replaces the block's response if it has one; undo puts that one back."
@@ -2981,25 +3210,13 @@ msgstr ""
 msgid "A block contains no children."
 msgstr ""
 
-msgid "Only a NAM block carries a NAM model."
-msgstr ""
-
-msgid "The chain's NAM files exceed the loading budget."
-msgstr ""
-
-msgid "The noise gate factory returned no processor or a nonzero latency."
-msgstr ""
-
-msgid "The pedal compressor factory returned no processor or a nonzero latency."
-msgstr ""
-
-msgid "An active block has no NAM model."
-msgstr ""
-
 msgid "NAM model not found: {0}"
 msgstr ""
 
 msgid "NAM file empty or too large."
+msgstr ""
+
+msgid "The chain's NAM files exceed the loading budget."
 msgstr ""
 
 msgid "Incomplete NAM read."
@@ -3039,6 +3256,18 @@ msgid "NAM output not finite after silent preparation."
 msgstr ""
 
 msgid "Allocations or releases after silent preparation: model refused for live use."
+msgstr ""
+
+msgid "Only a NAM block or a delay carries a NAM model."
+msgstr ""
+
+msgid "The noise gate factory returned no processor or a nonzero latency."
+msgstr ""
+
+msgid "The pedal compressor factory returned no processor or a nonzero latency."
+msgstr ""
+
+msgid "An active block has no NAM model."
 msgstr ""
 
 msgid "Level metadata of the prepared model not finite."

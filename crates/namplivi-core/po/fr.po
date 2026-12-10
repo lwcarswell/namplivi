@@ -1583,8 +1583,8 @@ msgstr "Choisir périphériques, canaux, fréquence et période demandée. Appli
 msgid "One key for sound: starts audio when stopped, resumes sound after the output was muted, stops audio while it runs."
 msgstr "Une seule touche pour le son : démarre l’audio quand il est arrêté, reprend le son après une coupure de la sortie, arrête l’audio quand il tourne."
 
-msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block. Agreement is asked if its sample rate is unknown."
-msgstr "Parcourir un dossier de modèles NAM et ses sous-dossiers, rechercher dans les noms, les dossiers et les métadonnées, et associer un fichier au bloc sélectionné. Un accord est demandé si sa fréquence est inconnue."
+msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block; on a delay, every repeat passes through it. Agreement is asked if its sample rate is unknown."
+msgstr "Parcourir un dossier de modèles NAM et ses sous-dossiers, rechercher dans les noms, les dossiers et les métadonnées, et associer un fichier au bloc sélectionné ; sur un delay, chaque répétition le traverse. Un accord est demandé si sa fréquence est inconnue."
 
 msgid "Choose the impulse response WAV file of the selected NAM or convolution block, checked before it is set. It replaces the block's response if it has one; undo puts that one back."
 msgstr "Choisir le fichier WAV de réponse impulsionnelle du bloc NAM ou de convolution sélectionné, vérifié avant d’être associé. Il remplace la réponse du bloc s’il en a une ; Annuler remet celle-ci."
@@ -2947,8 +2947,6 @@ msgstr "Un bloc de convolution n’a pas d’IR."
 msgid "A block contains no children."
 msgstr "Un bloc ne contient pas d’enfants."
 
-msgid "Only a NAM block carries a NAM model."
-msgstr "Seul un bloc NAM porte un modèle NAM."
 
 msgid "The chain's NAM files exceed the loading budget."
 msgstr "Fichiers NAM de la chaîne hors budget de chargement."
@@ -3492,3 +3490,225 @@ msgstr "Dossier de cache inaccessible : {0}"
 
 msgid "Cannot write to the cache: {0}"
 msgstr "Écriture impossible dans le cache : {0}"
+
+msgid "This block is not a delay."
+msgstr "Ce bloc n'est pas un delay."
+
+msgid "This delay has no loop model."
+msgstr "Ce delay n'a pas de modèle de boucle."
+
+msgid "Loop model removed."
+msgstr "Modèle de boucle retiré."
+
+msgid "Save the delay as a preset"
+msgstr "Enregistrer le delay comme préréglage"
+
+msgid "Name of the delay preset:"
+msgstr "Nom du préréglage de delay :"
+
+msgid "Load a delay preset"
+msgstr "Charger un préréglage de delay"
+
+msgid "Choose a delay preset:"
+msgstr "Choisissez un préréglage de delay :"
+
+msgid "A delay preset named {0} exists. Replace it?"
+msgstr "Un préréglage de delay nommé {0} existe. Le remplacer ?"
+
+msgid "Delay preset {0} saved."
+msgstr "Préréglage de delay {0} enregistré."
+
+msgid "Delay preset {0} set."
+msgstr "Préréglage de delay {0} appliqué."
+
+msgid "A preset's name cannot be empty, start with a dot or hold any of / \\ : * ? \" < > |."
+msgstr "Le nom d'un préréglage ne peut pas être vide, commencer par un point ni contenir / \\ : * ? \" < > |."
+
+msgid "The delay preset could not be saved."
+msgstr "Le préréglage de delay n'a pas pu être enregistré."
+
+msgid "The delay preset {0} cannot be read."
+msgstr "Le préréglage de delay {0} ne peut pas être lu."
+
+msgid "No delay preset is saved yet: save one first."
+msgstr "Aucun préréglage de delay n'est encore enregistré : enregistrez-en un d'abord."
+
+msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again."
+msgstr "Le modèle de boucle {0} du préréglage manque ou a changé : le delay joue sans. Ctrl+M le choisit de nouveau."
+
+msgid "hertz"
+msgstr "hertz"
+
+msgid "beats per minute"
+msgstr "battements par minute"
+
+msgid "Sets the delay's mode, time and EQ at once, for a known sound: touching one of them makes it Custom settings again."
+msgstr "Règle d'un coup le mode, la durée et l'égaliseur du delay, pour un son connu : toucher l'un d'eux le remet en Personnalisé."
+
+msgid "Makes the time a note value at the tempo: the music software's when the delay plays in it, otherwise the delay's own."
+msgstr "Fait de la durée une valeur de note au tempo : celui du logiciel de musique quand le delay y joue, sinon le sien."
+
+msgid "Chooses the note value the echoes follow, synced to the tempo."
+msgstr "Choisit la valeur de note que suivent les échos, synchronisés au tempo."
+
+msgid "Sets the tempo the synced echoes follow when no music software gives its own."
+msgstr "Règle le tempo que suivent les échos synchronisés quand aucun logiciel de musique ne donne le sien."
+
+msgid "Removes the low frequencies under this one from the echoes, a little more at each repeat; at 20 Hz it is off."
+msgstr "Retire des échos les fréquences graves sous celle-ci, un peu plus à chaque répétition ; à 20 Hz, il est coupé."
+
+msgid "Removes the high frequencies over this one from the echoes, a little more at each repeat, as on a tape or an analog delay; at 20000 Hz it is off."
+msgstr "Retire des échos les fréquences aiguës au-dessus de celle-ci, un peu plus à chaque répétition, comme une bande ou un delay analogique ; à 20000 Hz, il est coupé."
+
+msgid "Sets where the echoes' low shelf starts: it acts under this frequency."
+msgstr "Règle où commence le plateau grave des échos : il agit sous cette fréquence."
+
+msgid "Raises or lowers the echoes' low frequencies, again at each repeat; at 0 dB it is off."
+msgstr "Monte ou baisse les graves des échos, de nouveau à chaque répétition ; à 0 dB, il est coupé."
+
+msgid "Sets the center of the echoes' middle band."
+msgstr "Règle le centre de la bande médium des échos."
+
+msgid "Raises or lowers the echoes' middle frequencies, again at each repeat; at 0 dB it is off."
+msgstr "Monte ou baisse les médiums des échos, de nouveau à chaque répétition ; à 0 dB, il est coupé."
+
+msgid "Sets how narrow the middle band is: low is wide and gentle, high is narrow."
+msgstr "Règle l'étroitesse de la bande médium : bas, elle est large et douce ; haut, étroite."
+
+msgid "Sets where the echoes' high shelf starts: it acts over this frequency."
+msgstr "Règle où commence le plateau aigu des échos : il agit au-dessus de cette fréquence."
+
+msgid "Raises or lowers the echoes' high frequencies, again at each repeat; at 0 dB it is off."
+msgstr "Monte ou baisse les aigus des échos, de nouveau à chaque répétition ; à 0 dB, il est coupé."
+
+msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
+msgstr "Règle la force avec laquelle les échos attaquent le modèle de boucle du delay, un modèle NAM qu'ils traversent à chaque répétition : plus il y en a, plus il sature."
+
+msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
+msgstr "Règle le niveau des échos après le modèle de boucle, pour les ramener au niveau qu'ils avaient."
+
+msgid "Sync to tempo"
+msgstr "Synchro au tempo"
+
+msgid "Note value"
+msgstr "Valeur de note"
+
+msgid "Tempo"
+msgstr "Tempo"
+
+msgid "Repeats low cut"
+msgstr "Coupe-bas des répétitions"
+
+msgid "Repeats high cut"
+msgstr "Coupe-haut des répétitions"
+
+msgid "Low shelf frequency"
+msgstr "Fréquence du plateau grave"
+
+msgid "Low shelf gain"
+msgstr "Gain du plateau grave"
+
+msgid "Middle band frequency"
+msgstr "Fréquence de la bande médium"
+
+msgid "Middle band gain"
+msgstr "Gain de la bande médium"
+
+msgid "Middle band width (Q)"
+msgstr "Largeur de la bande médium (Q)"
+
+msgid "High shelf frequency"
+msgstr "Fréquence du plateau aigu"
+
+msgid "High shelf gain"
+msgstr "Gain du plateau aigu"
+
+msgid "Loop model drive"
+msgstr "Gain d’entrée du modèle de boucle"
+
+msgid "Loop model level"
+msgstr "Niveau du modèle de boucle"
+
+msgid "Whole note"
+msgstr "Ronde"
+
+msgid "Dotted half note"
+msgstr "Blanche pointée"
+
+msgid "Half note"
+msgstr "Blanche"
+
+msgid "Half note triplet"
+msgstr "Triolet de blanches"
+
+msgid "Dotted quarter note"
+msgstr "Noire pointée"
+
+msgid "Quarter note"
+msgstr "Noire"
+
+msgid "Quarter note triplet"
+msgstr "Triolet de noires"
+
+msgid "Dotted eighth note"
+msgstr "Croche pointée"
+
+msgid "Eighth note"
+msgstr "Croche"
+
+msgid "Eighth note triplet"
+msgstr "Triolet de croches"
+
+msgid "Dotted sixteenth note"
+msgstr "Double croche pointée"
+
+msgid "Sixteenth note"
+msgstr "Double croche"
+
+msgid "Sixteenth note triplet"
+msgstr "Triolet de doubles croches"
+
+msgid "32nd note"
+msgstr "Triple croche"
+
+msgid "Slapback"
+msgstr "Slapback"
+
+msgid "Dotted eighths"
+msgstr "Croches pointées"
+
+msgid "Quarter notes"
+msgstr "Noires"
+
+msgid "Tape echo"
+msgstr "Écho à bande"
+
+msgid "Analog"
+msgstr "Analogique"
+
+msgid "Ping-pong eighths"
+msgstr "Croches en ping-pong"
+
+msgid "Ambient"
+msgstr "Ambiance"
+
+msgid "Remove the delay's l&oop model"
+msgstr "Retirer le modèle de b&oucle du delay"
+
+msgid "Load a delay pre&set…"
+msgstr "&Charger un préréglage de delay…"
+
+msgid "Save the delay as a pres&et…"
+msgstr "Enregistrer le de&lay comme préréglage…"
+
+msgid "Take the loop model off the selected delay: its repeats no longer pass through a NAM model. Undo puts it back."
+msgstr "Retirer le modèle de boucle du delay sélectionné : ses répétitions ne traversent plus de modèle NAM. Annuler le remet."
+
+msgid "Choose a preset you saved and set it on the selected delay: its settings, its tempo sync and its loop model. Undo puts the delay back as it was."
+msgstr "Choisir un préréglage enregistré et l'appliquer au delay sélectionné : ses réglages, sa synchro au tempo et son modèle de boucle. Annuler remet le delay comme il était."
+
+msgid "Keep the selected delay's settings and loop model as a preset, by name, to set them on any delay later."
+msgstr "Garder les réglages et le modèle de boucle du delay sélectionné comme préréglage, sous un nom, pour les appliquer plus tard à n'importe quel delay."
+
+msgid "Only a NAM block or a delay carries a NAM model."
+msgstr "Seul un bloc NAM ou un delay porte un modèle NAM."

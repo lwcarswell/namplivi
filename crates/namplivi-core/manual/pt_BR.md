@@ -183,6 +183,15 @@ Tab, a partir da cadeia, leva à linha. Seta para a esquerda e Seta para a direi
 - Primeiro eco à direita, em Ping-pong: os ecos começam pela direita.
 - Defasagem, em Deslocamento: quanto o eco de um lado chega depois do eco do outro; um pouco alarga o eco, mais o desdobra.
 - Direita adiantada, em Deslocamento: o eco da direita chega primeiro.
+- Predefinição: ajusta de uma vez o modo, o tempo, o feedback e o equalizador para um som conhecido, como Slapback ou Eco de fita; mudar um deles volta para Personalizado.
+- Sincronizar ao andamento: o tempo vira um valor de nota, escolhido em Valor de nota. Em um software de música, o plugin segue o andamento dele; fora dele, o delay segue o próprio Andamento.
+- Corte de graves e corte de agudos das repetições: tiram os graves e os agudos dos ecos, um pouco mais a cada repetição, como uma fita ou um delay analógico.
+- Prateleira grave, banda média e prateleira aguda: aumentam ou diminuem os graves, os médios e os agudos dos ecos, cada um com sua frequência; a banda média tem também sua largura (Q). Em 0 dB uma banda está desligada.
+- Um modelo NAM em um delay: Ctrl+M, o mesmo atalho de um bloco NAM, coloca um modelo no loop do delay. O primeiro eco e cada repetição o atravessam, como uma máquina de fita ou um circuito analógico; o som original nunca, e um delay em bypass não toca nenhum modelo. “Remover o modelo de loop do delay”, no menu Bloco, o tira.
+- Empurrão e nível do modelo de loop: o quanto os ecos empurram o modelo, e depois o nível deles após ele.
+- Suas próprias predefinições de delay: “Salvar o delay como predefinição…”, no menu Bloco, guarda os ajustes do delay, sua sincronização ao andamento e seu modelo de loop com um nome; “Carregar uma predefinição de delay…” aplica uma ao delay selecionado, em um só passo de desfazer.
+
+Suas predefinições são arquivos em Documentos/Namplivi/Delay presets: apague-as ou compartilhe-as dali. O modelo de uma predefinição só é recolocado se o arquivo dele for encontrado sem mudanças; senão o delay carrega sem ele e avisa. Com um modelo de loop, o tempo mais curto é um bloco de áudio.
 
 ### Reverb
 

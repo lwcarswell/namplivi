@@ -24,5 +24,13 @@ namespace namplivi::effects {
 // from the reached values. Never clear history on parameter changes or mix=0.
 // Creative echo duration is not algorithmic latency. The engine owns bypass,
 // structural transitions, faults and retirement. Contain render exceptions.
-std::unique_ptr<ProcessingNode> createDelay(const PrepareSpec&,const NodeParameters& initial);
+// The repeats' EQ (DelayLowCutHz to DelayHighShelfDb) shapes what enters the line, so each repeat
+// passes it once more; at its defaults it is out of the path, to the bit. Shaped, what enters the
+// line saturates softly above full scale. Synced (DelaySync), the time is DelayDivision's note value
+// at ProcessBlock::tempoBpm, or at DelayTempoBpm when the host gives none, within 1..2000 ms.
+// `loop`, optional, plays what enters the line, each side on its own, in blocks of the caller's
+// frames: every repeat passes through it. DelayModelInputDb drives it, DelayModelOutputDb brings it
+// back. With it, the time is at least maxBlockFrames, and loop latency must be zero.
+std::unique_ptr<ProcessingNode> createDelay(const PrepareSpec&,const NodeParameters& initial,
+    std::unique_ptr<ProcessingNode> loop=nullptr);
 }

@@ -130,9 +130,10 @@ impl Processor {
         Processor::ALL.into_iter().find(|p| p.key() == key)
     }
 
-    /// Whether a block of this kind may be given a NAM model: a gain block becomes NAM with it.
+    /// Whether a block of this kind may be given a NAM model: a gain block becomes NAM with it; a
+    /// delay plays it in its loop, every repeat passing through it.
     pub fn takes_model(self) -> bool {
-        matches!(self, Processor::Nam | Processor::Gain)
+        matches!(self, Processor::Nam | Processor::Gain | Processor::Delay)
     }
 
     /// Whether a block of this kind plays an impulse response.
@@ -274,8 +275,8 @@ pub enum ChainError {
     ContainerWithImpulseResponse(NodeId),
     /// A section or a lane given a block's processor.
     ContainerWithProcessor(NodeId),
-    /// A model on a block that does not play NAM, or an impulse response on a block that plays
-    /// none.
+    /// A model on a block that does not play NAM (a NAM block, or a delay in its loop), or an
+    /// impulse response on a block that plays none.
     EffectWithAsset(NodeId),
     /// A convolution block has nothing to play without its impulse response.
     ConvolutionWithoutImpulseResponse(NodeId),
@@ -425,7 +426,8 @@ impl Chain {
                         return Err(ChainError::ContainerWithProcessor(node.id));
                     }
                     NodeKind::Block
-                        if (node.processor != Processor::Nam && node.model.is_some())
+                        if (!matches!(node.processor, Processor::Nam | Processor::Delay)
+                            && node.model.is_some())
                             || (!node.processor.takes_impulse_response()
                                 && node.impulse_response.is_some()) =>
                     {
@@ -610,13 +612,8 @@ mod tests {
             Chain::new(vec![Node::section("par", vec![lane.clone()])]),
             Err(ChainError::ContainerWithProcessor(lane.id))
         );
-        // Only a NAM block plays a model or an impulse response; a gain block becomes NAM first.
-        for processor in [
-            Processor::Gain,
-            Processor::Delay,
-            Processor::Compressor,
-            Processor::NoiseGate,
-        ] {
+        // Only a NAM block plays a model, and a delay in its loop; a gain block becomes NAM first.
+        for processor in [Processor::Gain, Processor::Compressor, Processor::NoiseGate] {
             let mut effect = Node::block_of(processor, "fx");
             effect.model = Some(crate::model::ModelAsset {
                 path: "amp.nam".into(),

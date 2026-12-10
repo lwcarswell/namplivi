@@ -1584,8 +1584,8 @@ msgstr "デバイス、チャンネル、サンプルレート、要求する周
 msgid "One key for sound: starts audio when stopped, resumes sound after the output was muted, stops audio while it runs."
 msgstr "音のための 1 つのキーです。停止中はオーディオを開始し、出力がミュートされた後は音を再開し、動作中はオーディオを停止します。"
 
-msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block. Agreement is asked if its sample rate is unknown."
-msgstr "NAM モデルのフォルダーとそのサブフォルダーを参照し、名前、フォルダー、メタデータを検索して、選択したブロックにファイルを設定します。サンプルレートが不明な場合は同意を求めます。"
+msgid "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block; on a delay, every repeat passes through it. Agreement is asked if its sample rate is unknown."
+msgstr "NAM モデルのフォルダーとそのサブフォルダーを参照し、名前、フォルダー、メタデータを検索して、選択したブロックにファイルを設定します。ディレイでは、リピートのたびにそこを通ります。サンプルレートが不明な場合は同意を求めます。"
 
 msgid "Choose the impulse response WAV file of the selected NAM or convolution block, checked before it is set. It replaces the block's response if it has one; undo puts that one back."
 msgstr "選択した NAM ブロックまたは畳み込みブロックのインパルスレスポンスの WAV ファイルを選択します。ファイルは設定前に確認されます。ブロックにレスポンスがある場合は置き換えます。元に戻すとそのレスポンスが復元されます。"
@@ -2948,8 +2948,6 @@ msgstr "畳み込みブロックにIRがありません。"
 msgid "A block contains no children."
 msgstr "ブロックは子を持ちません。"
 
-msgid "Only a NAM block carries a NAM model."
-msgstr "NAMモデルを持てるのはNAMブロックだけです。"
 
 msgid "The chain's NAM files exceed the loading budget."
 msgstr "チェーンのNAMファイルが読み込みの上限を超えています。"
@@ -3493,3 +3491,225 @@ msgstr "キャッシュフォルダーにアクセスできません：{0}"
 
 msgid "Cannot write to the cache: {0}"
 msgstr "キャッシュに書き込めません：{0}"
+
+msgid "This block is not a delay."
+msgstr "このブロックはディレイではありません。"
+
+msgid "This delay has no loop model."
+msgstr "このディレイにはループモデルがありません。"
+
+msgid "Loop model removed."
+msgstr "ループモデルを外しました。"
+
+msgid "Save the delay as a preset"
+msgstr "ディレイをプリセットとして保存"
+
+msgid "Name of the delay preset:"
+msgstr "ディレイプリセットの名前:"
+
+msgid "Load a delay preset"
+msgstr "ディレイプリセットを読み込む"
+
+msgid "Choose a delay preset:"
+msgstr "ディレイプリセットを選んでください:"
+
+msgid "A delay preset named {0} exists. Replace it?"
+msgstr "{0} という名前のディレイプリセットがあります。置き換えますか?"
+
+msgid "Delay preset {0} saved."
+msgstr "ディレイプリセット {0} を保存しました。"
+
+msgid "Delay preset {0} set."
+msgstr "ディレイプリセット {0} を設定しました。"
+
+msgid "A preset's name cannot be empty, start with a dot or hold any of / \\ : * ? \" < > |."
+msgstr "プリセットの名前は空にできず、ピリオドで始められず、/ \\ : * ? \" < > | を含められません。"
+
+msgid "The delay preset could not be saved."
+msgstr "ディレイプリセットを保存できませんでした。"
+
+msgid "The delay preset {0} cannot be read."
+msgstr "ディレイプリセット {0} を読み込めません。"
+
+msgid "No delay preset is saved yet: save one first."
+msgstr "保存されたディレイプリセットはまだありません。先に保存してください。"
+
+msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again."
+msgstr "プリセットのループモデル {0} が見つからないか、変更されています。ディレイはループモデルなしで鳴ります。Ctrl+M で選び直せます。"
+
+msgid "hertz"
+msgstr "ヘルツ"
+
+msgid "beats per minute"
+msgstr "1 分あたりの拍数"
+
+msgid "Sets the delay's mode, time and EQ at once, for a known sound: touching one of them makes it Custom settings again."
+msgstr "ディレイのモード、タイム、EQ をまとめて設定し、定番のサウンドにします。いずれかを変えるとカスタムに戻ります。"
+
+msgid "Makes the time a note value at the tempo: the music software's when the delay plays in it, otherwise the delay's own."
+msgstr "タイムをテンポに合わせた音符の値にします。音楽ソフト内で鳴るときはそのテンポ、それ以外は自身のテンポです。"
+
+msgid "Chooses the note value the echoes follow, synced to the tempo."
+msgstr "テンポに同期したエコーが従う音符の値を選びます。"
+
+msgid "Sets the tempo the synced echoes follow when no music software gives its own."
+msgstr "音楽ソフトがテンポを渡さないときに、同期したエコーが従うテンポを設定します。"
+
+msgid "Removes the low frequencies under this one from the echoes, a little more at each repeat; at 20 Hz it is off."
+msgstr "エコーからこの周波数より低い音を取り除きます。繰り返すたびに少しずつ強くかかります。20 Hz でオフです。"
+
+msgid "Removes the high frequencies over this one from the echoes, a little more at each repeat, as on a tape or an analog delay; at 20000 Hz it is off."
+msgstr "エコーからこの周波数より高い音を取り除きます。テープやアナログディレイのように、繰り返すたびに少しずつ強くかかります。20000 Hz でオフです。"
+
+msgid "Sets where the echoes' low shelf starts: it acts under this frequency."
+msgstr "エコーのローシェルフが始まる位置を設定します。この周波数より下に効きます。"
+
+msgid "Raises or lowers the echoes' low frequencies, again at each repeat; at 0 dB it is off."
+msgstr "エコーの低域を上げ下げします。繰り返すたびに再びかかります。0 dB でオフです。"
+
+msgid "Sets the center of the echoes' middle band."
+msgstr "エコーのミッドバンドの中心を設定します。"
+
+msgid "Raises or lowers the echoes' middle frequencies, again at each repeat; at 0 dB it is off."
+msgstr "エコーの中域を上げ下げします。繰り返すたびに再びかかります。0 dB でオフです。"
+
+msgid "Sets how narrow the middle band is: low is wide and gentle, high is narrow."
+msgstr "ミッドバンドの狭さを設定します。低いと広くなだらか、高いと狭くなります。"
+
+msgid "Sets where the echoes' high shelf starts: it acts over this frequency."
+msgstr "エコーのハイシェルフが始まる位置を設定します。この周波数より上に効きます。"
+
+msgid "Raises or lowers the echoes' high frequencies, again at each repeat; at 0 dB it is off."
+msgstr "エコーの高域を上げ下げします。繰り返すたびに再びかかります。0 dB でオフです。"
+
+msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
+msgstr "エコーがディレイのループモデル (繰り返しのたびに通る NAM モデル) をどれだけ強く駆動するかを設定します。強いほど飽和します。"
+
+msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
+msgstr "ループモデルを通った後のエコーのレベルを設定し、元のレベルに戻します。"
+
+msgid "Sync to tempo"
+msgstr "テンポに同期"
+
+msgid "Note value"
+msgstr "音符の値"
+
+msgid "Tempo"
+msgstr "テンポ"
+
+msgid "Repeats low cut"
+msgstr "リピートのローカット"
+
+msgid "Repeats high cut"
+msgstr "リピートのハイカット"
+
+msgid "Low shelf frequency"
+msgstr "ローシェルフの周波数"
+
+msgid "Low shelf gain"
+msgstr "ローシェルフのゲイン"
+
+msgid "Middle band frequency"
+msgstr "ミッドバンドの周波数"
+
+msgid "Middle band gain"
+msgstr "ミッドバンドのゲイン"
+
+msgid "Middle band width (Q)"
+msgstr "ミッドバンドの幅 (Q)"
+
+msgid "High shelf frequency"
+msgstr "ハイシェルフの周波数"
+
+msgid "High shelf gain"
+msgstr "ハイシェルフのゲイン"
+
+msgid "Loop model drive"
+msgstr "ループモデルのドライブ"
+
+msgid "Loop model level"
+msgstr "ループモデルのレベル"
+
+msgid "Whole note"
+msgstr "全音符"
+
+msgid "Dotted half note"
+msgstr "付点二分音符"
+
+msgid "Half note"
+msgstr "二分音符"
+
+msgid "Half note triplet"
+msgstr "二分音符の三連符"
+
+msgid "Dotted quarter note"
+msgstr "付点四分音符"
+
+msgid "Quarter note"
+msgstr "四分音符"
+
+msgid "Quarter note triplet"
+msgstr "四分音符の三連符"
+
+msgid "Dotted eighth note"
+msgstr "付点八分音符"
+
+msgid "Eighth note"
+msgstr "八分音符"
+
+msgid "Eighth note triplet"
+msgstr "八分音符の三連符"
+
+msgid "Dotted sixteenth note"
+msgstr "付点十六分音符"
+
+msgid "Sixteenth note"
+msgstr "十六分音符"
+
+msgid "Sixteenth note triplet"
+msgstr "十六分音符の三連符"
+
+msgid "32nd note"
+msgstr "三十二分音符"
+
+msgid "Slapback"
+msgstr "スラップバック"
+
+msgid "Dotted eighths"
+msgstr "付点八分"
+
+msgid "Quarter notes"
+msgstr "四分"
+
+msgid "Tape echo"
+msgstr "テープエコー"
+
+msgid "Analog"
+msgstr "アナログ"
+
+msgid "Ping-pong eighths"
+msgstr "ピンポン八分"
+
+msgid "Ambient"
+msgstr "アンビエント"
+
+msgid "Remove the delay's l&oop model"
+msgstr "ディレイのループモデルを外す(&O)"
+
+msgid "Load a delay pre&set…"
+msgstr "ディレイプリセットを読み込む(&S)…"
+
+msgid "Save the delay as a pres&et…"
+msgstr "ディレイをプリセットとして保存(&E)…"
+
+msgid "Take the loop model off the selected delay: its repeats no longer pass through a NAM model. Undo puts it back."
+msgstr "選択したディレイからループモデルを外します。リピートは NAM モデルを通らなくなります。元に戻すと戻ります。"
+
+msgid "Choose a preset you saved and set it on the selected delay: its settings, its tempo sync and its loop model. Undo puts the delay back as it was."
+msgstr "保存したプリセットを選び、選択したディレイに設定します。設定、テンポ同期、ループモデルを含みます。元に戻すとディレイは元どおりになります。"
+
+msgid "Keep the selected delay's settings and loop model as a preset, by name, to set them on any delay later."
+msgstr "選択したディレイの設定とループモデルを名前を付けてプリセットとして保存し、後でどのディレイにも設定できるようにします。"
+
+msgid "Only a NAM block or a delay carries a NAM model."
+msgstr "NAM モデルを持てるのは NAM ブロックかディレイだけです。"

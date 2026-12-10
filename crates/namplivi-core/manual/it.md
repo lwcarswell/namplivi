@@ -183,6 +183,15 @@ Tab, dalla catena, porta alla riga. Freccia sinistra e Freccia destra scelgono l
 - Primo eco a destra, in Ping-pong: gli echi partono da destra.
 - Scarto, in Sfasamento: di quanto l'eco di un lato arriva dopo quella dell'altro; poco allarga l'eco, di più la sdoppia.
 - Destra in anticipo, in Sfasamento: l'eco di destra arriva per prima.
+- Preset: imposta in una volta modalità, tempo, feedback ed equalizzatore per un suono noto, come Slapback o Eco a nastro; cambiarne uno lo riporta a Personalizzato.
+- Sincronizza all'andamento: il tempo diventa un valore di nota, scelto in Valore di nota. In un software musicale il plugin segue il suo andamento; altrove il delay segue il proprio Andamento.
+- Taglio basso e taglio alto delle ripetizioni: tolgono bassi e alti dagli echi, un po' di più a ogni ripetizione, come un nastro o un delay analogico.
+- Shelf basso, banda media e shelf alto: alzano o abbassano bassi, medi e alti degli echi, ciascuno con la sua frequenza; la banda media ha anche la sua larghezza (Q). A 0 dB una banda è spenta.
+- Un modello NAM su un delay: Ctrl+M, la stessa scorciatoia di un blocco NAM, mette un modello nel loop del delay. Il primo eco e ogni ripetizione lo attraversano, come una macchina a nastro o un circuito analogico; il suono originale mai, e un delay in bypass non suona alcun modello. «Rimuovi il modello di loop del delay», nel menu Blocco, lo toglie.
+- Spinta e livello del modello di loop: quanto gli echi spingono il modello, poi il loro livello dopo di esso.
+- I tuoi preset di delay: «Salva il delay come preset…», nel menu Blocco, conserva le impostazioni del delay, la sincronizzazione all'andamento e il modello di loop con un nome; «Carica un preset di delay…» ne applica uno al delay selezionato, in un solo passo di annullamento.
+
+I tuoi preset sono file in Documenti/Namplivi/Delay presets: eliminali o condividili da lì. Il modello di un preset viene rimesso solo se il suo file è ritrovato invariato; altrimenti il delay si carica senza e lo dice. Con un modello di loop, il tempo più breve è un blocco audio.
 
 ### Riverbero
 

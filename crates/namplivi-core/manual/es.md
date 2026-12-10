@@ -183,6 +183,15 @@ Tab, desde la cadena, lleva a la fila. Izquierda y Derecha eligen el ajuste. Arr
 - Primer eco a la derecha, en Ping-pong: los ecos salen de la derecha.
 - Separación, en Desfase: cuánto después llega el eco de un lado respecto al del otro; un poco ensancha el eco, más lo desdobla.
 - Derecha adelantada, en Desfase: el eco de la derecha llega primero.
+- Preajuste: ajusta a la vez el modo, el tiempo, la realimentación y el ecualizador para un sonido conocido, como Slapback o Eco de cinta; cambiar uno de ellos lo vuelve Personalizado.
+- Sincronizar al tempo: el tiempo se vuelve un valor de nota, elegido en Valor de nota. En un programa de música, el plugin sigue su tempo; en otro caso, el delay sigue su propio Tempo.
+- Corte de graves y corte de agudos de las repeticiones: quitan los graves y los agudos de los ecos, un poco más en cada repetición, como una cinta o un delay analógico.
+- Estante grave, banda media y estante agudo: suben o bajan los graves, los medios y los agudos de los ecos, cada uno con su frecuencia; la banda media tiene también su anchura (Q). A 0 dB una banda está apagada.
+- Un modelo NAM en un delay: Ctrl+M, el mismo atajo que para un bloque NAM, pone un modelo en el bucle del delay. El primer eco y cada repetición lo atraviesan, como una máquina de cinta o un circuito analógico; el sonido original nunca, y un delay omitido no suena ningún modelo. «Quitar el modelo de bucle del delay», en el menú Bloque, lo quita.
+- Empuje y nivel del modelo de bucle: cuánto empujan los ecos el modelo, y luego su nivel tras él.
+- Sus propios preajustes de delay: «Guardar el delay como preajuste…», en el menú Bloque, guarda los ajustes del delay, su sincronización al tempo y su modelo de bucle con un nombre; «Cargar un preajuste de delay…» aplica uno al delay seleccionado, en un solo paso de deshacer.
+
+Sus preajustes son archivos en Documentos/Namplivi/Delay presets: bórrelos o compártalos desde allí. El modelo de un preajuste solo se vuelve a poner si su archivo se encuentra sin cambios; si no, el delay se carga sin él y lo dice. Con un modelo de bucle, el tiempo más corto es un bloque de audio.
 
 ### Reverberación
 

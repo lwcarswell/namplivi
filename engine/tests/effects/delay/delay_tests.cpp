@@ -92,7 +92,7 @@ void boundsAndFaults(){
     check(node->process({in,out,2,0},parameters(2000,95,100)),"zero frames accepts valid new targets without state changes");
     for(auto v:ol)near(v,123,0,"failed or zero block preserves left caller output");
     for(auto v:orr)near(v,456,0,"failed or zero block preserves right caller output");
-    auto ignored=initial;for(size_t i=namplivi::DelayRightAhead+1;i<ignored.size();++i)ignored[i]=std::numeric_limits<double>::quiet_NaN();
+    auto ignored=initial;for(size_t i=namplivi::DelayModelOutputDb+1;i<ignored.size();++i)ignored[i]=std::numeric_limits<double>::quiet_NaN();
     const double* side[]{nullptr,nullptr};l[0]=.3;r[0]=-.2;
     check(node->process({in,out,2,32,side},ignored),"sidechain and unrelated slots ignored");
     auto clean=namplivi::effects::createDelay({8000,32,2},initial);double* cleanOut[]{l.data(),r.data()};
@@ -217,7 +217,7 @@ void memoryAndAdmission(){
         delayprobe::failAfter=std::numeric_limits<size_t>::max();check(failed,"each real factory allocation failure propagated");check(delayprobe::live==baseline,"partial factory allocation cleaned up");
     }
     auto budget=std::make_shared<namplivi::DelayMemoryBudget>();
-    {auto prepared=namplivi::prepareDelay(spec,values,budget,namplivi::effects::createDelay);check(budget->used==namplivi::DelayInstanceMemoryBytes,"real factory through budget admission has one reservation");check(prepared.processor->latencyFrames()==0,"real admitted delay has zero algorithmic latency");}
+    {auto prepared=namplivi::prepareDelay(spec,values,budget,[](const auto& s,const auto& v){return namplivi::effects::createDelay(s,v);});check(budget->used==namplivi::DelayInstanceMemoryBytes,"real factory through budget admission has one reservation");check(prepared.processor->latencyFrames()==0,"real admitted delay has zero algorithmic latency");}
     check(budget->used==0,"budget admission releases reservation after real processor destruction");
     for(double rate:{8000.5,44100.25,191999.75}){
         auto changed=spec;changed.sampleRate=rate;auto prepared=namplivi::effects::createDelay(changed,values);check(prepared->latencyFrames()==0,"fractional sample rate preparation accepted");
@@ -225,8 +225,132 @@ void memoryAndAdmission(){
     std::printf("MEMORY source192000 channels2 initial1ms maximum2000ms peak_requested_bytes %zu retained_requested_bytes %zu ring_bytes %llu limit %llu factory_allocations %zu\n",peak,retained,static_cast<unsigned long long>(namplivi::delayLineBytes(spec)),static_cast<unsigned long long>(namplivi::DelayInstanceMemoryBytes),allocations);
     std::puts("PASS real memory payload, all allocation failures and real factory through budget admission");
 }
+
+// The first sample at which the right side's output moves: an echo's arrival.
+size_t arrival(const Signal& out,size_t from=1){
+    for(size_t i=from;i<out[0].size();++i)if(std::abs(out[0][i])>1e-9)return i;
+    return out[0].size();
+}
+Signal impulse(size_t n){auto s=signal(n);s[0][0]=s[1][0]=1;return s;}
+// A sine's level in `out` over [from, from+length), against its own amplitude 1.
+double level(const Signal& out,size_t from,size_t length){
+    double sum=0;for(size_t i=from;i<from+length;++i)sum+=out[0][i]*out[0][i];
+    return std::sqrt(2*sum/length);
+}
+Signal sine(size_t n,double hz,double rate,size_t length){
+    auto s=signal(n);for(size_t i=0;i<length;++i)s[0][i]=s[1][i]=std::sin(2*3.14159265358979323846*hz*i/rate);
+    return s;
+}
+// The level of a sine's first repeat (time 500 ms, feedback 0), with `eq` applied.
+double repeatGain(double hz,const std::vector<std::pair<uint32_t,double>>& eq){
+    const double rate=48000;auto p=parameters(500,0,100);for(auto [slot,value]:eq)p[slot]=value;
+    auto node=namplivi::effects::createDelay({rate,256,2},p);
+    // At -20 dBFS, so that no boost reaches the line's saturation.
+    auto in=sine(48000,hz,rate,24000);for(auto& side:in)for(auto& v:side)v*=.1;
+    auto out=render(*node,in,2,p);
+    return level(out,24000+4800,14400)/.1;
+}
+void tempoSync(){
+    const double rate=48000;
+    auto p=parameters(400,0,100);p[namplivi::DelaySync]=1;
+    auto at=[&](double division,double tempo,double host){
+        auto q=p;q[namplivi::DelayDivision]=division;q[namplivi::DelayTempoBpm]=tempo;
+        auto node=namplivi::effects::createDelay({rate,256,2},q);
+        // The host's tempo arrives with each block.
+        auto input=impulse(120000);auto out=signal(input[0].size());
+        for(size_t at=0;at<input[0].size();at+=256){
+            const double* in[]{input[0].data()+at,input[1].data()+at};double* o[]{out[0].data()+at,out[1].data()+at};
+            namplivi::ProcessBlock block{in,o,2,256};block.tempoBpm=host;
+            check(node->process(block,q),"synced delay processes");
+        }
+        return arrival(out);
+    };
+    check(at(8,120,0)==12000,"an eighth at 120 BPM: 250 ms");
+    check(at(7,120,0)==18000,"a dotted eighth at 120 BPM: 375 ms");
+    check(at(9,120,0)==8000,"an eighth triplet at 120 BPM: 166.7 ms");
+    check(at(5,100,0)==28800,"a quarter at the block's own 100 BPM: 600 ms");
+    check(at(5,120,90)==32000,"the host's 90 BPM wins over the block's own: 666.7 ms");
+    check(at(0,20,0)==96000,"a whole note at 20 BPM is held to 2000 ms");
+    auto unsynced=p;unsynced[namplivi::DelaySync]=0;
+    auto node=namplivi::effects::createDelay({rate,256,2},unsynced);
+    check(arrival(render(*node,impulse(48000),2,unsynced))==19200,"unsynced, the time is the delay's own");
+    auto bad=p;bad[namplivi::DelayDivision]=14;check(!namplivi::validDelayParameters(bad),"an unknown note value is refused");
+    bad=p;bad[namplivi::DelayTempoBpm]=301;check(!namplivi::validDelayParameters(bad),"a tempo over 300 BPM is refused");
+}
+void repeatsEq(){
+    using namespace namplivi;
+    near(repeatGain(1000,{}),1,.01,"flat, a repeat is the note");
+    check(repeatGain(6000,{{DelayHighCutHz,1500}})<.12,"high cut at 1.5 kHz: 6 kHz down over 18 dB");
+    near(repeatGain(150,{{DelayHighCutHz,1500}}),1,.02,"high cut at 1.5 kHz: 150 Hz kept");
+    check(repeatGain(60,{{DelayLowCutHz,400}})<.04,"low cut at 400 Hz: 60 Hz down over 28 dB");
+    near(repeatGain(3000,{{DelayLowCutHz,400}}),1,.02,"low cut at 400 Hz: 3 kHz kept");
+    near(20*std::log10(repeatGain(1000,{{DelayMidHz,1000},{DelayMidDb,9},{DelayMidQ,1}})),9,.3,"mid +9 dB at 1 kHz");
+    near(20*std::log10(repeatGain(40,{{DelayLowShelfHz,200},{DelayLowShelfDb,-6}})),-6,.4,"low shelf -6 dB under its frequency");
+    near(20*std::log10(repeatGain(15000,{{DelayHighShelfHz,3000},{DelayHighShelfDb,6}})),6,.4,"high shelf +6 dB over its frequency");
+    // Each repeat passes the EQ again: the second is cut twice.
+    const double rate=48000;auto p=parameters(250,100*0.9,100);p[DelayHighCutHz]=2000;
+    auto node=effects::createDelay({rate,256,2},p);
+    auto out=render(*node,sine(48000,5000,rate,4800),2,p);
+    const double first=level(out,12000+1200,2400),second=level(out,24000+1200,2400);
+    check(second<first*.25,"the second repeat is darker than the first");
+    // A boost with a lot of feedback saturates instead of running away.
+    auto hot=parameters(100,95,100);hot[DelayMidDb]=12;hot[DelayMidHz]=1000;hot[DelayMidQ]=.5;
+    auto loud=effects::createDelay({rate,256,2},hot);
+    auto held=render(*loud,sine(480000,1000,rate,4800),2,hot);
+    double peak=0;for(double v:held[0])peak=std::max(peak,std::abs(v));
+    check(peak<=2.0001 && peak>1,"boosted feedback saturates under twice full scale");
+}
+// A loop model double: a gain, or a soft clip, which counts the frames it is given.
+struct LoopDouble final : namplivi::ProcessingNode {
+    double gain;bool clip;uint32_t* frames;bool fail=false;
+    LoopDouble(double g,bool c,uint32_t* seen):gain(g),clip(c),frames(seen) {}
+    bool process(const namplivi::ProcessBlock& block,const namplivi::NodeParameters&) noexcept override {
+        if(fail)return false;
+        *frames=block.frames;
+        for(uint32_t c=0;c<block.channels;++c)for(uint32_t i=0;i<block.frames;++i){
+            const double x=block.input[c][i]*gain;block.output[c][i]=clip?std::tanh(x):x;
+        }
+        return true;
+    }
+};
+void loopModel(){
+    using namespace namplivi;
+    const double rate=48000;uint32_t seen=0;
+    // First repeat: once through the model; second: twice, with the feedback between.
+    auto p=parameters(250,50,100);
+    auto node=effects::createDelay({rate,256,2},p,std::make_unique<LoopDouble>(.5,false,&seen));
+    auto out=render(*node,impulse(48000),2,p);
+    near(out[0][12000],.5,1e-12,"the first repeat passes the model once");
+    near(out[0][24000],.5*.5*.5,1e-12,"the second passes it again, after the feedback");
+    // 48000 frames in blocks of 256 end on one of 128: the model was given it whole.
+    check(seen==128,"the model plays the caller's whole blocks");
+    // Its drive and level: +6 dB in, -6 dB out, on a model of unity gain, leave the repeat as is.
+    auto trims=p;trims[DelayModelInputDb]=6;trims[DelayModelOutputDb]=-6;
+    auto unity=effects::createDelay({rate,256,2},trims,std::make_unique<LoopDouble>(1,false,&seen));
+    out=render(*unity,impulse(48000),2,trims);
+    near(out[0][12000],1,1e-9,"drive and level cancel on a linear model");
+    // Driven into a saturating model, a loud note comes back bent.
+    auto driven=parameters(250,0,100);driven[DelayModelInputDb]=12;
+    auto clipping=effects::createDelay({rate,256,2},driven,std::make_unique<LoopDouble>(1,true,&seen));
+    auto loud=signal(48000);for(size_t i=0;i<4800;++i)loud[0][i]=loud[1][i]=.8;
+    out=render(*clipping,loud,2,driven);
+    near(out[0][12000+100],std::tanh(.8*std::pow(10,.6)),1e-9,"the model's saturation is in the repeat");
+    // With a model, the time is at least the prepared block.
+    auto shortest=parameters(1,0,100);
+    auto quick=effects::createDelay({rate,256,2},shortest,std::make_unique<LoopDouble>(1,false,&seen));
+    check(arrival(render(*quick,impulse(4800),2,shortest))==256,"with a model, 1 ms plays as one block");
+    // Mono preparation: one side, one model.
+    auto mono=effects::createDelay({rate,256,1},p,std::make_unique<LoopDouble>(.5,false,&seen));
+    auto monoIn=impulse(48000);monoIn[1].assign(48000,0);
+    out=render(*mono,monoIn,1,p);near(out[0][12000],.5,1e-12,"a mono delay's model");
+    // A model that fails fails the block.
+    auto failing=std::make_unique<LoopDouble>(1,false,&seen);auto* handle=failing.get();
+    auto faulty=effects::createDelay({rate,256,2},p,std::move(failing));handle->fail=true;
+    std::array<double,256> l{},r{};const double* in[]{l.data(),r.data()};double* o[]{l.data(),r.data()};
+    check(!faulty->process({in,o,2,256},p),"a failing model fails the block");
+}
 }
 int main(){
-    try{boundsAndFaults();analyticalImpulses();transitionsAndPartitions();silenceAndExtremes();memoryAndAdmission();std::printf("PASS delay %llu elementary checks; no performance timing, UI or devices\n",static_cast<unsigned long long>(checks));return 0;}
+    try{boundsAndFaults();analyticalImpulses();transitionsAndPartitions();silenceAndExtremes();memoryAndAdmission();tempoSync();repeatsEq();loopModel();std::printf("PASS delay %llu elementary checks; no performance timing, UI or devices\n",static_cast<unsigned long long>(checks));return 0;}
     catch(const std::exception& error){std::fprintf(stderr,"FAIL after %llu checks: %s\n",static_cast<unsigned long long>(checks),error.what());return 1;}
 }

@@ -56,11 +56,19 @@ pub fn snapshot(chain: &Chain) -> PlanSnapshot {
 /// `nam.ir.enabled` follows it (the engine's default, 0, leaves it loaded but silent). A
 /// convolution block plays its own whenever it is active.
 fn node_parameters(node: &Node) -> Value {
-    // The compressor's preset only sets its other values, and its type chooses the processor:
-    // the engine has nothing to do with either. Only the type's own values are sent.
+    // The compressor's and the delay's presets only set their other values, and the compressor's
+    // type chooses the processor: the engine has nothing to do with them. Only the type's own
+    // values are sent.
     let mut values: serde_json::Map<String, Value> = parameters::for_node(node)
         .iter()
-        .filter(|d| ![parameters::COMPRESSOR_PRESET, parameters::COMPRESSOR_TYPE].contains(&d.id))
+        .filter(|d| {
+            ![
+                parameters::COMPRESSOR_PRESET,
+                parameters::COMPRESSOR_TYPE,
+                parameters::DELAY_PRESET,
+            ]
+            .contains(&d.id)
+        })
         .map(|d| (d.id.to_string(), json!(node.parameters.value(d))))
         .collect();
     if node.processor == Processor::Nam && node.impulse_response.is_some() {

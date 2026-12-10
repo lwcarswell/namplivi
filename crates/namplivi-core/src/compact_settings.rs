@@ -292,6 +292,8 @@ mod tests {
             assert!(matches!(row.press(Key::Down), Outcome::Changed { value, .. } if value == 0.0));
 
             let mut row = CompactSettings::of(&Node::block_of(Processor::Delay, "d")).unwrap();
+            assert_eq!(row.current_setting().value_text(), "Personnalisé");
+            row.press(Key::Right);
             assert_eq!(row.current_setting().value_text(), "Normal");
             assert!(
                 matches!(row.press(Key::Up), Outcome::Changed { value, .. } if value == PING_PONG)
@@ -334,40 +336,75 @@ mod tests {
         with_locale("fr", || {
             let mut delay = Node::block_of(Processor::Delay, "d");
             let mut row = CompactSettings::of(&delay).unwrap();
-            assert_eq!(names(&row), ["Mode", "Durée", "Réinjection", "Mélange"]);
+            // The EQ and the loop model's drive and level always act, after the others.
+            let tail = [
+                "Coupe-bas des répétitions",
+                "Coupe-haut des répétitions",
+                "Fréquence du plateau grave",
+                "Gain du plateau grave",
+                "Fréquence de la bande médium",
+                "Gain de la bande médium",
+                "Largeur de la bande médium (Q)",
+                "Fréquence du plateau aigu",
+                "Gain du plateau aigu",
+                "Gain d’entrée du modèle de boucle",
+                "Niveau du modèle de boucle",
+            ];
+            let with_tail = |head: &[&str]| -> Vec<String> {
+                head.iter()
+                    .chain(tail.iter())
+                    .map(|s| s.to_string())
+                    .collect()
+            };
+            assert_eq!(
+                names(&row),
+                with_tail(&[
+                    "Préréglage",
+                    "Mode",
+                    "Synchro au tempo",
+                    "Durée",
+                    "Réinjection",
+                    "Mélange"
+                ])
+            );
 
+            row.press(Key::Right);
             set(&mut delay, DELAY_MODE, PING_PONG);
             row.refresh(&delay);
             assert_eq!(
                 names(&row),
-                [
+                with_tail(&[
+                    "Préréglage",
                     "Mode",
+                    "Synchro au tempo",
                     "Durée",
                     "Réinjection",
                     "Mélange",
                     "Largeur",
                     "Premier écho à droite"
-                ]
+                ])
             );
-            assert_eq!(row.current(), 0);
+            assert_eq!(row.current(), 1);
             assert_eq!(row.current_setting().value_text(), "Ping-pong");
 
-            for _ in 0..3 {
+            for _ in 0..4 {
                 row.press(Key::Right);
             }
             set(&mut delay, DELAY_MODE, OFFSET);
             row.refresh(&delay);
             assert_eq!(
                 names(&row),
-                [
+                with_tail(&[
+                    "Préréglage",
                     "Mode",
+                    "Synchro au tempo",
                     "Durée",
                     "Réinjection",
                     "Mélange",
                     "Largeur",
                     "Écart",
                     "Droite en avance"
-                ]
+                ])
             );
             assert_eq!(row.current_setting().name, "Mélange");
         });

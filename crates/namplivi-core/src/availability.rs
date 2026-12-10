@@ -35,6 +35,10 @@ pub enum Hindrance {
     NotNam,
     /// The selected NAM block has no impulse response to take off.
     NoImpulseResponse,
+    /// The selected block is not a delay, for a command on a delay.
+    NotDelay,
+    /// The selected delay has no loop model to take off.
+    NoLoopModel,
     /// Neither a lane nor a block of a lane is selected, for a command on a lane.
     NoLane,
     /// The tab in front is an instance's: the DAW holds its sound.
@@ -55,6 +59,8 @@ impl Hindrance {
             Hindrance::NoBlock => Some(t("Select a block of the chain.")),
             Hindrance::NotNam => Some(t("This block is not a NAM block.")),
             Hindrance::NoImpulseResponse => Some(t("This block has no impulse response.")),
+            Hindrance::NotDelay => Some(t("This block is not a delay.")),
+            Hindrance::NoLoopModel => Some(t("This delay has no loop model.")),
             Hindrance::NoLane => Some(t("Select a lane of a parallel section.")),
             Hindrance::Remote => Some(remote_refusal_text()),
             Hindrance::Tab(error) => Some(error.text()),
@@ -73,6 +79,8 @@ impl Hindrance {
             Hindrance::NoBlock => Some(Announcement::NoBlock),
             Hindrance::NotNam => Some(Announcement::NotNam),
             Hindrance::NoImpulseResponse => Some(Announcement::NoImpulseResponse),
+            Hindrance::NotDelay => Some(Announcement::NotDelay),
+            Hindrance::NoLoopModel => Some(Announcement::NoLoopModel),
             Hindrance::NoLane => Some(Announcement::NoLane),
             Hindrance::Remote => Some(Announcement::HeldByTheDaw),
             Hindrance::Tab(_) => Some(Announcement::TabRefused),
@@ -118,6 +126,19 @@ impl<F: Clone> Situation<'_, F> {
             }
             CommandId::OpenNamMeter => {
                 block(selected.is_some_and(|n| n.processor == Processor::Nam))
+            }
+            CommandId::RemoveLoopModel
+            | CommandId::SaveDelayPreset
+            | CommandId::LoadDelayPreset => {
+                let delay = selected.filter(|n| n.processor == Processor::Delay);
+                match (selected, delay) {
+                    (None, _) => Some(Hindrance::NoBlock),
+                    (Some(_), None) => Some(Hindrance::NotDelay),
+                    (_, Some(d)) if id == CommandId::RemoveLoopModel && d.model.is_none() => {
+                        Some(Hindrance::NoLoopModel)
+                    }
+                    _ => None,
+                }
             }
             CommandId::PanLeft | CommandId::PanRight | CommandId::CentrePan => {
                 session.panned_lane().is_none().then_some(Hindrance::NoLane)
@@ -231,11 +252,10 @@ mod tests {
             session.add_block(effect, "fx").unwrap();
             let tabs = local(session.clone());
             for id in block_commands {
-                assert_eq!(
-                    hindrance(&tabs, id),
-                    Some(Hindrance::NotNam),
-                    "{id:?} {effect:?}"
-                );
+                // A delay takes a loop model.
+                let expected = (!(effect == Processor::Delay && id == CommandId::LoadModel))
+                    .then_some(Hindrance::NotNam);
+                assert_eq!(hindrance(&tabs, id), expected, "{id:?} {effect:?}");
             }
         }
 
@@ -509,6 +529,9 @@ mod tests {
             CommandId::LoadModel,
             CommandId::ImpulseResponse,
             CommandId::RemoveImpulseResponse,
+            CommandId::RemoveLoopModel,
+            CommandId::SaveDelayPreset,
+            CommandId::LoadDelayPreset,
             CommandId::OpenNamMeter,
             CommandId::CloseTab,
             CommandId::PanLeft,

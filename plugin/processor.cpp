@@ -208,6 +208,12 @@ void Processor::processBlock(juce::AudioBuffer<float>& buffer,juce::MidiBuffer&)
     if(right && mode==InputMode::Left)right=nullptr;
     else if(right && mode==InputMode::Right) {left=right;right=nullptr;}
     const bool dual=right && mode==InputMode::DualMono;
+    // The host's tempo, for a delay synced to it; none while the host gives no tempo.
+    double tempo=0;
+    if(auto* head=getPlayHead())
+        if(auto position=head->getPosition())
+            if(auto bpm=position->getBpm())tempo=*bpm;
+    namplivi_host_tempo(audio,tempo);
     for(int offset=0;offset<frames;) {
         const int count=std::min(frames-offset,static_cast<int>(mono.size()));
         for(int i=0;i<count;++i) {

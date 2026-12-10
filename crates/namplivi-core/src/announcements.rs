@@ -90,6 +90,17 @@ pub enum Announcement {
     NoBlock,
     NotNam,
     NoImpulseResponse,
+    /// A delay command on a block that is not a delay.
+    NotDelay,
+    /// Removing a delay's loop model when it has none.
+    NoLoopModel,
+    /// A delay's loop model taken off.
+    LoopModelRemoved,
+    /// A delay preset saved, or set on a delay.
+    DelayPresetSaved,
+    DelayPresetLoaded,
+    /// A delay preset not saved or not read, or its loop model not found again.
+    DelayPresetFailed,
     /// The compact settings switched on or off, the answer to their command.
     CompactSettings,
     /// A command on a lane refused outside a lane.
@@ -136,7 +147,7 @@ pub enum Announcement {
 }
 
 impl Announcement {
-    pub const ALL: [Announcement; 62] = {
+    pub const ALL: [Announcement; 68] = {
         use Announcement::*;
         [
             LevelChanged,
@@ -175,6 +186,12 @@ impl Announcement {
             NoBlock,
             NotNam,
             NoImpulseResponse,
+            NotDelay,
+            NoLoopModel,
+            LoopModelRemoved,
+            DelayPresetSaved,
+            DelayPresetLoaded,
+            DelayPresetFailed,
             CompactSettings,
             NoLane,
             LanePanned,
@@ -228,6 +245,8 @@ impl Announcement {
             | MeterComplete
             | ModelChosen
             | ImpulseResponseChosen
+            | DelayPresetSaved
+            | DelayPresetLoaded
             | TabRefused
             | InstanceClosed
             | Folders
@@ -249,6 +268,10 @@ impl Announcement {
             | NoBlock
             | NotNam
             | NoImpulseResponse
+            | NotDelay
+            | NoLoopModel
+            | LoopModelRemoved
+            | DelayPresetFailed
             | CompactSettings
             | NoLane
             | LanePanned
@@ -307,8 +330,12 @@ impl Announcement {
             AgreementNotSaved => EventKey::MODEL_AGREEMENT,
             ImpulseResponseChosen => EventKey::IR_CHOSEN,
             ImpulseResponseRemoved => EventKey::IR_REMOVED,
+            LoopModelRemoved => EventKey::MODEL_REMOVED,
+            DelayPresetSaved | DelayPresetLoaded | DelayPresetFailed => EventKey::DELAY_PRESET,
             NormalizedUnavailable => EventKey::PARAMETER_REFUSED,
-            NoBlock | NotNam | NoImpulseResponse | NoLane => EventKey::AUDIO_SELECT,
+            NoBlock | NotNam | NoImpulseResponse | NotDelay | NoLoopModel | NoLane => {
+                EventKey::AUDIO_SELECT
+            }
             LanePanned => EventKey::LANE_PAN,
             HeldByTheDaw => EventKey::REMOTE,
             TabShown | TabRefused => EventKey::TAB,
@@ -368,6 +395,10 @@ impl EventKey {
     pub const IR_CHOSEN: EventKey = EventKey("ir:chosen");
     /// An impulse response taken off a block.
     pub const IR_REMOVED: EventKey = EventKey("ir:removed");
+    /// A delay's loop model taken off.
+    pub const MODEL_REMOVED: EventKey = EventKey("model:removed");
+    /// A delay preset saved or set, or why not.
+    pub const DELAY_PRESET: EventKey = EventKey("delay:preset");
     /// A lane's pan moved by its command.
     pub const LANE_PAN: EventKey = EventKey("lane:pan");
     /// A choice a setting refused.
@@ -1403,6 +1434,12 @@ mod tests {
             (62, A::SoundRestored, M),
             (63, A::ManualNotOpened, M),
             (64, A::PluginsNotInstalled, M),
+            (65, A::NotDelay, M),
+            (66, A::NoLoopModel, M),
+            (67, A::LoopModelRemoved, M),
+            (68, A::DelayPresetSaved, N),
+            (69, A::DelayPresetLoaded, N),
+            (70, A::DelayPresetFailed, M),
         ];
         for (number, announcement, level) in table {
             assert_eq!(

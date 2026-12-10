@@ -183,6 +183,15 @@ Tab, from the chain, goes to the row. Left and Right choose the setting. Up and 
 - First echo on the right, in Ping-pong: the echoes start from the right.
 - Spread, in Offset: how much later the echo on one side arrives than the echo on the other; a little widens the echo, more doubles it.
 - Right side ahead, in Offset: the echo on the right arrives first.
+- Preset: sets the mode, time, feedback and EQ at once for a known sound, such as Slapback or Tape echo; changing one of them makes it Custom settings again.
+- Sync to tempo: the time becomes a note value, chosen in Note value. In music software the plugin follows the software's tempo; elsewhere the delay follows its own Tempo.
+- Repeats low cut and Repeats high cut: remove the lows and the highs from the echoes, a little more at each repeat, as a tape or an analog delay does.
+- Low shelf, Middle band and High shelf: raise or lower the echoes' lows, mids and highs, each with its frequency; the middle band also has its width (Q). At 0 dB a band is off.
+- A NAM model on a delay: Ctrl+M, the same shortcut as for a NAM block, sets a model in the delay's loop. The first echo and every repeat pass through it, as through a tape machine or an analog circuit; the original sound never does, and a bypassed delay plays no model. “Remove the delay's loop model”, in the Block menu, takes it off.
+- Loop model drive and Loop model level: how hard the echoes drive the model, then their level after it.
+- Delay presets of your own: “Save the delay as a preset…”, in the Block menu, keeps the delay's settings, its tempo sync and its loop model under a name; “Load a delay preset…” sets one on the selected delay, in one undo step.
+
+Your presets are files in Documents/Namplivi/Delay presets: delete or share them from there. A preset's model is set again only if its file is found unchanged; otherwise the delay loads without it and says so. With a loop model, the shortest time is one audio block.
 
 ### Reverb
 

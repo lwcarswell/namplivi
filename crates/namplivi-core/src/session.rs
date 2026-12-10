@@ -223,6 +223,9 @@ impl Session {
             CommandId::LoadModel
             | CommandId::ImpulseResponse
             | CommandId::RemoveImpulseResponse
+            | CommandId::RemoveLoopModel
+            | CommandId::SaveDelayPreset
+            | CommandId::LoadDelayPreset
             | CommandId::OpenNamMeter
             | CommandId::CompactSettings
             | CommandId::NewChain
@@ -614,8 +617,8 @@ impl Session {
     /// Gives the block `id` the model `asset`, whose file declares the reference loudness
     /// `loudness`: one undo step, the selection kept. A gain block becomes a NAM block. The block
     /// plays normalized when the model allows it and the user has not chosen Raw, raw otherwise.
-    /// `false` for an unknown node, a section or a lane, a delay, a reverb or a compressor, or
-    /// the model it already has.
+    /// A delay keeps its kind and plays the model in its loop. `false` for an unknown node, a
+    /// section or a lane, a reverb or a compressor, or the model it already has.
     pub fn set_model(&mut self, id: NodeId, asset: ModelAsset, loudness: Option<f64>) -> bool {
         match self.chain.node(id) {
             Some(node)
@@ -625,11 +628,59 @@ impl Session {
             _ => return false,
         }
         let mut next = self.chain.clone();
-        give_model(
-            next.node_mut(id).expect("the block exists"),
-            asset,
-            loudness,
-        );
+        let block = next.node_mut(id).expect("the block exists");
+        if block.processor == Processor::Delay {
+            block.model = Some(asset);
+        } else {
+            give_model(block, asset, loudness);
+        }
+        self.commit(next, self.selection);
+        true
+    }
+
+    /// Takes the loop model off the delay `id`: one undo step. `false` for another node or a
+    /// delay without one.
+    pub fn remove_loop_model(&mut self, id: NodeId) -> bool {
+        match self.chain.node(id) {
+            Some(node) if node.processor == Processor::Delay && node.model.is_some() => {}
+            _ => return false,
+        }
+        let mut next = self.chain.clone();
+        next.node_mut(id).expect("the block exists").model = None;
+        self.commit(next, self.selection);
+        true
+    }
+
+    /// Sets `preset` on the delay `id`, its loop model `model` (the preset's, checked again, or
+    /// none): one undo step, the name kept. A setting the preset lacks goes back to its default;
+    /// the built-in preset becomes Custom settings. `false` for another node, or when nothing
+    /// changes.
+    pub fn apply_delay_preset(
+        &mut self,
+        id: NodeId,
+        preset: &crate::delay_preset::DelayPreset,
+        model: Option<ModelAsset>,
+    ) -> bool {
+        let Some(node) = self.chain.node(id) else {
+            return false;
+        };
+        if node.kind != NodeKind::Block || node.processor != Processor::Delay {
+            return false;
+        }
+        let mut next = self.chain.clone();
+        let block = next.node_mut(id).expect("the block exists");
+        for descriptor in parameters::for_node(block) {
+            let value = preset
+                .values
+                .iter()
+                .find(|(i, _)| i == descriptor.id)
+                .map_or(descriptor.default, |(_, v)| *v);
+            block.parameters.set(descriptor, value);
+        }
+        block.model = model;
+        if next == self.chain {
+            return false;
+        }
         self.commit(next, self.selection);
         true
     }
@@ -1319,14 +1370,29 @@ mod tests {
         assert_eq!(
             ids,
             [
+                "delay.preset",
                 "delay.mode",
+                "delay.sync",
                 "delay.time.ms",
+                "delay.division",
+                "delay.tempo.bpm",
                 "delay.feedback.percent",
                 "delay.mix.percent",
                 "delay.width.percent",
                 "delay.right.first",
                 "delay.spread.ms",
-                "delay.right.ahead"
+                "delay.right.ahead",
+                "delay.lowcut.hz",
+                "delay.highcut.hz",
+                "delay.low.hz",
+                "delay.low.db",
+                "delay.mid.hz",
+                "delay.mid.db",
+                "delay.mid.q",
+                "delay.high.hz",
+                "delay.high.db",
+                "delay.model.input.db",
+                "delay.model.output.db"
             ]
         );
         assert_eq!(session.chain().node(amp).unwrap().processor, Processor::Nam);
@@ -1343,7 +1409,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_nam_or_gain_block_takes_a_model_and_a_gain_block_becomes_nam() {
+    fn only_a_nam_gain_or_delay_block_takes_a_model_and_a_gain_block_becomes_nam() {
         let mut session = Session::new(Chain::empty());
         let gain = session.add_block(Processor::Gain, "Gain").unwrap();
         let input_gain = ParameterAddress {
@@ -1393,7 +1459,6 @@ mod tests {
             "a new boost given a model keeps its default gain"
         );
         for effect in [
-            Processor::Delay,
             Processor::Reverb,
             Processor::Compressor,
             Processor::NoiseGate,
@@ -1415,6 +1480,59 @@ mod tests {
             assert!(session.available(add));
             assert!(Session::new(Chain::empty()).available(add));
         }
+    }
+
+    #[test]
+    fn a_delay_plays_a_model_in_its_loop_and_stays_a_delay() {
+        let mut session = Session::new(Chain::empty());
+        let echo = session.add_block(Processor::Delay, "Delay").unwrap();
+        assert!(!session.remove_loop_model(echo), "none to take off");
+        assert!(session.set_model(echo, asset("tape.nam"), None));
+        let node = session.chain().node(echo).unwrap();
+        assert_eq!(node.processor, Processor::Delay);
+        assert_eq!(node.model, Some(asset("tape.nam")));
+        assert!(!session.set_impulse_response(echo, Some(response("v30.wav"))));
+        assert!(session.remove_loop_model(echo));
+        assert_eq!(session.chain().node(echo).unwrap().model, None);
+        assert!(session.undo());
+        assert_eq!(
+            session.chain().node(echo).unwrap().model,
+            Some(asset("tape.nam"))
+        );
+    }
+
+    #[test]
+    fn a_delay_preset_sets_every_setting_and_the_loop_model_in_one_undo_step() {
+        let mut session = Session::new(Chain::empty());
+        let echo = session.add_block(Processor::Delay, "Echo").unwrap();
+        let address = |id| ParameterAddress { node: echo, id };
+        session
+            .set_parameter(address(parameters::DELAY_PRESET), parameters::TAPE_ECHO)
+            .unwrap();
+        let preset = crate::delay_preset::DelayPreset {
+            values: vec![
+                (parameters::DELAY_SYNC.into(), 1.0),
+                (parameters::DELAY_DIVISION.into(), parameters::EIGHTH),
+                (parameters::DELAY_HIGH_CUT.into(), 3000.0),
+            ],
+            model: Some(asset("tape.nam")),
+        };
+        let before = session.chain().clone();
+        assert!(session.apply_delay_preset(echo, &preset, Some(asset("tape.nam"))));
+        let node = session.chain().node(echo).unwrap();
+        let value = |id| node.parameters.value(parameters::find(node, id).unwrap());
+        assert_eq!(value(parameters::DELAY_SYNC), 1.0);
+        assert_eq!(value(parameters::DELAY_HIGH_CUT), 3000.0);
+        // What the preset lacks goes back to its default, the built-in preset with it.
+        assert_eq!(value(parameters::DELAY_TIME), 400.0);
+        assert_eq!(value(parameters::DELAY_PRESET), parameters::DELAY_CUSTOM);
+        assert_eq!(node.model, Some(asset("tape.nam")));
+        assert_eq!(node.name, "Echo");
+        assert!(!session.apply_delay_preset(echo, &preset, Some(asset("tape.nam"))));
+        assert!(session.undo());
+        assert_eq!(session.chain(), &before);
+        let reverb = session.add_block(Processor::Reverb, "Room").unwrap();
+        assert!(!session.apply_delay_preset(reverb, &preset, None));
     }
 
     #[test]

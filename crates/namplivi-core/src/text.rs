@@ -225,6 +225,9 @@ pub fn command_label(id: CommandId) -> String {
         CommandId::LoadModel => t("Choose the block's NAM &model…"),
         CommandId::ImpulseResponse => t("Choose an im&pulse response…"),
         CommandId::RemoveImpulseResponse => t("Remo&ve the impulse response"),
+        CommandId::RemoveLoopModel => t("Remove the delay's l&oop model"),
+        CommandId::LoadDelayPreset => t("Load a delay pre&set…"),
+        CommandId::SaveDelayPreset => t("Save the delay as a pres&et…"),
         CommandId::OpenNamMeter => t("NAM &numeric meter…"),
         CommandId::CompactSettings => t("&Compact settings"),
         CommandId::PanLeft => t("Pan lef&t"),
@@ -390,7 +393,16 @@ pub fn command_help(id: CommandId, platform: Platform) -> String {
             "One key for sound: starts audio when stopped, resumes sound after the output was muted, stops audio while it runs.",
         ),
         CommandId::LoadModel => t(
-            "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block. Agreement is asked if its sample rate is unknown.",
+            "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block; on a delay, every repeat passes through it. Agreement is asked if its sample rate is unknown.",
+        ),
+        CommandId::RemoveLoopModel => t(
+            "Take the loop model off the selected delay: its repeats no longer pass through a NAM model. Undo puts it back.",
+        ),
+        CommandId::LoadDelayPreset => t(
+            "Choose a preset you saved and set it on the selected delay: its settings, its tempo sync and its loop model. Undo puts the delay back as it was.",
+        ),
+        CommandId::SaveDelayPreset => t(
+            "Keep the selected delay's settings and loop model as a preset, by name, to set them on any delay later.",
         ),
         CommandId::ImpulseResponse => t(
             "Choose the impulse response WAV file of the selected NAM or convolution block, checked before it is set. It replaces the block's response if it has one; undo puts that one back.",

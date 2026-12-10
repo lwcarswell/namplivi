@@ -183,6 +183,15 @@ Tab, depuis la chaîne, mène à la rangée. Gauche et Droite choisissent le ré
 - Premier écho à droite, en Ping-pong : les échos partent de la droite.
 - Écart, en Décalage : de combien l'écho d'un côté arrive après celui de l'autre ; un peu élargit l'écho, davantage le dédouble.
 - Droite en avance, en Décalage : l'écho de droite arrive en premier.
+- Préréglage : règle d’un coup le mode, la durée, la réinjection et l’égaliseur pour un son connu, comme Slapback ou Écho à bande ; en changer un le remet en Personnalisé.
+- Synchro au tempo : la durée devient une valeur de note, choisie dans Valeur de note. Dans un logiciel de musique, le plugin suit le tempo du logiciel ; ailleurs, le delay suit son propre Tempo.
+- Coupe-bas et coupe-haut des répétitions : retirent les graves et les aigus des échos, un peu plus à chaque répétition, comme une bande ou un delay analogique.
+- Plateau grave, bande médium et plateau aigu : montent ou baissent les graves, les médiums et les aigus des échos, chacun avec sa fréquence ; la bande médium a aussi sa largeur (Q). À 0 dB, une bande est coupée.
+- Un modèle NAM sur un delay : Ctrl+M, le même raccourci que pour un bloc NAM, place un modèle dans la boucle du delay. Le premier écho et chaque répétition le traversent, comme une machine à bande ou un circuit analogique ; le son d’origine jamais, et un delay contourné ne joue aucun modèle. « Retirer le modèle de boucle du delay », dans le menu Bloc, le retire.
+- Gain d’entrée et niveau du modèle de boucle : la force avec laquelle les échos attaquent le modèle, puis leur niveau après lui.
+- Vos propres préréglages de delay : « Enregistrer le delay comme préréglage… », dans le menu Bloc, garde les réglages du delay, sa synchro au tempo et son modèle de boucle sous un nom ; « Charger un préréglage de delay… » en applique un au delay sélectionné, en une seule annulation.
+
+Vos préréglages sont des fichiers dans Documents/Namplivi/Delay presets : supprimez-les ou partagez-les depuis là. Le modèle d’un préréglage n’est remis que si son fichier est retrouvé inchangé ; sinon le delay se charge sans lui et le dit. Avec un modèle de boucle, la durée la plus courte est d’un bloc audio.
 
 ### Réverbération
 

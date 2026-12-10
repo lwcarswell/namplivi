@@ -11,6 +11,7 @@ pub mod channel;
 pub mod chord;
 pub mod commands;
 pub mod compact_settings;
+pub mod delay_preset;
 pub mod dialog_keys;
 pub mod emergency;
 pub mod features;

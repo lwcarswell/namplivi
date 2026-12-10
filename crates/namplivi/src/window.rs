@@ -27,6 +27,7 @@ use namplivi_core::chord::{Chord, Key};
 use namplivi_core::commands::{
     Command, CommandId, Menu as MenuId, MenuEntry, MenuKind, Registry, Role, Scope,
 };
+use namplivi_core::delay_preset;
 use namplivi_core::emergency::{EmergencyMute, Press};
 use namplivi_core::features::Features;
 use namplivi_core::help::{HelpPress, HelpPresses, block_help, help_text};
@@ -38,7 +39,7 @@ use namplivi_core::manual;
 use namplivi_core::meter::{Accepted, AudioStatus, Context, Meter, Notice};
 use namplivi_core::model::Facts;
 use namplivi_core::model::{
-    Admission, Consents, ModelInfo, chosen_text, consent_question, refusal_text,
+    Admission, Consents, ModelAsset, ModelInfo, chosen_text, consent_question, refusal_text,
 };
 use namplivi_core::palette::{self, Target};
 use namplivi_core::parameters;
@@ -940,6 +941,9 @@ impl MainWindow {
             CommandId::LoadModel => self.choose_model(),
             CommandId::ImpulseResponse => self.choose_impulse_response(),
             CommandId::RemoveImpulseResponse => self.remove_impulse_response(),
+            CommandId::RemoveLoopModel => self.remove_loop_model(),
+            CommandId::SaveDelayPreset => self.save_delay_preset(),
+            CommandId::LoadDelayPreset => self.load_delay_preset(),
             CommandId::OpenNamMeter => self.open_meter(),
             CommandId::CompactSettings => self.switch_compact_settings(),
             CommandId::PanLeft | CommandId::PanRight | CommandId::CentrePan => self.pan(id),
@@ -1881,6 +1885,211 @@ impl MainWindow {
                 Priority::Ordinary,
             );
             self.reload_if_changed(&plan);
+        }
+    }
+
+    /// Takes the selected delay's loop model off: its repeats no longer pass through a model.
+    fn remove_loop_model(&self) {
+        let Some(id) = self.session.borrow().selected().map(|n| n.id) else {
+            return;
+        };
+        let plan = engine::snapshot(&self.session.borrow().heard());
+        if self.session.borrow_mut().remove_loop_model(id) {
+            app_log::write(LogKind::Event, "delay loop model removed");
+            self.show_chain();
+            self.announce(
+                Announcement::LoopModelRemoved,
+                &delay_preset::removed_text(),
+                Priority::Ordinary,
+            );
+            self.reload_if_changed(&plan);
+        }
+    }
+
+    /// The folder of the delay presets, or why there is none.
+    fn delay_presets_folder(&self) -> Option<PathBuf> {
+        let folder = platform::documents_folder().map(|d| delay_preset::folder(&d));
+        if folder.is_none() {
+            app_log::write(LogKind::Error, "delay presets: no documents folder");
+        }
+        folder
+    }
+
+    /// Asks a name, then keeps the selected delay's settings and loop model under it, a preset
+    /// of that name replaced only once the user agrees.
+    fn save_delay_preset(&self) {
+        let (preset, name) = {
+            let session = self.session.borrow();
+            let Some(node) = session.selected() else {
+                return;
+            };
+            let Some(preset) = delay_preset::of(node) else {
+                return;
+            };
+            (preset, node.name.clone())
+        };
+        let failed = |text: String| {
+            self.announce(Announcement::DelayPresetFailed, &text, Priority::Urgent);
+        };
+        let Some(folder) = self.delay_presets_folder() else {
+            failed(delay_preset::not_saved_text());
+            return;
+        };
+        let typed = self.modal(|| {
+            let dialog = TextEntryDialog::builder(
+                &self.frame,
+                &delay_preset::save_prompt(),
+                &delay_preset::save_title(),
+            )
+            .with_default_value(&name)
+            .build();
+            (dialog.show_modal() == ID_OK).then(|| dialog.get_value().unwrap_or_default())
+        });
+        let Some(typed) = typed else {
+            return;
+        };
+        let Some(file) = delay_preset::file_name(&typed) else {
+            failed(delay_preset::invalid_name_text());
+            return;
+        };
+        let name = typed.trim().to_string();
+        let path = folder.join(file);
+        if path.exists() {
+            let answer = self.modal(|| {
+                MessageDialog::builder(
+                    &self.frame,
+                    &delay_preset::replace_question(&name),
+                    &delay_preset::save_title(),
+                )
+                .with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+                .build()
+                .show_modal()
+            });
+            if answer != ID_YES {
+                return;
+            }
+        }
+        let written = std::fs::create_dir_all(&folder)
+            .and_then(|()| std::fs::write(&path, delay_preset::write(&preset)));
+        match written {
+            Ok(()) => {
+                app_log::write(
+                    LogKind::Event,
+                    &format!("delay preset saved: {}", path.display()),
+                );
+                self.announce(
+                    Announcement::DelayPresetSaved,
+                    &delay_preset::saved_text(&name),
+                    Priority::Ordinary,
+                );
+            }
+            Err(error) => {
+                app_log::write(
+                    LogKind::Error,
+                    &format!("delay preset not saved: {}: {error}", path.display()),
+                );
+                failed(delay_preset::not_saved_text());
+            }
+        }
+    }
+
+    /// The list of the delay presets, then the one chosen set on the selected delay in one undo
+    /// step, its loop model found again as it was saved or left out.
+    fn load_delay_preset(&self) {
+        let Some(id) = self.session.borrow().selected().map(|n| n.id) else {
+            return;
+        };
+        let failed = |text: String| {
+            self.announce(Announcement::DelayPresetFailed, &text, Priority::Urgent);
+        };
+        let Some(folder) = self.delay_presets_folder() else {
+            failed(delay_preset::none_saved_text());
+            return;
+        };
+        let names = delay_preset::names(&folder);
+        if names.is_empty() {
+            failed(delay_preset::none_saved_text());
+            return;
+        }
+        let chosen = self.modal(|| {
+            let choices: Vec<&str> = names.iter().map(String::as_str).collect();
+            let dialog = SingleChoiceDialog::builder(
+                &self.frame,
+                &delay_preset::load_prompt(),
+                &delay_preset::load_title(),
+                &choices,
+            )
+            .build();
+            (dialog.show_modal() == ID_OK)
+                .then(|| usize::try_from(dialog.get_selection()).ok())
+                .flatten()
+        });
+        let Some(name) = chosen.and_then(|i| names.get(i)) else {
+            return;
+        };
+        let path = folder.join(delay_preset::file_name(name).unwrap_or_default());
+        let preset = std::fs::read_to_string(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|text| delay_preset::read(&text).map_err(|e| e.0));
+        let preset = match preset {
+            Ok(preset) => preset,
+            Err(error) => {
+                app_log::write(
+                    LogKind::Error,
+                    &format!("delay preset unreadable: {}: {error}", path.display()),
+                );
+                failed(delay_preset::unreadable_text(name));
+                return;
+            }
+        };
+        let model = preset.model.as_ref().and_then(|saved| {
+            let found = self.found_again(saved);
+            if found.is_none() {
+                let file = std::path::Path::new(&saved.path)
+                    .file_name()
+                    .map(|f| f.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                app_log::write(
+                    LogKind::Error,
+                    &format!("delay preset model not found again: {}", saved.path),
+                );
+                failed(delay_preset::model_missing_text(&file));
+            }
+            found
+        });
+        let plan = engine::snapshot(&self.session.borrow().heard());
+        if self
+            .session
+            .borrow_mut()
+            .apply_delay_preset(id, &preset, model)
+        {
+            app_log::write(
+                LogKind::Event,
+                &format!("delay preset set: {}", path.display()),
+            );
+            self.show_chain();
+            self.announce(
+                Announcement::DelayPresetLoaded,
+                &delay_preset::loaded_text(name),
+                Priority::Ordinary,
+            );
+            self.reload_if_changed(&plan);
+        }
+    }
+
+    /// The model `saved` as it was saved: the same file, unchanged, at the same size, its sample
+    /// rate still agreed to. `None` otherwise.
+    fn found_again(&self, saved: &ModelAsset) -> Option<ModelAsset> {
+        let info = nam_file::inspect(std::path::Path::new(&saved.path)).ok()?;
+        let info = match saved.submodel {
+            Some(size) => info.at_size(usize::from(size))?,
+            None => info,
+        };
+        match info.admit(&self.consents.borrow()) {
+            Admission::Admitted(asset) if asset.sha256.eq_ignore_ascii_case(&saved.sha256) => {
+                Some(asset)
+            }
+            _ => None,
         }
     }
 

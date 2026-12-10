@@ -78,6 +78,12 @@ pub enum CommandId {
     /// Ctrl+Shift+I: take the selected NAM block's impulse response off. A convolution block
     /// never loses its own.
     RemoveImpulseResponse,
+    /// Take the selected delay's loop model off: its repeats no longer pass through a model.
+    RemoveLoopModel,
+    /// Keep the selected delay's settings and loop model as a preset, by name.
+    SaveDelayPreset,
+    /// Set a preset kept by name on the selected delay.
+    LoadDelayPreset,
     /// Ctrl+L: the numeric meter of the selected NAM block, in a window that blocks nothing.
     OpenNamMeter,
     /// Ctrl+E: the selected element's settings shown in one control, the compact row, instead of
@@ -507,6 +513,9 @@ impl Registry {
                 .after_separator(),
             Command::new(C::ImpulseResponse, Menu::Block, Everywhere).chord("Ctrl+R"),
             Command::new(C::RemoveImpulseResponse, Menu::Block, Everywhere).chord("Ctrl+Shift+I"),
+            Command::new(C::RemoveLoopModel, Menu::Block, Everywhere),
+            Command::new(C::LoadDelayPreset, Menu::Block, Everywhere).after_separator(),
+            Command::new(C::SaveDelayPreset, Menu::Block, Everywhere),
             Command::new(C::OpenNamMeter, Menu::Block, Everywhere)
                 .chord("Ctrl+L")
                 .after_separator(),
@@ -975,6 +984,10 @@ mod tests {
                     "LoadModel Ctrl+M",
                     "ImpulseResponse Ctrl+R",
                     "RemoveImpulseResponse Ctrl+Shift+I",
+                    "RemoveLoopModel",
+                    "—",
+                    "LoadDelayPreset",
+                    "SaveDelayPreset",
                     "—",
                     "OpenNamMeter Ctrl+L",
                     "—",
@@ -1084,6 +1097,10 @@ mod tests {
                     "LoadModel Ctrl+M",
                     "ImpulseResponse Ctrl+R",
                     "RemoveImpulseResponse Ctrl+Shift+I",
+                    "RemoveLoopModel",
+                    "—",
+                    "LoadDelayPreset",
+                    "SaveDelayPreset",
                     "—",
                     "OpenNamMeter Ctrl+L",
                     "—",

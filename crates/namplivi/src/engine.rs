@@ -1752,6 +1752,12 @@ mod tests {
             json!({
                 "delay.mode": 0.0, "delay.time.ms": 400.0, "delay.feedback.percent": 25.0,
                 "delay.mix.percent": 25.0, "delay.width.percent": 100.0,
+                "delay.sync": 0.0, "delay.division": 5.0, "delay.tempo.bpm": 120.0,
+                "delay.lowcut.hz": 20.0, "delay.highcut.hz": 20000.0,
+                "delay.low.hz": 200.0, "delay.low.db": 0.0,
+                "delay.mid.hz": 1000.0, "delay.mid.db": 0.0, "delay.mid.q": 0.7,
+                "delay.high.hz": 4000.0, "delay.high.db": 0.0,
+                "delay.model.input.db": 0.0, "delay.model.output.db": 0.0,
                 "delay.right.first": 0.0, "delay.spread.ms": 20.0, "delay.right.ahead": 0.0
             })
         );
@@ -1884,6 +1890,124 @@ mod tests {
             "the echo at {echo} frames, the latency included"
         );
         assert!(output[peak].abs() > 0.1, "{}", output[peak]);
+    }
+
+    /// The two echoes' peaks of a click at frame 256 through a delay of 50 ms, the latency
+    /// included: the first around 2400 frames later, the second around 4800.
+    fn echo_peaks(output: &[f32]) -> (f32, f32) {
+        let peak =
+            |from: usize, to: usize| output[from..to].iter().fold(0f32, |m, v| m.max(v.abs()));
+        (peak(256 + 2000, 256 + 3600), peak(256 + 4400, 256 + 6000))
+    }
+
+    #[test]
+    fn a_delay_plays_its_loop_model_on_every_repeat() {
+        let settings = [
+            (parameters::DELAY_TIME, 50.0),
+            (parameters::DELAY_FEEDBACK, 50.0),
+            (parameters::DELAY_MIX, 100.0),
+        ];
+        let engine = engine!();
+        let plain = effect(Processor::Delay, &settings);
+        let output = render_input(
+            &engine,
+            &Chain::new(vec![plain.clone()]).unwrap(),
+            &click(256, 8192),
+        );
+        let (first, second) = echo_peaks(&output);
+        assert!((first - 0.5).abs() < 0.01, "the first echo: {first}");
+        assert!(
+            (second / first - 0.5).abs() < 0.02,
+            "fed back at half: {second}"
+        );
+        // A model at half scale in the loop: each repeat passes it once more.
+        let engine = engine!();
+        let mut looped = plain;
+        looped.model = block(&fixture("half-scale.nam"), None).model;
+        let output = render_input(
+            &engine,
+            &Chain::new(vec![looped]).unwrap(),
+            &click(256, 8192),
+        );
+        assert!(output.iter().all(|s| s.is_finite()));
+        let (first, second) = echo_peaks(&output);
+        assert!(
+            (first - 0.25).abs() < 0.01,
+            "the model halves the first echo: {first}"
+        );
+        assert!(
+            (second / first - 0.25).abs() < 0.02,
+            "and the feedback passes it again: {second} after {first}"
+        );
+    }
+
+    #[test]
+    fn a_delays_loop_model_leaves_the_dry_sound_and_a_bypassed_delay_alone() {
+        let settings = [
+            (parameters::DELAY_TIME, 50.0),
+            (parameters::DELAY_FEEDBACK, 50.0),
+            (parameters::DELAY_MIX, 50.0),
+        ];
+        let plain = effect(Processor::Delay, &settings);
+        let mut looped = plain.clone();
+        looped.model = block(&fixture("half-scale.nam"), None).model;
+        if engine().is_none() {
+            return;
+        }
+        let play = |node: &Node| {
+            let engine = engine().unwrap();
+            render_input(
+                &engine,
+                &Chain::new(vec![node.clone()]).unwrap(),
+                &click(256, 8192),
+            )
+        };
+        let (dry, wet) = (play(&plain), play(&looped));
+        // Before the first echo only the dry sound plays: the same with or without the model.
+        assert_eq!(dry[..2000], wet[..2000]);
+        assert!(
+            dry[..2000].iter().any(|s| s.abs() > 0.1),
+            "the click is heard dry"
+        );
+        // Bypassed, the delay and its model play nothing of theirs.
+        let mut off = looped.clone();
+        off.bypassed = true;
+        let mut off_plain = plain.clone();
+        off_plain.bypassed = true;
+        assert_eq!(play(&off), play(&off_plain));
+    }
+
+    #[test]
+    fn a_synced_delay_follows_its_own_tempo_without_a_host() {
+        let engine = engine!();
+        // A sixteenth note at 120 BPM: 125 ms, 6000 frames.
+        let delay = effect(
+            Processor::Delay,
+            &[
+                (parameters::DELAY_SYNC, 1.0),
+                (parameters::DELAY_DIVISION, 11.0),
+                (parameters::DELAY_TEMPO, 120.0),
+                (parameters::DELAY_FEEDBACK, 0.0),
+                (parameters::DELAY_MIX, 100.0),
+                (parameters::DELAY_HIGH_CUT, 8000.0),
+            ],
+        );
+        let output = render_input(
+            &engine,
+            &Chain::new(vec![delay]).unwrap(),
+            &click(256, 8192),
+        );
+        let peak = output
+            .iter()
+            .enumerate()
+            .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+            .map(|(i, _)| i)
+            .unwrap();
+        let echo = peak as i64 - 256;
+        assert!(
+            (echo - 6000 - i64::from(BLOCK)).abs() <= 4,
+            "the echo at {echo} frames, the latency included"
+        );
     }
 
     #[test]

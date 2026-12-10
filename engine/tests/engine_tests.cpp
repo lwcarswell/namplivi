@@ -485,6 +485,34 @@ void blockSizeTests() {
         check(telemetry.blockFrames==static_cast<uint32_t>(expected) && telemetry.adapterLatency==static_cast<uint32_t>(expected),"the engine takes the block the rule gives");
     }
 }
+// Hosted as the plugin is: a delay synced to the tempo follows the host's, and its own without one.
+void hostTempoTests() {
+    // Where a click's echo lands, the host giving `tempo` (0: none).
+    auto echo=[](double tempo) {
+        Handle e;ok(namplivi_host_prepare(e.h,48000,128));
+        NampliviHostAudio* audio=nullptr;ok(namplivi_host_audio(e.h,&audio));
+        const Json plan=Json::array({Json{{"id","echo"},{"kind",0},{"processor",2},{"bypassed",false},
+            {"parameters",{{"delay.sync",1},{"delay.division",8},{"delay.tempo.bpm",120},{"delay.feedback.percent",0},{"delay.mix.percent",100}}}}});
+        load(e.h,plan,1);
+        namplivi_host_tempo(audio,tempo);
+        std::vector<float> in(512),left(512),right(512);
+        // Silence until the plan plays, then a click.
+        for(int i=0;i<40;++i)namplivi_host_render(audio,in.data(),nullptr,left.data(),right.data(),512);
+        size_t at=0,found=0;float peak=0;
+        for(int block=0;block<80;++block) {
+            std::fill(in.begin(),in.end(),0.f);if(block==0)in[0]=.5f;
+            namplivi_host_render(audio,in.data(),nullptr,left.data(),right.data(),512);
+            for(size_t i=0;i<512;++i,++at)if(at>256 && std::abs(left[i])>peak){peak=std::abs(left[i]);found=at;}
+        }
+        check(peak>.2f,"the echo is heard");
+        return found;
+    };
+    const auto own=echo(0),host=echo(60),again=echo(-1);
+    // An eighth: 250 ms at the delay's own 120 BPM, 500 ms at the host's 60.
+    check(own==again,"no tempo, or a negative one, is the delay's own");
+    check(host>own && host-own>=11990 && host-own<=12010,"the host's 60 BPM doubles the eighth: 12000 frames later");
+    std::cout<<"PASS host tempo: own "<<own<<", host "<<host<<"\n";
+}
 int main(int argc,char** argv) {
  try {
     check(namplivi_abi_version()==1,"ABI");check(namplivi_create(nullptr)==NAMPLIVI_ERROR,"null create");
@@ -512,6 +540,7 @@ int main(int argc,char** argv) {
     if(suite.empty() || suite=="boost")boostTests();
     if(suite.empty() || suite=="delay-contract")delayContractTests(manifest);
     if(suite.empty() || suite=="delay-stereo")delayStereoTests(manifest);
+    if(suite.empty() || suite=="delay-stereo")hostTempoTests();
     if(suite.empty() || suite=="convolution")convolutionTests(manifest);
     if(suite.empty() || suite=="room-level")roomLevelTests();
     if(suite.empty() || suite=="nam-meter")namMeterTests(manifest);

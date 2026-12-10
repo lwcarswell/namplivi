@@ -29,6 +29,21 @@ pub const DELAY_WIDTH: &str = "delay.width.percent";
 pub const DELAY_RIGHT_FIRST: &str = "delay.right.first";
 pub const DELAY_SPREAD: &str = "delay.spread.ms";
 pub const DELAY_RIGHT_AHEAD: &str = "delay.right.ahead";
+pub const DELAY_PRESET: &str = "delay.preset";
+pub const DELAY_SYNC: &str = "delay.sync";
+pub const DELAY_DIVISION: &str = "delay.division";
+pub const DELAY_TEMPO: &str = "delay.tempo.bpm";
+pub const DELAY_LOW_CUT: &str = "delay.lowcut.hz";
+pub const DELAY_HIGH_CUT: &str = "delay.highcut.hz";
+pub const DELAY_LOW_FREQUENCY: &str = "delay.low.hz";
+pub const DELAY_LOW_GAIN: &str = "delay.low.db";
+pub const DELAY_MID_FREQUENCY: &str = "delay.mid.hz";
+pub const DELAY_MID_GAIN: &str = "delay.mid.db";
+pub const DELAY_MID_Q: &str = "delay.mid.q";
+pub const DELAY_HIGH_FREQUENCY: &str = "delay.high.hz";
+pub const DELAY_HIGH_GAIN: &str = "delay.high.db";
+pub const DELAY_MODEL_DRIVE: &str = "delay.model.input.db";
+pub const DELAY_MODEL_LEVEL: &str = "delay.model.output.db";
 pub const REVERB_DECAY: &str = "reverb.decay.percent";
 pub const REVERB_DAMPING: &str = "reverb.damping.percent";
 pub const REVERB_MIX: &str = "reverb.mix.percent";
@@ -72,6 +87,93 @@ pub const MID: f64 = 2.0;
 pub const NORMAL: f64 = 0.0;
 pub const PING_PONG: f64 = 1.0;
 pub const OFFSET: f64 = 2.0;
+
+/// The note values a synced delay plays, as the engine numbers them, from the whole note to the
+/// thirty-second.
+pub const DIVISIONS: [f64; 14] = [
+    0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0,
+];
+pub const QUARTER: f64 = 5.0;
+pub const DOTTED_EIGHTH: f64 = 7.0;
+pub const EIGHTH: f64 = 8.0;
+
+/// The delay's presets. Custom is whatever the values say; the others set the delay's character.
+pub const DELAY_CUSTOM: f64 = 0.0;
+pub const SLAPBACK: f64 = 1.0;
+pub const DOTTED_EIGHTHS: f64 = 2.0;
+pub const QUARTER_NOTES: f64 = 3.0;
+pub const TAPE_ECHO: f64 = 4.0;
+pub const ANALOG: f64 = 5.0;
+pub const PING_PONG_EIGHTHS: f64 = 6.0;
+pub const AMBIENT: f64 = 7.0;
+const DELAY_PRESETS: [f64; 8] = [
+    DELAY_CUSTOM,
+    SLAPBACK,
+    DOTTED_EIGHTHS,
+    QUARTER_NOTES,
+    TAPE_ECHO,
+    ANALOG,
+    PING_PONG_EIGHTHS,
+    AMBIENT,
+];
+
+/// The values a delay preset sets, in this order; the others (tempo, width, the loop model's
+/// drive and level) stay as they are.
+const DELAY_PROFILED: [&str; 15] = [
+    DELAY_MODE,
+    DELAY_SYNC,
+    DELAY_TIME,
+    DELAY_DIVISION,
+    DELAY_FEEDBACK,
+    DELAY_MIX,
+    DELAY_LOW_CUT,
+    DELAY_HIGH_CUT,
+    DELAY_LOW_FREQUENCY,
+    DELAY_LOW_GAIN,
+    DELAY_MID_FREQUENCY,
+    DELAY_MID_GAIN,
+    DELAY_MID_Q,
+    DELAY_HIGH_FREQUENCY,
+    DELAY_HIGH_GAIN,
+];
+
+/// Each delay preset's values, in the order of `DELAY_PROFILED`. A tape darkens and thickens its
+/// repeats; a bucket-brigade chip darkens them more; the synced ones follow the tempo.
+fn delay_profile(preset: f64) -> Option<[f64; 15]> {
+    const FLAT: [f64; 9] = [20.0, 20000.0, 200.0, 0.0, 1000.0, 0.0, 0.7, 4000.0, 0.0];
+    let (head, eq): ([f64; 6], [f64; 9]) = match preset {
+        SLAPBACK => (
+            [NORMAL, 0.0, 110.0, QUARTER, 10.0, 30.0],
+            [120.0, 6000.0, 200.0, 0.0, 1000.0, 0.0, 0.7, 4000.0, 0.0],
+        ),
+        DOTTED_EIGHTHS => (
+            [NORMAL, 1.0, 400.0, DOTTED_EIGHTH, 35.0, 30.0],
+            [150.0, 8000.0, 200.0, 0.0, 1000.0, 0.0, 0.7, 4000.0, 0.0],
+        ),
+        QUARTER_NOTES => ([NORMAL, 1.0, 400.0, QUARTER, 30.0, 25.0], FLAT),
+        TAPE_ECHO => (
+            [NORMAL, 0.0, 330.0, QUARTER, 45.0, 30.0],
+            [150.0, 4000.0, 200.0, -2.0, 1500.0, 3.0, 0.7, 4000.0, 0.0],
+        ),
+        ANALOG => (
+            [NORMAL, 0.0, 300.0, QUARTER, 40.0, 30.0],
+            [100.0, 2500.0, 200.0, 0.0, 800.0, 2.0, 0.7, 4000.0, 0.0],
+        ),
+        PING_PONG_EIGHTHS => (
+            [PING_PONG, 1.0, 400.0, EIGHTH, 40.0, 30.0],
+            [20.0, 9000.0, 200.0, 0.0, 1000.0, 0.0, 0.7, 4000.0, 0.0],
+        ),
+        AMBIENT => (
+            [OFFSET, 0.0, 600.0, QUARTER, 70.0, 35.0],
+            [250.0, 5000.0, 200.0, 0.0, 1000.0, 0.0, 0.7, 4000.0, 0.0],
+        ),
+        _ => return None,
+    };
+    let mut values = [0.0; 15];
+    values[..6].copy_from_slice(&head);
+    values[6..].copy_from_slice(&eq);
+    Some(values)
+}
 
 /// The reverb's types, as the engine numbers them.
 pub const DIGITAL: f64 = 0.0;
@@ -121,6 +223,8 @@ pub enum Unit {
     /// Decibels relative to full scale: a level, not a change of level.
     DecibelsFullScale,
     Milliseconds,
+    Hertz,
+    BeatsPerMinute,
     Percent,
     /// A place between left and right, from -1 (all left) to 1 (all right), written as a
     /// percentage with its side.
@@ -135,6 +239,8 @@ impl Unit {
             Unit::Decibels => "dB",
             Unit::DecibelsFullScale => "dBFS",
             Unit::Milliseconds => "ms",
+            Unit::Hertz => "Hz",
+            Unit::BeatsPerMinute => "BPM",
             Unit::Percent | Unit::Side => "%",
         }
     }
@@ -146,6 +252,8 @@ impl Unit {
             Unit::Decibels => Some(t("decibels")),
             Unit::DecibelsFullScale => Some(t("decibels full scale")),
             Unit::Milliseconds => Some(t("milliseconds")),
+            Unit::Hertz => Some(t("hertz")),
+            Unit::BeatsPerMinute => Some(t("beats per minute")),
             Unit::Percent => Some(t("percent")),
         }
     }
@@ -274,8 +382,27 @@ const fn acting_while(
     }
 }
 
-/// The delay's mode first: it says which of the last four settings act.
-static DELAY: [Descriptor; 8] = [
+/// A delay's EQ band's gain, from -12 to +12 dB.
+const fn band_gain(id: &'static str) -> Descriptor {
+    continuous(id, Unit::Decibels, (-12.0, 12.0, 0.0), (0.1, 1.0))
+}
+
+/// The delay's preset first, which sets the others; then its mode, which says which stereo
+/// settings act; its time, by hand or synced to the tempo; then the EQ of its repeats and its loop
+/// model's drive and level.
+static DELAY: [Descriptor; 23] = [
+    Descriptor {
+        id: DELAY_PRESET,
+        unit: Unit::None,
+        minimum: DELAY_CUSTOM,
+        maximum: AMBIENT,
+        default: DELAY_CUSTOM,
+        fine: 1.0,
+        coarse: 1.0,
+        kind: Kind::Choice(&DELAY_PRESETS),
+        activity: Activity::Always,
+        holder: Holder::Block,
+    },
     Descriptor {
         id: DELAY_MODE,
         unit: Unit::None,
@@ -288,11 +415,42 @@ static DELAY: [Descriptor; 8] = [
         activity: Activity::Always,
         holder: Holder::Block,
     },
-    continuous(
-        DELAY_TIME,
-        Unit::Milliseconds,
-        (1.0, 2000.0, 400.0),
-        (1.0, 10.0),
+    boolean(DELAY_SYNC),
+    acting_while(
+        continuous(
+            DELAY_TIME,
+            Unit::Milliseconds,
+            (1.0, 2000.0, 400.0),
+            (1.0, 10.0),
+        ),
+        DELAY_SYNC,
+        &[0.0],
+    ),
+    acting_while(
+        Descriptor {
+            id: DELAY_DIVISION,
+            unit: Unit::None,
+            minimum: 0.0,
+            maximum: 13.0,
+            default: QUARTER,
+            fine: 1.0,
+            coarse: 1.0,
+            kind: Kind::Choice(&DIVISIONS),
+            activity: Activity::Always,
+            holder: Holder::Block,
+        },
+        DELAY_SYNC,
+        &[1.0],
+    ),
+    acting_while(
+        continuous(
+            DELAY_TEMPO,
+            Unit::BeatsPerMinute,
+            (20.0, 300.0, 120.0),
+            (0.1, 1.0),
+        ),
+        DELAY_SYNC,
+        &[1.0],
     ),
     continuous(DELAY_FEEDBACK, Unit::Percent, (0.0, 95.0, 25.0), (0.1, 1.0)),
     continuous(DELAY_MIX, Unit::Percent, (0.0, 100.0, 25.0), (0.1, 1.0)),
@@ -316,6 +474,52 @@ static DELAY: [Descriptor; 8] = [
         &[OFFSET],
     ),
     acting_while(boolean(DELAY_RIGHT_AHEAD), DELAY_MODE, &[OFFSET]),
+    continuous(
+        DELAY_LOW_CUT,
+        Unit::Hertz,
+        (20.0, 1000.0, 20.0),
+        (1.0, 10.0),
+    ),
+    continuous(
+        DELAY_HIGH_CUT,
+        Unit::Hertz,
+        (1000.0, 20000.0, 20000.0),
+        (10.0, 100.0),
+    ),
+    continuous(
+        DELAY_LOW_FREQUENCY,
+        Unit::Hertz,
+        (50.0, 500.0, 200.0),
+        (1.0, 10.0),
+    ),
+    band_gain(DELAY_LOW_GAIN),
+    continuous(
+        DELAY_MID_FREQUENCY,
+        Unit::Hertz,
+        (200.0, 5000.0, 1000.0),
+        (10.0, 100.0),
+    ),
+    band_gain(DELAY_MID_GAIN),
+    continuous(DELAY_MID_Q, Unit::None, (0.3, 4.0, 0.7), (0.1, 0.5)),
+    continuous(
+        DELAY_HIGH_FREQUENCY,
+        Unit::Hertz,
+        (1000.0, 10000.0, 4000.0),
+        (10.0, 100.0),
+    ),
+    band_gain(DELAY_HIGH_GAIN),
+    continuous(
+        DELAY_MODEL_DRIVE,
+        Unit::Decibels,
+        (-24.0, 24.0, 0.0),
+        (0.1, 1.0),
+    ),
+    continuous(
+        DELAY_MODEL_LEVEL,
+        Unit::Decibels,
+        (-24.0, 24.0, 0.0),
+        (0.1, 1.0),
+    ),
 ];
 
 static REVERB: [Descriptor; 5] = [
@@ -635,6 +839,19 @@ pub fn is_active(node: &Node, descriptor: &Descriptor) -> bool {
 /// What setting `id` of `node` to `value` brings with it, `value` already stored: a compressor
 /// profile sets its five values, and touching one of them makes the preset Custom.
 pub fn follow(node: &mut Node, id: &str, value: f64) {
+    if let Some(preset) = find(node, DELAY_PRESET) {
+        if id == DELAY_PRESET {
+            if let Some(values) = delay_profile(value) {
+                for (id, value) in DELAY_PROFILED.into_iter().zip(values) {
+                    let descriptor = find(node, id).expect("a delay's setting");
+                    node.parameters.set(descriptor, value);
+                }
+            }
+        } else if DELAY_PROFILED.contains(&id) {
+            node.parameters.set(preset, DELAY_CUSTOM);
+        }
+        return;
+    }
     let Some(preset) = find(node, COMPRESSOR_PRESET) else {
         return;
     };
@@ -742,6 +959,49 @@ impl Descriptor {
             ),
             (DELAY_RIGHT_AHEAD, _) => t(
                 "In Offset, makes the echo on the right come first instead of the one on the left.",
+            ),
+            (DELAY_PRESET, _) => t(
+                "Sets the delay's mode, time and EQ at once, for a known sound: touching one of them makes it Custom settings again.",
+            ),
+            (DELAY_SYNC, _) => t(
+                "Makes the time a note value at the tempo: the music software's when the delay plays in it, otherwise the delay's own.",
+            ),
+            (DELAY_DIVISION, _) => {
+                t("Chooses the note value the echoes follow, synced to the tempo.")
+            }
+            (DELAY_TEMPO, _) => {
+                t("Sets the tempo the synced echoes follow when no music software gives its own.")
+            }
+            (DELAY_LOW_CUT, _) => t(
+                "Removes the low frequencies under this one from the echoes, a little more at each repeat; at 20 Hz it is off.",
+            ),
+            (DELAY_HIGH_CUT, _) => t(
+                "Removes the high frequencies over this one from the echoes, a little more at each repeat, as on a tape or an analog delay; at 20000 Hz it is off.",
+            ),
+            (DELAY_LOW_FREQUENCY, _) => {
+                t("Sets where the echoes' low shelf starts: it acts under this frequency.")
+            }
+            (DELAY_LOW_GAIN, _) => t(
+                "Raises or lowers the echoes' low frequencies, again at each repeat; at 0 dB it is off.",
+            ),
+            (DELAY_MID_FREQUENCY, _) => t("Sets the center of the echoes' middle band."),
+            (DELAY_MID_GAIN, _) => t(
+                "Raises or lowers the echoes' middle frequencies, again at each repeat; at 0 dB it is off.",
+            ),
+            (DELAY_MID_Q, _) => {
+                t("Sets how narrow the middle band is: low is wide and gentle, high is narrow.")
+            }
+            (DELAY_HIGH_FREQUENCY, _) => {
+                t("Sets where the echoes' high shelf starts: it acts over this frequency.")
+            }
+            (DELAY_HIGH_GAIN, _) => t(
+                "Raises or lowers the echoes' high frequencies, again at each repeat; at 0 dB it is off.",
+            ),
+            (DELAY_MODEL_DRIVE, _) => t(
+                "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates.",
+            ),
+            (DELAY_MODEL_LEVEL, _) => t(
+                "Sets the echoes' level after the loop model, to bring them back to the level they had.",
             ),
             (REVERB_TYPE, _) => {
                 t("Chooses the character of the reverb: digital, a room, a plate or a spring.")
@@ -862,6 +1122,24 @@ impl Descriptor {
             // TRANSLATORS: In a delay's Offset mode, how much later one side's echo comes.
             DELAY_SPREAD => t("Spread"),
             DELAY_RIGHT_AHEAD => t("Right side ahead"),
+            // TRANSLATORS: Whether a delay's time follows the tempo, as a note value.
+            DELAY_SYNC => t("Sync to tempo"),
+            // TRANSLATORS: The note value a delay synced to the tempo plays: quarter, dotted eighth…
+            DELAY_DIVISION => t("Note value"),
+            DELAY_TEMPO => t("Tempo"),
+            DELAY_LOW_CUT => t("Repeats low cut"),
+            DELAY_HIGH_CUT => t("Repeats high cut"),
+            DELAY_LOW_FREQUENCY => t("Low shelf frequency"),
+            DELAY_LOW_GAIN => t("Low shelf gain"),
+            DELAY_MID_FREQUENCY => t("Middle band frequency"),
+            DELAY_MID_GAIN => t("Middle band gain"),
+            // TRANSLATORS: How narrow the delay EQ's middle band is: the more, the narrower.
+            DELAY_MID_Q => t("Middle band width (Q)"),
+            DELAY_HIGH_FREQUENCY => t("High shelf frequency"),
+            DELAY_HIGH_GAIN => t("High shelf gain"),
+            // TRANSLATORS: How hard a delay drives the NAM model its repeats pass through.
+            DELAY_MODEL_DRIVE => t("Loop model drive"),
+            DELAY_MODEL_LEVEL => t("Loop model level"),
             REVERB_DECAY => t("Decay"),
             REVERB_DAMPING => t("High-frequency damping"),
             // TRANSLATORS: The stereo width of a reverb's tail, or how far apart a delay's echoes
@@ -871,7 +1149,7 @@ impl Descriptor {
             // (Clean, Treble or Middle), or of a compressor (Pedal or Studio).
             REVERB_TYPE | BOOST_TYPE | COMPRESSOR_TYPE => t("Type"),
             // TRANSLATORS: The compressor's list of profiles: Custom settings, Light, Sustain, Squash, Limiter.
-            COMPRESSOR_PRESET => t("Preset"),
+            COMPRESSOR_PRESET | DELAY_PRESET => t("Preset"),
             COMPRESSOR_THRESHOLD | GATE_THRESHOLD => t("Threshold"),
             COMPRESSOR_RATIO => t("Ratio"),
             COMPRESSOR_ATTACK | PEDAL_ATTACK => t("Attack"),
@@ -909,6 +1187,31 @@ impl Descriptor {
             (DELAY_MODE, NORMAL) => t("Normal"),
             (DELAY_MODE, PING_PONG) => t("Ping-pong"),
             (DELAY_MODE, OFFSET) => t("Offset"),
+            // TRANSLATORS: The note values a delay synced to the tempo plays.
+            (DELAY_DIVISION, 0.0) => t("Whole note"),
+            (DELAY_DIVISION, 1.0) => t("Dotted half note"),
+            (DELAY_DIVISION, 2.0) => t("Half note"),
+            (DELAY_DIVISION, 3.0) => t("Half note triplet"),
+            (DELAY_DIVISION, 4.0) => t("Dotted quarter note"),
+            (DELAY_DIVISION, 5.0) => t("Quarter note"),
+            (DELAY_DIVISION, 6.0) => t("Quarter note triplet"),
+            (DELAY_DIVISION, 7.0) => t("Dotted eighth note"),
+            (DELAY_DIVISION, 8.0) => t("Eighth note"),
+            (DELAY_DIVISION, 9.0) => t("Eighth note triplet"),
+            (DELAY_DIVISION, 10.0) => t("Dotted sixteenth note"),
+            (DELAY_DIVISION, 11.0) => t("Sixteenth note"),
+            (DELAY_DIVISION, 12.0) => t("Sixteenth note triplet"),
+            (DELAY_DIVISION, 13.0) => t("32nd note"),
+            // TRANSLATORS: The delay's presets. Slapback: one short echo; Tape echo and Analog
+            // darken their repeats like a tape or a bucket-brigade chip.
+            (DELAY_PRESET, DELAY_CUSTOM) => t("Custom settings"),
+            (DELAY_PRESET, SLAPBACK) => t("Slapback"),
+            (DELAY_PRESET, DOTTED_EIGHTHS) => t("Dotted eighths"),
+            (DELAY_PRESET, QUARTER_NOTES) => t("Quarter notes"),
+            (DELAY_PRESET, TAPE_ECHO) => t("Tape echo"),
+            (DELAY_PRESET, ANALOG) => t("Analog"),
+            (DELAY_PRESET, PING_PONG_EIGHTHS) => t("Ping-pong eighths"),
+            (DELAY_PRESET, AMBIENT) => t("Ambient"),
             // TRANSLATORS: The four kinds of reverb; Digital is the one it always had.
             (REVERB_TYPE, DIGITAL) => t("Digital"),
             (REVERB_TYPE, ROOM) => t("Room"),
@@ -1456,14 +1759,29 @@ mod tests {
         assert_eq!(
             described(Processor::Delay),
             [
+                ("delay.preset", 0.0, 7.0, 0.0, 1.0, 1.0),
                 ("delay.mode", 0.0, 2.0, 0.0, 1.0, 1.0),
+                ("delay.sync", 0.0, 1.0, 0.0, 1.0, 1.0),
                 ("delay.time.ms", 1.0, 2000.0, 400.0, 1.0, 10.0),
+                ("delay.division", 0.0, 13.0, 5.0, 1.0, 1.0),
+                ("delay.tempo.bpm", 20.0, 300.0, 120.0, 0.1, 1.0),
                 ("delay.feedback.percent", 0.0, 95.0, 25.0, 0.1, 1.0),
                 ("delay.mix.percent", 0.0, 100.0, 25.0, 0.1, 1.0),
                 ("delay.width.percent", 0.0, 100.0, 100.0, 0.1, 1.0),
                 ("delay.right.first", 0.0, 1.0, 0.0, 1.0, 1.0),
                 ("delay.spread.ms", 0.0, 1000.0, 20.0, 1.0, 10.0),
                 ("delay.right.ahead", 0.0, 1.0, 0.0, 1.0, 1.0),
+                ("delay.lowcut.hz", 20.0, 1000.0, 20.0, 1.0, 10.0),
+                ("delay.highcut.hz", 1000.0, 20000.0, 20000.0, 10.0, 100.0),
+                ("delay.low.hz", 50.0, 500.0, 200.0, 1.0, 10.0),
+                ("delay.low.db", -12.0, 12.0, 0.0, 0.1, 1.0),
+                ("delay.mid.hz", 200.0, 5000.0, 1000.0, 10.0, 100.0),
+                ("delay.mid.db", -12.0, 12.0, 0.0, 0.1, 1.0),
+                ("delay.mid.q", 0.3, 4.0, 0.7, 0.1, 0.5),
+                ("delay.high.hz", 1000.0, 10000.0, 4000.0, 10.0, 100.0),
+                ("delay.high.db", -12.0, 12.0, 0.0, 0.1, 1.0),
+                ("delay.model.input.db", -24.0, 24.0, 0.0, 0.1, 1.0),
+                ("delay.model.output.db", -24.0, 24.0, 0.0, 0.1, 1.0),
             ]
         );
         assert_eq!(
@@ -1536,6 +1854,9 @@ mod tests {
                         COMPRESSOR_PRESET,
                         PEDAL_ATTACK,
                         DELAY_MODE,
+                        DELAY_PRESET,
+                        DELAY_SYNC,
+                        DELAY_DIVISION,
                         DELAY_RIGHT_FIRST,
                         DELAY_SPREAD,
                         DELAY_RIGHT_AHEAD,
@@ -1573,6 +1894,56 @@ mod tests {
         assert_eq!(spread.step(0.0, -1, false), 0.0);
     }
 
+    /// A delay preset sets the delay's mode, time and EQ; touching one of them makes it Custom,
+    /// and the others (tempo, width, the loop model's drive and level) stay as they are.
+    #[test]
+    fn a_delay_preset_sets_its_values_and_a_touch_makes_it_custom() {
+        let mut delay = Node::block_of(Processor::Delay, "fx");
+        let value = |node: &Node, id| node.parameters.value(find(node, id).unwrap());
+        let set = |node: &mut Node, id, v| {
+            let d = find(node, id).unwrap();
+            node.parameters.set(d, v);
+            follow(node, id, v);
+        };
+        set(&mut delay, DELAY_TEMPO, 96.0);
+        set(&mut delay, DELAY_MODEL_DRIVE, 6.0);
+        set(&mut delay, DELAY_PRESET, TAPE_ECHO);
+        assert_eq!(value(&delay, DELAY_TIME), 330.0);
+        assert_eq!(value(&delay, DELAY_HIGH_CUT), 4000.0);
+        assert_eq!(value(&delay, DELAY_MID_GAIN), 3.0);
+        assert_eq!(value(&delay, DELAY_SYNC), 0.0);
+        assert_eq!(
+            value(&delay, DELAY_TEMPO),
+            96.0,
+            "the tempo is the player's"
+        );
+        assert_eq!(value(&delay, DELAY_MODEL_DRIVE), 6.0, "so is the drive");
+        set(&mut delay, DELAY_PRESET, PING_PONG_EIGHTHS);
+        assert_eq!(value(&delay, DELAY_MODE), PING_PONG);
+        assert_eq!(value(&delay, DELAY_SYNC), 1.0);
+        assert_eq!(value(&delay, DELAY_DIVISION), EIGHTH);
+        assert_eq!(value(&delay, DELAY_PRESET), PING_PONG_EIGHTHS);
+        set(&mut delay, DELAY_WIDTH, 50.0);
+        assert_eq!(
+            value(&delay, DELAY_PRESET),
+            PING_PONG_EIGHTHS,
+            "width is not the preset's"
+        );
+        set(&mut delay, DELAY_HIGH_CUT, 5000.0);
+        assert_eq!(value(&delay, DELAY_PRESET), DELAY_CUSTOM);
+        // Every preset's values are within their settings' limits.
+        for preset in DELAY_PRESETS.into_iter().skip(1) {
+            for (id, v) in DELAY_PROFILED
+                .into_iter()
+                .zip(delay_profile(preset).unwrap())
+            {
+                assert!(find(&delay, id).unwrap().is_valid(v), "{preset} {id} {v}");
+            }
+        }
+        // The compressor's presets are not the delay's.
+        assert!(find(&delay, COMPRESSOR_PRESET).is_none());
+    }
+
     /// Which of a delay's settings act, in each of its modes.
     #[test]
     fn a_delays_settings_act_according_to_its_mode_and_keep_their_values_while_they_do_not() {
@@ -1587,38 +1958,82 @@ mod tests {
                 .map(|d| d.id)
                 .collect()
         };
+        // The EQ and the loop model's drive and level always act.
+        const TAIL: [&str; 11] = [
+            DELAY_LOW_CUT,
+            DELAY_HIGH_CUT,
+            DELAY_LOW_FREQUENCY,
+            DELAY_LOW_GAIN,
+            DELAY_MID_FREQUENCY,
+            DELAY_MID_GAIN,
+            DELAY_MID_Q,
+            DELAY_HIGH_FREQUENCY,
+            DELAY_HIGH_GAIN,
+            DELAY_MODEL_DRIVE,
+            DELAY_MODEL_LEVEL,
+        ];
+        let with_tail = |head: &[&'static str]| -> Vec<&'static str> {
+            head.iter().copied().chain(TAIL).collect()
+        };
         assert_eq!(
             active(&delay),
-            [DELAY_MODE, DELAY_TIME, DELAY_FEEDBACK, DELAY_MIX]
+            with_tail(&[
+                DELAY_PRESET,
+                DELAY_MODE,
+                DELAY_SYNC,
+                DELAY_TIME,
+                DELAY_FEEDBACK,
+                DELAY_MIX
+            ])
         );
         delay.parameters.set(mode, PING_PONG);
         assert_eq!(
             active(&delay),
-            [
+            with_tail(&[
+                DELAY_PRESET,
                 DELAY_MODE,
+                DELAY_SYNC,
                 DELAY_TIME,
                 DELAY_FEEDBACK,
                 DELAY_MIX,
                 DELAY_WIDTH,
                 DELAY_RIGHT_FIRST
-            ]
+            ])
         );
         delay.parameters.set(mode, OFFSET);
         assert_eq!(
             active(&delay),
-            [
+            with_tail(&[
+                DELAY_PRESET,
                 DELAY_MODE,
+                DELAY_SYNC,
                 DELAY_TIME,
                 DELAY_FEEDBACK,
                 DELAY_MIX,
                 DELAY_WIDTH,
                 DELAY_SPREAD,
                 DELAY_RIGHT_AHEAD
-            ]
+            ])
         );
-        // Every mode shows all eight settings, and an inactive one keeps its value.
+        // Synced, the note value and the tempo take the time's place.
         delay.parameters.set(mode, NORMAL);
-        assert_eq!(for_node(&delay).len(), 8);
+        let sync = find(&delay, DELAY_SYNC).unwrap();
+        delay.parameters.set(sync, 1.0);
+        assert_eq!(
+            active(&delay),
+            with_tail(&[
+                DELAY_PRESET,
+                DELAY_MODE,
+                DELAY_SYNC,
+                DELAY_DIVISION,
+                DELAY_TEMPO,
+                DELAY_FEEDBACK,
+                DELAY_MIX
+            ])
+        );
+        delay.parameters.set(sync, 0.0);
+        // Every mode shows all the settings, and an inactive one keeps its value.
+        assert_eq!(for_node(&delay).len(), 23);
         assert_eq!(delay.parameters.value(spread), 150.0);
         // The other blocks' settings always act.
         for node in [
@@ -1758,14 +2173,29 @@ mod tests {
             assert_eq!(
                 labels(Processor::Delay),
                 pairs(&[
+                    ("Préréglage", "0"),
                     ("Mode", "0"),
+                    ("Synchro au tempo", "0"),
                     ("Durée, millisecondes", "400 ms"),
+                    ("Valeur de note", "5"),
+                    ("Tempo, battements par minute", "120 BPM"),
                     ("Réinjection, pour cent", "25 %"),
                     ("Mélange, pour cent", "25 %"),
                     ("Largeur, pour cent", "100 %"),
                     ("Premier écho à droite", "0"),
                     ("Écart, millisecondes", "20 ms"),
                     ("Droite en avance", "0"),
+                    ("Coupe-bas des répétitions, hertz", "20 Hz"),
+                    ("Coupe-haut des répétitions, hertz", "20000 Hz"),
+                    ("Fréquence du plateau grave, hertz", "200 Hz"),
+                    ("Gain du plateau grave, décibels", "0 dB"),
+                    ("Fréquence de la bande médium, hertz", "1000 Hz"),
+                    ("Gain de la bande médium, décibels", "0 dB"),
+                    ("Largeur de la bande médium (Q)", "0,7"),
+                    ("Fréquence du plateau aigu, hertz", "4000 Hz"),
+                    ("Gain du plateau aigu, décibels", "0 dB"),
+                    ("Gain d’entrée du modèle de boucle, décibels", "0 dB"),
+                    ("Niveau du modèle de boucle, décibels", "0 dB"),
                 ])
             );
             assert_eq!(
@@ -1837,10 +2267,10 @@ mod tests {
                 [FAST, SLOW].map(|v| attack.choice_label(v)),
                 ["Rapide", "Lente"]
             );
-            let time = &for_node(&Node::block_of(Processor::Delay, "fx"))[1];
+            let time = find(&Node::block_of(Processor::Delay, "fx"), DELAY_TIME).unwrap();
             assert_eq!(time.parse("250 ms"), Ok(250.0));
             assert_eq!(time.parse("0,5"), Err(Refused));
-            let mix = &for_node(&Node::block_of(Processor::Delay, "fx"))[3];
+            let mix = find(&Node::block_of(Processor::Delay, "fx"), DELAY_MIX).unwrap();
             assert_eq!(mix.parse("12,5 %"), Ok(12.5));
             let threshold = &for_node(&studio())[2];
             assert_eq!(threshold.parse("-20 dBFS"), Ok(-20.0));
