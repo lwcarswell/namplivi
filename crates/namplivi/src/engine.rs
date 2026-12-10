@@ -1920,7 +1920,8 @@ mod tests {
             (second / first - 0.5).abs() < 0.02,
             "fed back at half: {second}"
         );
-        // A model at half scale in the loop: each repeat passes it once more.
+        // A model at half scale in the loop: each repeat passes it once more, and its level is
+        // matched to what enters it.
         let engine = engine!();
         let mut looped = plain;
         looped.model = block(&fixture("half-scale.nam"), None).model;
@@ -1931,13 +1932,15 @@ mod tests {
         );
         assert!(output.iter().all(|s| s.is_finite()));
         let (first, second) = echo_peaks(&output);
+        // Played back at the level that entered it, the half-scale model leaves the echoes as
+        // they were without it.
         assert!(
-            (first - 0.25).abs() < 0.01,
-            "the model halves the first echo: {first}"
+            (first - 0.5).abs() < 0.01,
+            "the first echo level-matched: {first}"
         );
         assert!(
-            (second / first - 0.25).abs() < 0.02,
-            "and the feedback passes it again: {second} after {first}"
+            (second / first - 0.5).abs() < 0.02,
+            "and each repeat too: {second} after {first}"
         );
     }
 

@@ -240,18 +240,22 @@ private:
         } catch(...) { return false; }
     }
 };
-// A delay's loop model: each side through its own model, in place. Its levels are the delay's.
+// A delay's loop model: each side through its own model, in place, then brought back to the level
+// that entered it. The delay's trims act around it.
 class NamLoop final : public namplivi::ProcessingNode {
     std::array<std::unique_ptr<nam::DSP>,2> dsps;
     uint32_t channels;
+    double match; // the model's level brought back to the guitar's, as measured when it loaded
 public:
-    NamLoop(std::array<std::unique_ptr<nam::DSP>,2> models,uint32_t count):dsps(std::move(models)),channels(count) {}
+    NamLoop(std::array<std::unique_ptr<nam::DSP>,2> models,uint32_t count,double level)
+        :dsps(std::move(models)),channels(count),match(level) {}
     bool process(const namplivi::ProcessBlock& block,const namplivi::NodeParameters&) noexcept override {
         if(block.channels!=channels || !block.input || !block.output)return false;
         try {
             for(uint32_t c=0;c<channels;++c) {
                 double* source=const_cast<double*>(block.input[c]);double* destination=block.output[c];
                 dsps[c]->process(&source,&destination,static_cast<int>(block.frames));
+                for(uint32_t i=0;i<block.frames;++i)destination[i]*=match;
             }
             return true;
         } catch(...) {return false;}
@@ -936,8 +940,36 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
     };
     // A block's NAM models, one per channel, read, checked against their hash and proven
     // allocation-free at the chain's block before they may play.
-    struct LoadedModels {std::array<std::unique_ptr<nam::DSP>,2> models;std::string hash;uint64_t bytes=0;};
-    auto loadModels=[&](const Json& asset,uint32_t channels)->LoadedModels {
+    struct LoadedModels {std::array<std::unique_ptr<nam::DSP>,2> models;std::string hash;uint64_t bytes=0;double match=1;};
+    // The coefficient that plays a model at the level of what enters it: a guitar-like noise, at a
+    // played level and at a tail's, goes through, and the louder of the two gains is undone, so that
+    // neither a played note nor a fading repeat comes out louder than it went in.
+    auto levelMatch=[&](nam::DSP& dsp)->double {
+        dsp.Reset(engine.rate,engine.block);
+        std::array<double,256> in{},out{};double* ip=in.data();double* op=out.data();
+        double loudest=0;
+        for(const double rms:{0.125,0.0158}) { // -18 and -36 dBFS
+            uint32_t seed=0x9e3779b9u;double low=0,sumIn=0,sumOut=0;
+            for(int pass=0;pass<112;++pass) {
+                checkRevision(engine,revision);
+                for(int i=0;i<engine.block;++i) {
+                    seed=seed*1664525u+1013904223u;
+                    const double white=(static_cast<double>(seed>>8)/16777216.0)*2-1;
+                    low+=0.3*(white-low); // a guitar's darker spectrum, its RMS about 0.24
+                    in[i]=low*rms/0.24;
+                }
+                dsp.process(&ip,&op,engine.block);
+                if(pass<16)continue; // the model settles first
+                for(int i=0;i<engine.block;++i) {sumIn+=in[i]*in[i];sumOut+=out[i]*out[i];}
+            }
+            if(sumIn>0 && std::isfinite(sumOut))loudest=std::max(loudest,std::sqrt(sumOut/sumIn));
+        }
+        // A silent or broken measurement leaves the model as it is; the correction stays within
+        // -60 to +24 dB.
+        if(!(loudest>1e-6) || !std::isfinite(loudest))return 1;
+        return std::clamp(1/loudest,0.001,15.85);
+    };
+    auto loadModels=[&](const Json& asset,uint32_t channels,bool matchLevel=false)->LoadedModels {
         const auto pathText=asset.at("path").get<std::string>();
         const auto path=std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(pathText.data()),pathText.size()));
         std::ifstream file(path,std::ios::binary|std::ios::ate);
@@ -959,7 +991,7 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
             for(const auto* key:{"loudness","input_level_dbu","output_level_dbu"})if(metadata.contains(key) && !metadata[key].is_null())
                 require(metadata[key].is_number() && std::isfinite(metadata[key].get<double>()),npl::tr("Invalid NAM level metadata."));
         }
-        std::array<std::unique_ptr<nam::DSP>,2> models;
+        std::array<std::unique_ptr<nam::DSP>,2> models;double match=1;
         for(uint32_t channel=0;channel<channels;++channel) {
             auto dsp=nam::get_dsp(json,nam::DspLoadOptions{false});
             require(dsp && dsp->NumInputChannels()==1 && dsp->NumOutputChannels()==1,npl::tr("Only mono NAM models are supported."));
@@ -982,6 +1014,7 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
                 for(int i=0;i<engine.block;++i) if(!std::isfinite(out[i]))throw Failure(npl::tr("NAM output not finite during the probe."));
             }
             require(observed==0,npl::tr("Allocations or releases observed in process: model refused for live use."));
+            if(matchLevel && channel==0)match=levelMatch(*dsp);
             // The stimulus probe is disposable: its generated tone is not musical input.
             // Prepare a fresh identical instance on silence, then observe that exact
             // instance after all Reset/warmup allocations before publishing it.
@@ -999,7 +1032,7 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
             require(observed==0,npl::tr("Allocations or releases after silent preparation: model refused for live use."));
             models[channel]=std::move(dsp);
         }
-        LoadedModels loaded;loaded.models=std::move(models);loaded.hash=hash;loaded.bytes=static_cast<uint64_t>(size);
+        LoadedModels loaded;loaded.models=std::move(models);loaded.hash=hash;loaded.bytes=static_cast<uint64_t>(size);loaded.match=match;
         return loaded;
     };
     auto prepareBlock=[&](const Json& entry,size_t index,bool inheritedBypass) {
@@ -1037,8 +1070,8 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
         if(processor==2) {
             std::unique_ptr<namplivi::ProcessingNode> loop;uint64_t loopBytes=0;std::string loopHash;
             if(loopModel) {
-                auto loaded=loadModels(assetKey,channels);
-                loop=std::make_unique<NamLoop>(std::move(loaded.models),channels);
+                auto loaded=loadModels(assetKey,channels,true);
+                loop=std::make_unique<NamLoop>(std::move(loaded.models),channels,loaded.match);
                 loopBytes=loaded.bytes*channels;loopHash=loaded.hash;++engine.modelLoads;
             }
             auto prepared=namplivi::prepareDelay({engine.rate,static_cast<uint32_t>(engine.block),channels},values,engine.delayBudget,

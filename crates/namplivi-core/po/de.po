@@ -3585,8 +3585,8 @@ msgstr "Hebt oder senkt die Höhen der Echos, bei jeder Wiederholung erneut; bei
 msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
 msgstr "Legt fest, wie stark die Echos das Loop-Modell des Delays antreiben, ein NAM-Modell, das sie bei jeder Wiederholung durchlaufen: je mehr, desto stärker sättigt es."
 
-msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
-msgstr "Legt den Pegel der Echos nach dem Loop-Modell fest, um sie auf ihren früheren Pegel zurückzubringen."
+msgid "Raises or lowers the echoes after the loop model, which already plays them back at the level they went in."
+msgstr "Hebt oder senkt die Echos nach dem Loop-Modell, das sie bereits mit dem Pegel wiedergibt, mit dem sie hineingingen."
 
 msgid "Sync to tempo"
 msgstr "Mit Tempo synchronisieren"

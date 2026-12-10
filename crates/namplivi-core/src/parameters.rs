@@ -1001,7 +1001,7 @@ impl Descriptor {
                 "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates.",
             ),
             (DELAY_MODEL_LEVEL, _) => t(
-                "Sets the echoes' level after the loop model, to bring them back to the level they had.",
+                "Raises or lowers the echoes after the loop model, which already plays them back at the level they went in.",
             ),
             (REVERB_TYPE, _) => {
                 t("Chooses the character of the reverb: digital, a room, a plate or a spring.")

@@ -3585,8 +3585,8 @@ msgstr "Alza o abbassa gli alti degli echi, di nuovo a ogni ripetizione; a 0 dB 
 msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
 msgstr "Imposta quanto gli echi spingono il modello di loop del delay, un modello NAM che attraversano a ogni ripetizione: più è alto, più satura."
 
-msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
-msgstr "Imposta il livello degli echi dopo il modello di loop, per riportarli al livello che avevano."
+msgid "Raises or lowers the echoes after the loop model, which already plays them back at the level they went in."
+msgstr "Alza o abbassa gli echi dopo il modello di loop, che li restituisce già al livello con cui sono entrati."
 
 msgid "Sync to tempo"
 msgstr "Sincronizza all'andamento"

@@ -3585,8 +3585,8 @@ msgstr "エコーの高域を上げ下げします。繰り返すたびに再び
 msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
 msgstr "エコーがディレイのループモデル (繰り返しのたびに通る NAM モデル) をどれだけ強く駆動するかを設定します。強いほど飽和します。"
 
-msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
-msgstr "ループモデルを通った後のエコーのレベルを設定し、元のレベルに戻します。"
+msgid "Raises or lowers the echoes after the loop model, which already plays them back at the level they went in."
+msgstr "ループモデルを通った後のエコーを上げ下げします。ループモデルは、入ってきたときのレベルでエコーをすでに返しています。"
 
 msgid "Sync to tempo"
 msgstr "テンポに同期"

@@ -3585,8 +3585,8 @@ msgstr "Aumenta ou diminui os agudos dos ecos, de novo a cada repetição; em 0 
 msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
 msgstr "Ajusta o quanto os ecos empurram o modelo de loop do delay, um modelo NAM que atravessam a cada repetição: quanto mais, mais ele satura."
 
-msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
-msgstr "Ajusta o nível dos ecos depois do modelo de loop, para trazê-los de volta ao nível que tinham."
+msgid "Raises or lowers the echoes after the loop model, which already plays them back at the level they went in."
+msgstr "Aumenta ou diminui os ecos depois do modelo de loop, que já os devolve no nível em que entraram."
 
 msgid "Sync to tempo"
 msgstr "Sincronizar ao andamento"

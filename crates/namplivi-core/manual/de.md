@@ -188,7 +188,7 @@ Tab führt von der Kette zur Reihe. Nach-links und Nach-rechts wählen die Einst
 - Low-Cut und High-Cut der Wiederholungen: entfernen Tiefen und Höhen aus den Echos, bei jeder Wiederholung etwas mehr, wie ein Band oder ein analoges Delay.
 - Bass-Kuhfilter, Mittenband und Höhen-Kuhfilter: heben oder senken Tiefen, Mitten und Höhen der Echos, jeweils mit ihrer Frequenz; das Mittenband hat auch seine Breite (Q). Bei 0 dB ist ein Band aus.
 - Ein NAM-Modell auf einem Delay: Strg+M, dasselbe Tastenkürzel wie für einen NAM-Block, setzt ein Modell in die Schleife des Delays. Das erste Echo und jede Wiederholung durchlaufen es, wie eine Bandmaschine oder eine analoge Schaltung; der Originalklang nie, und ein Delay im Bypass spielt kein Modell. „Loop-Modell des Delays entfernen“ im Menü Block nimmt es weg.
-- Drive und Pegel des Loop-Modells: wie stark die Echos das Modell antreiben, dann ihr Pegel danach.
+- Drive und Pegel des Loop-Modells: wie stark die Echos das Modell antreiben, dann ihr Pegel danach. Das Modell gibt die Echos mit dem Pegel dessen wieder, was hineingeht, gemessen beim Laden: Sie sind nie lauter als Ihre Gitarre.
 - Eigene Delay-Voreinstellungen: „Delay als Voreinstellung speichern…“ im Menü Block behält die Einstellungen des Delays, seine Tempo-Synchronisation und sein Loop-Modell unter einem Namen; „Delay-Voreinstellung laden…“ setzt eine auf das ausgewählte Delay, in einem Rückgängig-Schritt.
 
 Ihre Voreinstellungen sind Dateien in Dokumente/Namplivi/Delay presets: Löschen oder teilen Sie sie dort. Das Modell einer Voreinstellung wird nur gesetzt, wenn seine Datei unverändert gefunden wird; sonst lädt das Delay ohne es und sagt es. Mit einem Loop-Modell ist die kürzeste Zeit ein Audioblock.

@@ -946,7 +946,7 @@ msgstr ""
 msgid "Sets how hard the echoes drive the delay's loop model, a NAM model they pass through at each repeat: the more, the more it saturates."
 msgstr ""
 
-msgid "Sets the echoes' level after the loop model, to bring them back to the level they had."
+msgid "Raises or lowers the echoes after the loop model, which already plays them back at the level they went in."
 msgstr ""
 
 msgid "Chooses the character of the reverb: digital, a room, a plate or a spring."
