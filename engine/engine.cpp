@@ -241,21 +241,36 @@ private:
     }
 };
 // A delay's loop model: each side through its own model, in place, then brought back to the level
-// that entered it. The delay's trims act around it.
+// that entered it. The levels in and out are followed over about 40 ms, so that a repeat keeps the
+// model's tone and saturation but leaves at the level it came in: a model's compression neither
+// buries the echoes nor holds up their fading, which the feedback alone sets. The gain starts at
+// the one measured when the model loaded. The delay's trims act around it.
 class NamLoop final : public namplivi::ProcessingNode {
     std::array<std::unique_ptr<nam::DSP>,2> dsps;
     uint32_t channels;
-    double match; // the model's level brought back to the guitar's, as measured when it loaded
+    double seconds; // a frame's length
+    std::array<double,2> powerIn{},powerOut{},gain{};
 public:
-    NamLoop(std::array<std::unique_ptr<nam::DSP>,2> models,uint32_t count,double level)
-        :dsps(std::move(models)),channels(count),match(level) {}
+    NamLoop(std::array<std::unique_ptr<nam::DSP>,2> models,uint32_t count,double rate,double start)
+        :dsps(std::move(models)),channels(count),seconds(1/rate) {gain.fill(start);}
     bool process(const namplivi::ProcessBlock& block,const namplivi::NodeParameters&) noexcept override {
-        if(block.channels!=channels || !block.input || !block.output)return false;
+        if(block.channels!=channels || !block.input || !block.output || block.frames==0)return false;
         try {
+            const double follow=1-std::exp(-static_cast<double>(block.frames)*seconds/0.04);
             for(uint32_t c=0;c<channels;++c) {
                 double* source=const_cast<double*>(block.input[c]);double* destination=block.output[c];
+                double in=0;for(uint32_t i=0;i<block.frames;++i)in+=source[i]*source[i];
                 dsps[c]->process(&source,&destination,static_cast<int>(block.frames));
-                for(uint32_t i=0;i<block.frames;++i)destination[i]*=match;
+                double out=0;for(uint32_t i=0;i<block.frames;++i)out+=destination[i]*destination[i];
+                powerIn[c]+=follow*(in/block.frames-powerIn[c]);
+                powerOut[c]+=follow*(out/block.frames-powerOut[c]);
+                // Below -100 dBFS either way, nothing to follow: the gain stays as it was.
+                double target=gain[c];
+                if(powerIn[c]>1e-10 && powerOut[c]>1e-10 && std::isfinite(powerOut[c]))
+                    target=std::clamp(std::sqrt(powerIn[c]/powerOut[c]),0.001,31.6);
+                const double step=(target-gain[c])/block.frames;
+                for(uint32_t i=0;i<block.frames;++i)destination[i]*=gain[c]+step*(i+1);
+                gain[c]=target;
             }
             return true;
         } catch(...) {return false;}
@@ -941,14 +956,14 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
     // A block's NAM models, one per channel, read, checked against their hash and proven
     // allocation-free at the chain's block before they may play.
     struct LoadedModels {std::array<std::unique_ptr<nam::DSP>,2> models;std::string hash;uint64_t bytes=0;double match=1;};
-    // The coefficient that plays a model at the level of what enters it: a guitar-like noise, at a
-    // played level and at a tail's, goes through, and the louder of the two gains is undone, so that
-    // neither a played note nor a fading repeat comes out louder than it went in.
+    // The coefficient that plays a model at the level of what enters it, the loop's gain until it
+    // follows the echoes themselves: a guitar-like noise at a played level goes through, and its
+    // gain is undone.
     auto levelMatch=[&](nam::DSP& dsp)->double {
         dsp.Reset(engine.rate,engine.block);
         std::array<double,256> in{},out{};double* ip=in.data();double* op=out.data();
         double loudest=0;
-        for(const double rms:{0.125,0.0158}) { // -18 and -36 dBFS
+        for(const double rms:{0.125}) { // -18 dBFS, a played note
             uint32_t seed=0x9e3779b9u;double low=0,sumIn=0,sumOut=0;
             for(int pass=0;pass<112;++pass) {
                 checkRevision(engine,revision);
@@ -1071,7 +1086,7 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
             std::unique_ptr<namplivi::ProcessingNode> loop;uint64_t loopBytes=0;std::string loopHash;
             if(loopModel) {
                 auto loaded=loadModels(assetKey,channels,true);
-                loop=std::make_unique<NamLoop>(std::move(loaded.models),channels,loaded.match);
+                loop=std::make_unique<NamLoop>(std::move(loaded.models),channels,engine.rate,loaded.match);
                 loopBytes=loaded.bytes*channels;loopHash=loaded.hash;++engine.modelLoads;
             }
             auto prepared=namplivi::prepareDelay({engine.rate,static_cast<uint32_t>(engine.block),channels},values,engine.delayBudget,
