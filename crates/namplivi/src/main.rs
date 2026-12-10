@@ -242,6 +242,9 @@ fn avx2_detected() -> bool {
 /// simulated state that makes no sense is logged and stays a simulation.
 fn update_port(args: &[String], data_folder: Option<&Path>) -> Option<Box<dyn UpdatePort>> {
     match command_line_update_source(args) {
+        // The releases are Windows installers: a macOS build updates from its own source until
+        // the releases carry a macOS package. No port, no question asked of GitHub.
+        UpdateSource::System if !cfg!(windows) => None,
         UpdateSource::System => {
             // With no folder of its own, the installation's log goes where the installer does.
             let folder = data_folder.map_or_else(std::env::temp_dir, Path::to_path_buf);

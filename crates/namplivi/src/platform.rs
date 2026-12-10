@@ -182,9 +182,181 @@ pub fn asio_drivers() -> Vec<String> {
     asio::drivers(root, list, asio::HKEY_CLASSES_ROOT, "CLSID")
 }
 
-#[cfg(not(windows))]
+/// macOS: the Core Audio devices that play, by the names the engine lists them by, which are
+/// JUCE's: each device's name, those JUCE aggregates itself left out, the same name twice numbered
+/// " (1)", " (2)"... No device is opened.
+#[cfg(target_os = "macos")]
+pub fn asio_drivers() -> Vec<String> {
+    let mut names: Vec<String> = core_audio::devices()
+        .into_iter()
+        .filter(|&device| core_audio::output_channels(device) > 0)
+        .filter_map(core_audio::name)
+        .filter(|name| !name.starts_with("_JucePrivateAggregateDevice_"))
+        .collect();
+    // As JUCE's StringArray::appendNumbersToDuplicates(false, true).
+    for i in 0..names.len() {
+        let original = names[i].clone();
+        if !names[i + 1..].contains(&original) {
+            continue;
+        }
+        let mut number = 1;
+        names[i] = format!("{original} ({number})");
+        for later in names.iter_mut().skip(i + 1) {
+            if *later == original {
+                number += 1;
+                *later = format!("{original} ({number})");
+            }
+        }
+    }
+    names
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn asio_drivers() -> Vec<String> {
     Vec::new()
+}
+
+/// The few Core Audio and CoreFoundation calls that list the devices.
+#[cfg(target_os = "macos")]
+mod core_audio {
+    use std::ffi::c_void;
+
+    const fn four(code: &[u8; 4]) -> u32 {
+        u32::from_be_bytes(*code)
+    }
+    const SYSTEM_OBJECT: u32 = 1;
+    const DEVICES: u32 = four(b"dev#");
+    const DEVICE_NAME: u32 = four(b"lnam");
+    const STREAM_CONFIGURATION: u32 = four(b"slay");
+    const SCOPE_GLOBAL: u32 = four(b"glob");
+    const SCOPE_OUTPUT: u32 = four(b"outp");
+    const UTF8: u32 = 0x0800_0100;
+
+    #[repr(C)]
+    struct Address {
+        selector: u32,
+        scope: u32,
+        element: u32,
+    }
+
+    #[link(name = "CoreAudio", kind = "framework")]
+    unsafe extern "C" {
+        fn AudioObjectGetPropertyDataSize(
+            object: u32,
+            address: *const Address,
+            qualifier_size: u32,
+            qualifier: *const c_void,
+            size: *mut u32,
+        ) -> i32;
+        fn AudioObjectGetPropertyData(
+            object: u32,
+            address: *const Address,
+            qualifier_size: u32,
+            qualifier: *const c_void,
+            size: *mut u32,
+            data: *mut c_void,
+        ) -> i32;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFStringGetLength(string: *const c_void) -> isize;
+        fn CFStringGetMaximumSizeForEncoding(length: isize, encoding: u32) -> isize;
+        fn CFStringGetCString(
+            string: *const c_void,
+            buffer: *mut u8,
+            size: isize,
+            encoding: u32,
+        ) -> u8;
+        fn CFRelease(object: *const c_void);
+    }
+
+    /// The property's bytes, in a buffer aligned for any of its fields.
+    fn property(object: u32, selector: u32, scope: u32) -> Option<Vec<u64>> {
+        let address = Address {
+            selector,
+            scope,
+            element: 0,
+        };
+        let mut size = 0u32;
+        // SAFETY: an address and an out-size.
+        if unsafe {
+            AudioObjectGetPropertyDataSize(object, &address, 0, std::ptr::null(), &mut size)
+        } != 0
+        {
+            return None;
+        }
+        let mut data = vec![0u64; (size as usize).div_ceil(8).max(1)];
+        // SAFETY: a buffer of at least `size` bytes.
+        let status = unsafe {
+            AudioObjectGetPropertyData(
+                object,
+                &address,
+                0,
+                std::ptr::null(),
+                &mut size,
+                data.as_mut_ptr().cast(),
+            )
+        };
+        (status == 0).then_some(data)
+    }
+
+    pub fn devices() -> Vec<u32> {
+        let Some(data) = property(SYSTEM_OBJECT, DEVICES, SCOPE_GLOBAL) else {
+            return Vec::new();
+        };
+        // SAFETY: the property is an array of AudioObjectIDs, u32s, in the buffer's bytes.
+        let ids =
+            unsafe { std::slice::from_raw_parts(data.as_ptr().cast::<u32>(), data.len() * 2) };
+        let mut size = 0u32;
+        let address = Address {
+            selector: DEVICES,
+            scope: SCOPE_GLOBAL,
+            element: 0,
+        };
+        // SAFETY: as in `property`.
+        unsafe {
+            AudioObjectGetPropertyDataSize(SYSTEM_OBJECT, &address, 0, std::ptr::null(), &mut size)
+        };
+        ids[..(size as usize / 4).min(ids.len())].to_vec()
+    }
+
+    /// The channels the device plays: the sum over its output streams' AudioBufferList, whose
+    /// buffers, of 16 bytes each, start at byte 8.
+    pub fn output_channels(device: u32) -> u32 {
+        let Some(data) = property(device, STREAM_CONFIGURATION, SCOPE_OUTPUT) else {
+            return 0;
+        };
+        // SAFETY: the buffer holds an AudioBufferList of `count` buffers.
+        let bytes =
+            unsafe { std::slice::from_raw_parts(data.as_ptr().cast::<u8>(), data.len() * 8) };
+        let word = |at: usize| {
+            bytes
+                .get(at..at + 4)
+                .map_or(0, |w| u32::from_ne_bytes([w[0], w[1], w[2], w[3]]))
+        };
+        let count = word(0) as usize;
+        (0..count).map(|b| word(8 + 16 * b)).sum()
+    }
+
+    pub fn name(device: u32) -> Option<String> {
+        let data = property(device, DEVICE_NAME, SCOPE_GLOBAL)?;
+        let string = data[0] as *const c_void;
+        if string.is_null() {
+            return None;
+        }
+        // SAFETY: a CFString the property gave, released once copied.
+        unsafe {
+            let size = CFStringGetMaximumSizeForEncoding(CFStringGetLength(string), UTF8) + 1;
+            let mut buffer = vec![0u8; size.max(1) as usize];
+            let copied = CFStringGetCString(string, buffer.as_mut_ptr(), size, UTF8);
+            CFRelease(string);
+            if copied == 0 {
+                return None;
+            }
+            let end = buffer.iter().position(|&b| b == 0).unwrap_or(buffer.len());
+            Some(String::from_utf8_lossy(&buffer[..end]).into_owned())
+        }
+    }
 }
 
 #[cfg(windows)]
@@ -735,7 +907,6 @@ pub fn keep_drop_down_from_a_still_pointer(_window: *mut std::ffi::c_void) {}
 /// A dynamic library loaded for the life of the process: the engine's DLL. It is never unloaded,
 /// so the addresses of its functions stay valid.
 pub struct Library {
-    #[cfg(windows)]
     module: *mut std::ffi::c_void,
 }
 
@@ -767,12 +938,18 @@ impl Library {
         Ok(Library { module })
     }
 
+    /// macOS: the dylib, through dlopen, its symbols kept to itself (`RTLD_LOCAL`).
     #[cfg(not(windows))]
     pub fn open(path: &std::path::Path) -> Result<Library, String> {
-        Err(format!(
-            "{}: no engine on this platform yet",
-            path.display()
-        ))
+        use std::os::unix::ffi::OsStrExt;
+        let name = std::ffi::CString::new(path.as_os_str().as_bytes())
+            .map_err(|_| format!("{}: a path holding a NUL", path.display()))?;
+        // SAFETY: a NUL-terminated path.
+        let module = unsafe { dl::dlopen(name.as_ptr(), dl::RTLD_NOW | dl::RTLD_LOCAL) };
+        if module.is_null() {
+            return Err(format!("{}: {}", path.display(), dl::last_error()));
+        }
+        Ok(Library { module })
     }
 
     /// The address of the exported function `name`.
@@ -789,7 +966,38 @@ impl Library {
 
     #[cfg(not(windows))]
     pub fn symbol(&self, name: &str) -> Result<*const std::ffi::c_void, String> {
-        Err(format!("{name}: no engine on this platform yet"))
+        let name_z =
+            std::ffi::CString::new(name).map_err(|_| format!("{name}: a name holding a NUL"))?;
+        // SAFETY: a module this process loaded and a NUL-terminated name.
+        let address = unsafe { dl::dlsym(self.module, name_z.as_ptr()) };
+        if address.is_null() {
+            return Err(format!("{name}: missing from the engine"));
+        }
+        Ok(address.cast_const())
+    }
+}
+
+#[cfg(not(windows))]
+mod dl {
+    use std::ffi::{c_char, c_int, c_void};
+    pub const RTLD_NOW: c_int = 0x2;
+    pub const RTLD_LOCAL: c_int = 0x4;
+    unsafe extern "C" {
+        pub fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
+        pub fn dlsym(module: *mut c_void, name: *const c_char) -> *mut c_void;
+        fn dlerror() -> *const c_char;
+    }
+    /// What the loader said of the last failure.
+    pub fn last_error() -> String {
+        // SAFETY: dlerror returns a NUL-terminated string, or null.
+        let text = unsafe { dlerror() };
+        if text.is_null() {
+            return "the loader gave no reason".into();
+        }
+        // SAFETY: as above, not null.
+        unsafe { std::ffi::CStr::from_ptr(text) }
+            .to_string_lossy()
+            .into_owned()
     }
 }
 
@@ -864,8 +1072,51 @@ pub fn capture_crt_stderr(sink: impl Fn(String) + Send + 'static) -> Result<(), 
 }
 
 #[cfg(not(windows))]
-pub fn capture_crt_stderr(_sink: impl Fn(String) + Send + 'static) -> Result<(), String> {
-    Ok(())
+pub fn capture_crt_stderr(sink: impl Fn(String) + Send + 'static) -> Result<(), String> {
+    // macOS: standard error, descriptor 2, replaced by a pipe's write end, as on Windows; the
+    // engine's C++ writes there through the same libc.
+    use std::io::{BufRead, BufReader};
+    use std::os::fd::FromRawFd;
+    use std::sync::Once;
+    unsafe extern "C" {
+        fn pipe(fds: *mut i32) -> i32;
+        fn dup2(from: i32, to: i32) -> i32;
+        fn close(fd: i32) -> i32;
+    }
+    static ONCE: Once = Once::new();
+    let mut result = Ok(());
+    ONCE.call_once(|| {
+        let mut fds = [0i32; 2];
+        // SAFETY: an array of two descriptors.
+        if unsafe { pipe(fds.as_mut_ptr()) } != 0 {
+            result = Err(format!("pipe: {}", std::io::Error::last_os_error()));
+            return;
+        }
+        // SAFETY: plain descriptors; 2 is standard error, replaced by a duplicate of the write end.
+        if unsafe { dup2(fds[1], 2) } < 0 {
+            result = Err(format!("dup2: {}", std::io::Error::last_os_error()));
+            return;
+        }
+        // SAFETY: the write end's own descriptor, no longer needed once 2 duplicates it.
+        unsafe { close(fds[1]) };
+        // SAFETY: the read end, owned by this file alone.
+        let reader = unsafe { std::fs::File::from_raw_fd(fds[0]) };
+        let spawned = std::thread::Builder::new()
+            .name("stderr".into())
+            .spawn(move || {
+                for line in BufReader::new(reader).lines() {
+                    let Ok(line) = line else { break };
+                    let line = line.trim_end();
+                    if !line.is_empty() {
+                        sink(line.to_string());
+                    }
+                }
+            });
+        if let Err(error) = spawned {
+            result = Err(error.to_string());
+        }
+    });
+    result
 }
 
 /// Gives each item of the native tree `window` a check box, the one the screen reader reads as
@@ -1257,17 +1508,153 @@ mod credentials {
     }
 }
 
-#[cfg(not(windows))]
+/// macOS: a generic password of the user's login keychain, of the service `name` and the account
+/// "Namplivi", readable by this application without asking.
+#[cfg(target_os = "macos")]
+pub fn read_secret(name: &str) -> Result<Option<String>, String> {
+    let mut length: u32 = 0;
+    let mut data: *mut std::ffi::c_void = std::ptr::null_mut();
+    // SAFETY: lengths and pointers of the service and account; `data` freed below.
+    let status = unsafe {
+        keychain::SecKeychainFindGenericPassword(
+            std::ptr::null(),
+            keychain::len(name)?,
+            name.as_ptr(),
+            keychain::len(keychain::ACCOUNT)?,
+            keychain::ACCOUNT.as_ptr(),
+            &mut length,
+            &mut data,
+            std::ptr::null_mut(),
+        )
+    };
+    if status == keychain::ITEM_NOT_FOUND {
+        return Ok(None);
+    }
+    if status != 0 {
+        return Err(format!("SecKeychainFindGenericPassword: error {status}"));
+    }
+    // SAFETY: the keychain gave `length` bytes at `data`, freed once copied.
+    let secret = unsafe {
+        let bytes = std::slice::from_raw_parts(data.cast::<u8>(), length as usize).to_vec();
+        keychain::SecKeychainItemFreeContent(std::ptr::null_mut(), data);
+        String::from_utf8(bytes)
+    };
+    secret
+        .map(Some)
+        .map_err(|_| format!("{name}: a keychain item that is not UTF-8"))
+}
+
+/// Writes `secret`, in UTF-8, under `name`, replacing what was there.
+#[cfg(target_os = "macos")]
+pub fn write_secret(name: &str, secret: &str) -> Result<(), String> {
+    delete_secret(name)?;
+    // SAFETY: lengths and pointers of the service, account and secret.
+    let status = unsafe {
+        keychain::SecKeychainAddGenericPassword(
+            std::ptr::null_mut(),
+            keychain::len(name)?,
+            name.as_ptr(),
+            keychain::len(keychain::ACCOUNT)?,
+            keychain::ACCOUNT.as_ptr(),
+            keychain::len(secret)?,
+            secret.as_ptr().cast(),
+            std::ptr::null_mut(),
+        )
+    };
+    if status != 0 {
+        return Err(format!("SecKeychainAddGenericPassword: error {status}"));
+    }
+    Ok(())
+}
+
+/// Deletes the secret `name`: whether there was one.
+#[cfg(target_os = "macos")]
+pub fn delete_secret(name: &str) -> Result<bool, String> {
+    let mut item: *mut std::ffi::c_void = std::ptr::null_mut();
+    // SAFETY: lengths and pointers of the service and account; `item` released below.
+    let status = unsafe {
+        keychain::SecKeychainFindGenericPassword(
+            std::ptr::null(),
+            keychain::len(name)?,
+            name.as_ptr(),
+            keychain::len(keychain::ACCOUNT)?,
+            keychain::ACCOUNT.as_ptr(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            &mut item,
+        )
+    };
+    if status == keychain::ITEM_NOT_FOUND {
+        return Ok(false);
+    }
+    if status != 0 {
+        return Err(format!("SecKeychainFindGenericPassword: error {status}"));
+    }
+    // SAFETY: the item the keychain found, released once deleted.
+    let deleted = unsafe {
+        let deleted = keychain::SecKeychainItemDelete(item);
+        keychain::CFRelease(item);
+        deleted
+    };
+    if deleted != 0 {
+        return Err(format!("SecKeychainItemDelete: error {deleted}"));
+    }
+    Ok(true)
+}
+
+/// The keychain's generic passwords. Deprecated by Apple in favour of SecItem's dictionaries, and
+/// still the simplest call to make without a CoreFoundation binding: it works on every macOS.
+#[cfg(target_os = "macos")]
+mod keychain {
+    use std::ffi::c_void;
+    pub const ACCOUNT: &str = "Namplivi";
+    /// `errSecItemNotFound`.
+    pub const ITEM_NOT_FOUND: i32 = -25300;
+    pub fn len(text: &str) -> Result<u32, String> {
+        u32::try_from(text.len()).map_err(|_| "too long for the keychain".to_string())
+    }
+    #[link(name = "Security", kind = "framework")]
+    unsafe extern "C" {
+        pub fn SecKeychainFindGenericPassword(
+            keychains: *const c_void,
+            service_length: u32,
+            service: *const u8,
+            account_length: u32,
+            account: *const u8,
+            password_length: *mut u32,
+            password: *mut *mut c_void,
+            item: *mut *mut c_void,
+        ) -> i32;
+        pub fn SecKeychainAddGenericPassword(
+            keychain: *mut c_void,
+            service_length: u32,
+            service: *const u8,
+            account_length: u32,
+            account: *const u8,
+            password_length: u32,
+            password: *const c_void,
+            item: *mut *mut c_void,
+        ) -> i32;
+        pub fn SecKeychainItemFreeContent(attributes: *mut c_void, data: *mut c_void) -> i32;
+        pub fn SecKeychainItemDelete(item: *mut c_void) -> i32;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        pub fn CFRelease(object: *const c_void);
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn read_secret(_name: &str) -> Result<Option<String>, String> {
     Err("no credential store on this platform yet".into())
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn write_secret(_name: &str, _secret: &str) -> Result<(), String> {
     Err("no credential store on this platform yet".into())
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn delete_secret(_name: &str) -> Result<bool, String> {
     Err("no credential store on this platform yet".into())
 }
@@ -1407,6 +1794,7 @@ pub fn secure_random(bytes: &mut [u8]) -> bool {
 }
 
 /// What a context menu's own loop took, seen while it is open.
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuSeen {
     /// Enter, pressed on the item of this id, or on none.

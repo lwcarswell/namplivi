@@ -141,6 +141,8 @@ fn what_ship_shape_answers_is_read_for_the_core() {
 
 /// What ship-shape is handed: the installer's name, said to be an installer, this version, the
 /// compiled key, and the three arguments of a silent update.
+// Windows paths and the Windows installer: Windows only.
+#[cfg(windows)]
 #[test]
 fn ship_shape_is_told_of_an_installer_run_silently() {
     let folder = Path::new(r"D:\Profiles\some one\AppData\Local\Namplivi");

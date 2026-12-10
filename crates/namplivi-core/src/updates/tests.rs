@@ -2,6 +2,7 @@
 //! No, the installation that failed.
 
 use std::collections::HashSet;
+#[cfg(windows)]
 use std::path::Path;
 
 use super::*;
@@ -202,6 +203,8 @@ fn a_start_still_in_the_version_that_left_finds_the_installation_failed() {
     assert_eq!(calls(&mut updates), [UpdateCall::InstallerRemoved]);
 }
 
+// Windows paths and the Windows installer: Windows only.
+#[cfg(windows)]
 #[test]
 fn the_installer_runs_silently_with_its_log_in_the_data_folder() {
     assert_eq!(

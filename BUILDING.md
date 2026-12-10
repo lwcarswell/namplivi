@@ -46,10 +46,10 @@ cargo build
 `cargo build` builds the application into `target\debug\namplivi.exe`. The first time, it
 downloads and builds wxWidgets into `build\wx\0.9.25\debug\`.
 
-## macOS (engine and plugin)
+## macOS
 
-The engine, the plugin (VST3 and Audio Unit) and their C++ tests also build on macOS, on Apple
-silicon or Intel. The application itself does not yet.
+The engine, the plugin (VST3 and Audio Unit), the application and their tests also build on
+macOS, on Apple silicon or Intel.
 
 Prerequisites: Xcode or its Command Line Tools (`xcode-select --install`), and from Homebrew
 `cmake`, `ninja`, `gettext` and `rustup`. Then, at the root of the clone:
@@ -59,7 +59,17 @@ bash scripts/fetch_deps.sh
 bash scripts/build_engine.sh
 ctest --test-dir build/cmake/Release --output-on-failure
 build/cmake/Release/plugin_tests
+bash scripts/build_prism.sh
+cargo build
+cargo test
+bash scripts/bundle_macos.sh
+open target/debug/Namplivi.app
 ```
+
+`scripts/bundle_macos.sh` assembles `target/debug/Namplivi.app`, the engine inside it, signed ad hoc:
+enough to run on the Mac that built it. Prism speaks through VoiceOver. TONE3000's sign-in is kept
+in the login keychain. The application does not update itself on macOS: the releases are Windows
+installers.
 
 On macOS the engine plays through Core Audio: each device that both records and plays is listed
 where Windows lists an ASIO driver. A Mac whose input and output are separate devices joins them in

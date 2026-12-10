@@ -672,6 +672,8 @@ mod tests {
         assert_eq!(tabs.current_index(), 1);
     }
 
+    // Windows paths and the Windows installer: Windows only.
+    #[cfg(windows)]
     #[test]
     fn the_local_tab_is_named_local_with_the_project_s_name_before_it() {
         let (english, untitled) = with_locale("en", || {

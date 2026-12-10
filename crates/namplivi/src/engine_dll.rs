@@ -7,7 +7,11 @@
 #[cfg(test)]
 use std::path::PathBuf;
 
+#[cfg(not(target_os = "macos"))]
 pub const DLL: &str = "NampliviEngine.dll";
+/// macOS: the engine is a dylib, which scripts/build_engine.sh builds.
+#[cfg(target_os = "macos")]
+pub const DLL: &str = "libNampliviEngine.dylib";
 /// Overrides where the engine's DLL is looked for.
 pub const DLL_VARIABLE: &str = "NAMPLIVI_ENGINE_DLL";
 /// Where scripts\build_engine.cmd builds the engine, under a checkout.
@@ -55,7 +59,7 @@ fn no_engine_message(main: Option<&str>) -> String {
     )
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
 

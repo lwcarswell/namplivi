@@ -142,6 +142,8 @@ mod tests {
         project::parse(PROJECT, Path::new(r"D:\Guitar\Chains")).unwrap()
     }
 
+    // Windows paths and the Windows installer: Windows only.
+    #[cfg(windows)]
     #[test]
     fn a_rescue_reads_back_as_written_with_its_origin_and_its_identifiers() {
         let dir = scratch("round-trip");

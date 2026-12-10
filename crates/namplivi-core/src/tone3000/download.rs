@@ -338,7 +338,10 @@ impl Record {
                 let id = m.get("id")?.as_u64()?;
                 let plain = !file.is_empty()
                     && Path::new(file).file_name().and_then(|f| f.to_str()) == Some(file)
-                    && file != "..";
+                    && file != ".."
+                    // A separator on Windows, where the record may have been written: refused
+                    // everywhere, so that a record is believed the same on every system.
+                    && !file.contains('\\');
                 plain.then(|| Kept {
                     id,
                     file: file.to_string(),

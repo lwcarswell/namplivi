@@ -385,6 +385,8 @@ mod tests {
         assert_eq!(mixed.name.as_deref(), Some("Plexi"));
     }
 
+    // Windows paths and the Windows installer: Windows only.
+    #[cfg(windows)]
     #[test]
     fn a_scan_reads_the_subfolders_sorted_and_says_what_it_cannot_read() {
         // A file it cannot read comes with its reason, in words.

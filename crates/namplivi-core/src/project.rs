@@ -391,7 +391,18 @@ fn relative(path: &str, folder: &Path) -> String {
     for component in &mine[common..] {
         out.push(component);
     }
-    out.display().to_string()
+    // Outside Windows the steps are joined by backslashes too: a project file reads the same
+    // whatever system wrote it, and one written on a Mac opens on Windows as it is
+    // (`windows_written` reads them back).
+    if cfg!(windows) {
+        out.display().to_string()
+    } else {
+        let steps: Vec<String> = out
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect();
+        steps.join("\\")
+    }
 }
 
 fn damaged(reason: impl Into<String>) -> ProjectError {
@@ -618,6 +629,15 @@ fn resolve(written: &str, folder: &Path) -> Result<String, ProjectError> {
     {
         return Err(damaged("invalid asset path"));
     }
+    #[cfg(not(windows))]
+    let written = &match windows_written(written) {
+        WindowsWritten::Ambiguous => {
+            return Err(damaged(format!("ambiguous asset path {written:?}")));
+        }
+        // A whole path of a Windows machine: kept as it is, an asset that is missing here.
+        WindowsWritten::Whole => return Ok(written.to_string()),
+        WindowsWritten::Relative(native) => native,
+    };
     let path = Path::new(written);
     if !path.is_absolute()
         && (path.has_root() || matches!(path.components().next(), Some(Component::Prefix(_))))
@@ -625,6 +645,32 @@ fn resolve(written: &str, folder: &Path) -> Result<String, ProjectError> {
         return Err(damaged(format!("ambiguous asset path {written:?}")));
     }
     Ok(normalized(&folder.join(path)).display().to_string())
+}
+
+/// What a path a project file holds means outside Windows, where the file may have been written
+/// on Windows: its backslashes separate folders there, and a backslash is no character a
+/// Windows file name can hold.
+#[cfg(not(windows))]
+enum WindowsWritten {
+    /// On the current drive ("\models\a.nam") or relative to a drive ("C:a.nam").
+    Ambiguous,
+    /// "C:\models\a.nam" or "\\server\share\a.nam".
+    Whole,
+    /// Any other, its backslashes made slashes.
+    Relative(String),
+}
+
+#[cfg(not(windows))]
+fn windows_written(written: &str) -> WindowsWritten {
+    let bytes = written.as_bytes();
+    let drive = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
+    if written.starts_with("\\\\") || (drive && matches!(bytes.get(2), Some(b'\\' | b'/'))) {
+        WindowsWritten::Whole
+    } else if drive || written.starts_with('\\') {
+        WindowsWritten::Ambiguous
+    } else {
+        WindowsWritten::Relative(written.replace('\\', "/"))
+    }
 }
 
 /// `path` without its `.` and `..` steps; `..` never climbs above the root.
@@ -1317,14 +1363,8 @@ mod tests {
         assert_eq!(fields, expected);
         assert_eq!(amp["id"], "2f1c6a0e-8b7d-4c3a-9e21-5d4f6a7b8c90");
         assert_eq!(amp["processor"], "nam");
-        // Relative to the project's folder.
-        assert_eq!(
-            amp["model"]["path"],
-            Path::new("models")
-                .join("Clean amp.nam")
-                .display()
-                .to_string()
-        );
+        // Relative to the project's folder, its steps joined by backslashes on every system.
+        assert_eq!(amp["model"]["path"], "models\\Clean amp.nam");
         assert_eq!(amp["model"]["assumedSampleRate"], Value::Null);
         assert_eq!(
             amp["parameters"],

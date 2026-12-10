@@ -3212,6 +3212,9 @@ msgstr ""
 msgid "Reverb factory returned no processor or nonzero algorithmic latency."
 msgstr ""
 
+msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
+msgstr ""
+
 msgid "The Windows output device {0} is held by another application in exclusive mode."
 msgstr ""
 
@@ -3225,9 +3228,6 @@ msgid "Windows did not give its output devices (WASAPI error {0})."
 msgstr ""
 
 msgid "The Windows output device's events could not be created."
-msgstr ""
-
-msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
 msgstr ""
 
 msgid "The Windows output device {0} plays a format Namplivi does not write."

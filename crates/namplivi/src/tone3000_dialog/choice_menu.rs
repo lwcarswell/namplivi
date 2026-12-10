@@ -235,6 +235,8 @@ pub(super) fn open(list: &Choice, name: &str, values: &[String], in_force: usize
         }
     });
     list.popup_menu(&mut menu, Some(below));
+    // The watch ends with the menu. Outside Windows it watches nothing and has no Drop.
+    #[cfg_attr(not(windows), allow(clippy::drop_non_drop))]
     drop(watch);
     list.unbind(token);
     menu.destroy_menu();
