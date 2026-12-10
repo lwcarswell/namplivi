@@ -36,10 +36,33 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
+#endif
 
 using Json = nlohmann::json;
 namespace {
+// The audio callback's floating-point mode: denormals flushed to zero, rounding to nearest. The
+// previous mode is given back when the callback returns. x64: MXCSR's FTZ and DAZ. ARM64 (Apple
+// silicon): FPCR's FZ, and its rounding mode cleared to nearest.
+#if defined(__x86_64__) || defined(_M_X64)
+using FloatMode = unsigned int;
+inline FloatMode enterAudioFloatMode() noexcept { const auto mxcsr=_mm_getcsr(); _mm_setcsr((mxcsr | 0x8040u) & ~0x6000u); return mxcsr; }
+inline void leaveAudioFloatMode(FloatMode mode) noexcept { _mm_setcsr(mode); }
+#elif defined(__aarch64__)
+// The status register too, whose sticky flags MXCSR holds on x64: the caller's are given back.
+struct FloatMode { uint64_t control,status; };
+inline FloatMode enterAudioFloatMode() noexcept {
+    FloatMode mode; asm volatile("mrs %0, fpcr" : "=r"(mode.control)); asm volatile("mrs %0, fpsr" : "=r"(mode.status));
+    asm volatile("msr fpcr, %0" :: "r"((mode.control | (1ull<<24)) & ~(3ull<<22)));
+    return mode;
+}
+inline void leaveAudioFloatMode(FloatMode mode) noexcept {
+    asm volatile("msr fpcr, %0" :: "r"(mode.control)); asm volatile("msr fpsr, %0" :: "r"(mode.status));
+}
+#else
+#error "Namplivi's engine sets the floating-point mode of x64 and ARM64 processors only."
+#endif
 thread_local char error[4096]{};
 // The last error's sentence, then each value of its variable parts, each ended by a NUL.
 thread_local char reason[4096]{};
@@ -341,6 +364,21 @@ struct Plan {
 // and no error, and its own thread then reads a null pointer (measured). Whoever holds it never
 // takes a handle's control lock.
 std::mutex asioDrivers;
+// The words for the device a configuration names, as its system calls it: an ASIO driver on
+// Windows, an audio device on macOS.
+#if defined(NAMPLIVI_COREAUDIO) && NAMPLIVI_COREAUDIO
+std::string deviceMissing() { return npl::tr("Audio device missing."); }
+std::string deviceNotLoaded() { return npl::tr("Audio device not loaded."); }
+std::string deviceWithoutOutput() { return npl::tr("The device has no output."); }
+std::string deviceErrorUnsaid() { return npl::tr("Device error, without a message."); }
+std::string deviceNotReopened() { return npl::tr("The device did not reopen."); }
+#else
+std::string deviceMissing() { return npl::tr("ASIO driver missing."); }
+std::string deviceNotLoaded() { return npl::tr("ASIO driver not loaded."); }
+std::string deviceWithoutOutput() { return npl::tr("The driver has no output."); }
+std::string deviceErrorUnsaid() { return npl::tr("Driver error, without a message."); }
+std::string deviceNotReopened() { return npl::tr("The driver did not reopen."); }
+#endif
 struct Engine : juce::AudioIODeviceCallback {
     std::mutex control;
     // deviceFaults counts the device's faults, apart from the engine's own in stats.faults: a
@@ -362,6 +400,9 @@ struct Engine : juce::AudioIODeviceCallback {
     int preferredAtOpen=0;
     std::unique_ptr<juce::AudioIODeviceType> type;
     std::unique_ptr<juce::AudioIODevice> device;
+    // The device the input comes from: the open device's own name, unless the system opens an
+    // input device apart from the output one (Core Audio). Under control.
+    juce::String inputName;
     // One producer/control, one consumer/audio. Three plans maximum. No audio
     // ownership operations: only raw pointer transfers; destruction on control.
     std::atomic<Plan*> pending{nullptr}, retired{nullptr};
@@ -464,7 +505,7 @@ struct Engine : juce::AudioIODeviceCallback {
         parameterControl.reset();nodeCache.clear();
         input.fill(0); inputRight.fill(0); output.fill(0);outputRight.fill(0);cursor=0; fade=0; offline=false;offlineScheduled=false;hosted=false;
         stats.running=0; stats.muted=1; telemetry.store(stats);
-        deviceLost=false;settle=false;
+        deviceLost=false;settle=false;inputName={};
     }
     void configure(double r, int b, int actual) {
         require(std::isfinite(r) && r>=8000 && r<=192000 && b>=32 && b<=256,npl::tr("Sample rate or block size out of range."));
@@ -548,7 +589,7 @@ struct Engine : juce::AudioIODeviceCallback {
     // hears; without it, the second channel is the first.
     void process(const float* in, float* out, int frames,float* right=nullptr,bool fold=false,const float* inRight=nullptr) noexcept {
         const auto start=std::chrono::steady_clock::now();
-        const auto mxcsr=_mm_getcsr(); _mm_setcsr((mxcsr | 0x8040u) & ~0x6000u);
+        const auto floatMode=enterAudioFloatMode();
         {
             namplivi::AllocationScope allocations;
             double peakIn=0,peakOut=0;
@@ -573,7 +614,7 @@ struct Engine : juce::AudioIODeviceCallback {
         stats.cpuMax=std::max(stats.cpuMax,stats.cpuLast);
         if(stats.cpuLast>1) ++stats.overloads;
         stats.running=running;stats.muted=muted; telemetry.store(stats);
-        _mm_setcsr(mxcsr);
+        leaveAudioFloatMode(floatMode);
     }
     void audioDeviceIOCallbackWithContext(const float* const* ins,int ni,float* const* outs,int no,int frames,
                                           const juce::AudioIODeviceCallbackContext&) override {
@@ -645,7 +686,7 @@ struct Engine : juce::AudioIODeviceCallback {
         if(running.exchange(false))lose(npl::tr("The device stopped."));
     }
     void audioDeviceError(const juce::String& text) override {
-        running=false;lose(text.isEmpty() ? std::string(npl::tr("Driver error, without a message.")) : text.toStdString());
+        running=false;lose(text.isEmpty() ? deviceErrorUnsaid() : text.toStdString());
     }
     // The device stopped or failed by itself: the engine plays no more until it starts again.
     void lose(std::string reason) {
@@ -662,7 +703,7 @@ struct Engine : juce::AudioIODeviceCallback {
         if(!d.isOpen() || !std::isfinite(r) || r<8000 || r>192000 || actual<=0 || actual>namplivi::MaximumDeviceFrames) {
             running=false;
             const auto failure=d.getLastError();
-            lose(failure.isNotEmpty() ? failure.toStdString() : std::string(npl::tr("The driver did not reopen.")));
+            lose(failure.isNotEmpty() ? failure.toStdString() : deviceNotReopened());
             return;
         }
         const int chainBlock=namplivi::blockFrames(actual);
@@ -708,9 +749,9 @@ juce::String load(juce::AudioIODevice& device) {
     if(!loaded(device)) {
         auto failure=device.open({},{},0,0);device.close();
         if(failure.isNotEmpty())return failure;
-        if(!loaded(device))return npl::tr("ASIO driver not loaded.");
+        if(!loaded(device))return deviceNotLoaded();
     }
-    if(device.getOutputChannelNames().isEmpty())return npl::tr("The driver has no output.");
+    if(device.getOutputChannelNames().isEmpty())return deviceWithoutOutput();
     return {};
 }
 #if defined(NAMPLIVI_TEST_HOOKS) && NAMPLIVI_TEST_HOOKS
@@ -735,7 +776,7 @@ void reopen(Engine& e) {
     const int played=e.effective,preferred=e.preferredAtOpen;
     std::lock_guard drivers(asioDrivers);
     e.running=false;e.device->stop();e.device->close();e.device.reset();
-    e.device.reset(e.type->createDevice(name,name));
+    e.device.reset(e.type->createDevice(name,e.inputName.isEmpty() ? name : e.inputName));
     if(!e.device) {e.lose(npl::tr("The device could not be created."));return;}
     if(const auto failure=load(*e.device);failure.isNotEmpty()) {e.lose(failure.toStdString());return;}
     const int now=e.device->getDefaultBufferSize();
@@ -1137,6 +1178,9 @@ NAMPLIVI_API uint32_t namplivi_features() {
     result|=NAMPLIVI_FEATURE_NAM_IR|NAMPLIVI_FEATURE_CONVOLUTION;
 #if defined(NAMPLIVI_ASIO) && NAMPLIVI_ASIO
     result|=NAMPLIVI_FEATURE_ASIO;
+#elif defined(NAMPLIVI_COREAUDIO) && NAMPLIVI_COREAUDIO
+    // The namplivi_asio_* calls list and open these devices too.
+    result|=NAMPLIVI_FEATURE_COREAUDIO;
 #endif
     return result;
 }
@@ -1167,19 +1211,36 @@ NAMPLIVI_API int32_t namplivi_asio_drivers(uint64_t h,char* out,uint32_t cap,uin
         // opens and closes the device, so the one open stays open meanwhile.
         auto e=get(h);auto type=makeType();Json j;
         j["drivers"]=Json::array();
-        for(const auto& name:type->getDeviceNames(false)) {
+        // The devices that play, then those that only record: Core Audio lists them apart, ASIO
+        // gives each driver in both lists.
+        const auto outputs=type->getDeviceNames(false),inputs=type->getDeviceNames(true);
+        auto all=outputs;
+        for(const auto& name:inputs)all.addIfNotAlreadyThere(name);
+        for(const auto& name:all) {
+            // Core Audio may list a device without a name while one comes or goes: no one could
+            // choose it, and it is not a device yet. An ASIO driver always has its name.
+            if(name.isEmpty())continue;
             // The driver this handle plays through is read as it is open: a second instance of it
             // would disturb the first.
+            // Core Audio: the device is created for its outputs alone, and its inputs are read
+            // without it, since a device created with an input asks the user for the microphone.
+            const bool separate=type->hasSeparateInputsAndOutputs();
+            const bool plays=outputs.contains(name),records=inputs.contains(name);
+            const auto withInputs=[&](Json entry) {
+                if(separate)entry["inputs"]=names(records ? npl::recordingChannels(name) : juce::StringArray());
+                j["drivers"].push_back(std::move(entry));
+            };
             {
                 std::lock_guard lock(e->control);
-                if(e->device && e->asio && e->device->getName()==name) { j["drivers"].push_back(asioDriver(name,e->device.get(),{}));continue; }
+                if(e->device && e->asio && e->device->getName()==name) { withInputs(asioDriver(name,e->device.get(),{}));continue; }
             }
+            if(!plays) { withInputs(asioDriver(name,nullptr,{}));continue; }
 #if defined(NAMPLIVI_TEST_HOOKS) && NAMPLIVI_TEST_HOOKS
             if(e->listing)e->listing(e->listingContext);
 #endif
             std::lock_guard drivers(asioDrivers);
-            std::unique_ptr<juce::AudioIODevice> device(type->createDevice(name,name));
-            j["drivers"].push_back(asioDriver(name,device.get(),!device ? npl::tr("The device could not be created.") : load(*device)));
+            std::unique_ptr<juce::AudioIODevice> device(type->createDevice(name,separate ? juce::String() : name));
+            withInputs(asioDriver(name,device.get(),!device ? npl::tr("The device could not be created.") : load(*device)));
         }
         result=textResult(j.dump(),out,cap,needed);
     });return status==NAMPLIVI_OK ? result : status;
@@ -1277,8 +1338,19 @@ NAMPLIVI_API int32_t namplivi_open(uint64_t h,const char* data,uint32_t length) 
         std::lock_guard drivers(asioDrivers);
         e->type=makeType();e->asio=true;
         const auto driver=juce::String::fromUTF8(json.at("driver").get<std::string>().c_str());
-        require(e->type->getDeviceNames(false).contains(driver),npl::tr("ASIO driver missing."));
-        e->device.reset(e->type->createDevice(driver,driver));require(bool(e->device),npl::tr("The device could not be created."));
+        require(e->type->getDeviceNames(false).contains(driver),deviceMissing());
+        // The input device, when it is not the output one.
+        auto inputDevice=driver;
+        if(const auto named=json.find("inputDevice");named!=json.end() && !named->is_null()) {
+            inputDevice=juce::String::fromUTF8(named->get<std::string>().c_str());
+#if !(defined(NAMPLIVI_COREAUDIO) && NAMPLIVI_COREAUDIO)
+            // JUCE's ASIO device takes one driver's inputs and outputs together.
+            require(inputDevice==driver,npl::tr("An ASIO driver is its own input."));
+#endif
+            require(e->type->getDeviceNames(true).contains(inputDevice),deviceMissing());
+        }
+        e->inputName=inputDevice;
+        e->device.reset(e->type->createDevice(driver,inputDevice));require(bool(e->device),npl::tr("The device could not be created."));
         const auto failure=load(*e->device);require(failure.isEmpty(),failure.toStdString());
         // A driver without inputs plays with silence in.
         const bool input=!e->device->getInputChannelNames().isEmpty();

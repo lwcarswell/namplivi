@@ -55,9 +55,14 @@ impl MainWindow {
         let origin = self.origin();
         let meter = Meter::new(self.meter_notice());
         let back = self.registry.get(CommandId::OpenNamMeter).chord;
-        let window = MeterWindow::open(&self.frame, &meter.text(), back, |action| {
-            crate::with_window(|w| w.meter_action(action));
-        });
+        let window = MeterWindow::open(
+            &self.frame,
+            &meter.text(self.registry.platform()),
+            back,
+            |action| {
+                crate::with_window(|w| w.meter_action(action));
+            },
+        );
         window.dialog.on_activate(|event| {
             if let WindowEventData::Activate(data) = &event {
                 let active = data.is_active();
@@ -263,8 +268,11 @@ impl MainWindow {
     fn render_meter(&self) {
         if let Some(view) = self.meter.borrow().as_ref() {
             let measuring = view.meter.measuring().is_some();
-            view.window
-                .present(&view.meter.text(), !measuring, measuring);
+            view.window.present(
+                &view.meter.text(crate::platform::current()),
+                !measuring,
+                measuring,
+            );
         }
     }
 
@@ -313,11 +321,13 @@ impl MainWindow {
                 // Said in the local tab only: a remote instance plays through its host. Applying
                 // another configuration stops the device: the one open is the one configured.
                 let audio = self.audio.borrow();
-                let driver = audio.has_driver().then_some(audio.driver.as_str());
-                let text = meter::audio_status_text(status.as_ref(), driver, model.as_ref());
+                let configured = audio.has_driver().then_some(&*audio);
+                let system = crate::platform::current();
+                let text =
+                    meter::audio_status_text(status.as_ref(), configured, model.as_ref(), system);
                 // The wait comes first: the counters below are the device's last ones.
                 if self.transport.borrow().state() == State::Waiting {
-                    format!("{}\n{text}", Say::Waiting.text())
+                    format!("{}\n{text}", Say::Waiting.text(system))
                 } else {
                     text
                 }

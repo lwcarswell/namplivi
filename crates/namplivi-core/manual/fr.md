@@ -331,6 +331,39 @@ Au démarrage, Namplivi cherche une version plus récente et vous la propose s'i
 
 Signalez un problème dans les [Issues](https://github.com/thyhellcat/namplivi/issues) de Namplivi. Joignez le fichier `namplivi.log` : Aide, Ouvrir le dossier du journal de diagnostic ouvre son dossier, le fichier sélectionné. Avant de reproduire le problème, cochez Aide, Journal détaillé : le fichier en dira davantage.
 
+## Namplivi sur Mac
+
+Namplivi tourne aussi sur macOS 11 ou plus récent, sur un Mac à processeur Apple Silicon. Les Mac à processeur Intel ne sont pas pris en charge. Le son passe par Core Audio, la parole par VoiceOver.
+
+Ailleurs dans ce manuel, les touches sont celles de Windows. Sur Mac, Commande remplace Ctrl et Option remplace Alt ; quand Commande prendrait un raccourci de macOS, Namplivi prend la touche Contrôle. Le chapitre suivant donne les touches du Mac.
+
+### La configuration audio sur Mac
+
+« Réglages… », dans le menu Namplivi, ouvre la configuration audio, comme <!-- settings-chord-mac --> et F4 :
+
+- Périphérique d'entrée : celui par lequel arrive la guitare, par exemple votre interface audio. La liste ne montre que les périphériques qui enregistrent ;
+- Périphérique de sortie : celui où va le son. Choisir l'entrée y met le même périphérique quand il joue ; vous pouvez en choisir un autre ensuite ;
+- Fréquence en hertz et Période demandée en échantillons, comme sous Windows ;
+- Canal d'entrée, parmi les canaux du périphérique d'entrée ;
+- Canal de sortie gauche et Canal de sortie droite, parmi les canaux du périphérique de sortie ;
+- les boutons « Actualiser les périphériques », « Appliquer » et « Annuler ».
+
+Un périphérique de sortie autre que celui d'entrée ajoute de la latence ; Namplivi garde les deux en phase. Une seule interface pour l'entrée et la sortie donne la latence la plus courte.
+
+La première fois que Namplivi ouvre un périphérique d'entrée, macOS demande l'accès au micro. Acceptez : sans cet accès, le son de la guitare n'arrive pas.
+
+### Les touches de fonction
+
+Namplivi se sert des touches de fonction : F1 pour l'aide, F2 pour renommer, F4 pour la configuration audio, F5 pour démarrer le son. Sur la plupart des claviers de Mac, ces touches règlent d'abord la luminosité, le volume ou la lecture. Tenez la touche Fn, ou globe, en pressant F1 pour obtenir F1.
+
+Pour ne plus tenir Fn, ouvrez Réglages Système, Clavier, Raccourcis clavier…, Touches de fonction, et activez « Utiliser les touches F1, F2 etc. comme des touches de fonction standard ». Fn donne alors la luminosité et le volume.
+
+## Les raccourcis sur Mac
+
+Les touches du Mac, menu par menu :
+
+<!-- shortcuts-mac -->
+
 ## Les raccourcis
 
 <!-- shortcuts -->

@@ -109,7 +109,7 @@ impl Setup {
 }
 
 impl MainWindow {
-    /// Ctrl+T: the TONE3000 dialog. The focus comes back where it was.
+    /// Ctrl+Shift+T: the TONE3000 dialog. The focus comes back where it was.
     pub(super) fn browse_tone3000(&self) {
         let origin = self.origin();
         let setting = self.page().pane.focused_address();

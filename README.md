@@ -6,11 +6,15 @@ A NAM model is a `.nam` file that reproduces the sound of a real amp or pedal.
 
 ## What you need
 
-- Windows 11 for now, 64-bit, on a processor that supports AVX2 instructions: almost all Intel processors released since 2013 and AMD processors since 2015 do, except some Celeron and Pentium models. Windows 10 should work, but has not been tried. A version for macOS is planned.
+- Windows 11 for now, 64-bit, on a processor that supports AVX2 instructions: almost all Intel processors released since 2013 and AMD processors since 2015 do, except some Celeron and Pentium models. Windows 10 should work, but has not been tried.
 - An ASIO driver, usually the one that comes with your audio interface. Without an interface, FlexASIO or ASIO4ALL are possible, but not the first choice; they have not been tried with Namplivi.
 - A screen reader.
 
 The guitar comes in through the ASIO driver. By default, the sound also goes out through this driver. If your setup calls for it, you can try to send the sound out through a Windows device, headphones for example; this adds latency.
+
+## On a Mac
+
+Namplivi also runs on macOS 11 or later, on a Mac with an Apple Silicon processor, with VoiceOver; Macs with an Intel processor are not supported. No Mac version is published yet: [BUILDING.md](BUILDING.md) explains how to build it. On a Mac, the audio configuration has an input device and an output device, Command takes the place of Ctrl, and the function keys may need the Fn key: the manual's chapter "Namplivi on a Mac" describes it.
 
 ## Install
 

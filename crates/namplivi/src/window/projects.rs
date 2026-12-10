@@ -224,6 +224,7 @@ impl MainWindow {
         if !self.is_modified() {
             return true;
         }
+        app_log::write(LogKind::Event, "unsaved changes: asked");
         let answer = self.modal(|| {
             MessageDialog::builder(&self.frame, &project::unsaved_question(), "Namplivi")
                 .with_style(

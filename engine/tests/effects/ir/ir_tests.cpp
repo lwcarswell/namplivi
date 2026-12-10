@@ -13,6 +13,11 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#ifndef _WIN32
+#include <cerrno>
+// The CRT's fopen_s elsewhere: C11's "x" mode, which macOS's fopen takes.
+static int fopen_s(std::FILE** file,const char* name,const char* mode) { *file=std::fopen(name,mode);return *file ? 0 : errno; }
+#endif
 
 namespace {
 uint64_t checks=0;

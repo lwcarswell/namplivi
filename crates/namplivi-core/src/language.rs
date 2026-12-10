@@ -72,6 +72,35 @@ mod tests {
         assert_eq!(choose(&[], &SPOKEN), "en");
     }
 
+    /// The Mac gives its preferred languages in the user's order, each with its region or script;
+    /// Windows gives one. The catalogues shipped are the ones the application really offers.
+    #[test]
+    fn the_first_of_the_systems_preferred_languages_that_namplivi_speaks_wins() {
+        let shipped: Vec<String> = crate::text::languages()
+            .into_iter()
+            .map(|l| l.code)
+            .collect();
+        let shipped: Vec<&str> = shipped.iter().map(String::as_str).collect();
+        let with_system = |system: &[&str]| {
+            let wanted: Vec<Option<&str>> = [None, None]
+                .into_iter()
+                .chain(system.iter().copied().map(Some))
+                .collect();
+            choose(&wanted, &shipped)
+        };
+        assert_eq!(with_system(&["fr-FR"]), "fr");
+        assert_eq!(with_system(&["ko-KR", "fr-FR", "en-US"]), "fr");
+        assert_eq!(with_system(&["zh-Hans-CN", "pt-BR"]), "pt_BR");
+        assert_eq!(
+            with_system(&["en-US", "fr-FR"]),
+            "en",
+            "English put first stays first"
+        );
+        assert_eq!(with_system(&["en-GB", "fr-FR"]), "en");
+        assert_eq!(with_system(&["ko-KR"]), "en");
+        assert_eq!(with_system(&[]), "en");
+    }
+
     #[test]
     fn lang_is_read_from_the_arguments() {
         assert_eq!(

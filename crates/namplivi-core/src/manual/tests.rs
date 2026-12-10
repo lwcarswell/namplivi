@@ -1,10 +1,25 @@
 //! The tests of `manual`.
 
 use super::*;
+use crate::platform::Platform;
 use crate::text::with_locale;
 
-/// The rows of the shortcut tables of `page`: each command's label and its chords.
+/// The rows of the shortcut tables of the last chapter of `page`: each command's label and its
+/// chords.
 fn rows(page: &str) -> Vec<(String, String)> {
+    rows_of(&page[page.rfind("<h2>").expect("a chapter")..])
+}
+
+/// The rows of the shortcut tables of the chapter of `page` whose heading is `title`.
+fn rows_of_chapter(page: &str, title: &str) -> Vec<(String, String)> {
+    let start = page
+        .find(&format!("<h2>{title}</h2>"))
+        .expect("the chapter");
+    let chapter = &page[start + 4..];
+    rows_of(&chapter[..chapter.find("<h2>").unwrap_or(chapter.len())])
+}
+
+fn rows_of(page: &str) -> Vec<(String, String)> {
     page.split("<tr><td>")
         .skip(1)
         .map(|row| {
@@ -17,20 +32,20 @@ fn rows(page: &str) -> Vec<(String, String)> {
 
 #[test]
 fn the_shortcut_table_lists_every_chord_of_the_registry_and_nothing_else() {
-    for code in codes() {
+    for (code, platform) in codes().flat_map(|c| [(c, Platform::Windows), (c, Platform::Mac)]) {
         with_locale(code, || {
-            let registry = Registry::standard(languages().len());
+            let registry = Registry::standard(languages().len(), platform);
             let mut wanted: Vec<(String, String)> = registry
                 .commands()
                 .iter()
                 .filter(|c| c.chord.is_some() || c.system.is_some())
                 .map(|c| {
-                    let mut chords = vec![c.chord.or(c.system).unwrap().written()];
-                    chords.extend(c.alias.map(|a| a.written()));
+                    let mut chords = vec![c.chord.or(c.system).unwrap().written(platform)];
+                    chords.extend(c.aliases.iter().map(|a| a.written(platform)));
                     (label(&command_label(c.id)), chords.join(" / "))
                 })
                 .collect();
-            let mut found = rows(&page(code));
+            let mut found = rows(&page(code, platform));
             // The table goes menu by menu, the registry in its own order: compare as sets.
             found.sort();
             wanted.sort();
@@ -53,12 +68,48 @@ fn the_shortcut_table_lists_every_chord_of_the_registry_and_nothing_else() {
 #[test]
 fn the_emergency_mute_says_its_chord_answers_outside_the_window() {
     with_locale("fr", || {
-        let row = rows(&page("fr"))
-            .into_iter()
-            .find(|(label, _)| label == "Coupure d'urgence" || label == "Coupure d’urgence")
-            .expect("the emergency mute's row");
-        assert_eq!(row.1, "Ctrl+Maj+Espace, aussi hors de la fenêtre");
+        let row = |platform| {
+            rows(&page("fr", platform))
+                .into_iter()
+                .find(|(label, _)| label == "Coupure d'urgence" || label == "Coupure d’urgence")
+                .expect("the emergency mute's row")
+                .1
+        };
+        assert_eq!(
+            row(Platform::Windows),
+            "Ctrl+Maj+Espace, aussi hors de la fenêtre"
+        );
+        assert_eq!(
+            row(Platform::Mac),
+            "Contrôle + Maj + Barre d’espace, aussi hors de la fenêtre"
+        );
     });
+}
+
+#[test]
+fn every_page_lists_the_macs_shortcuts_as_the_manual_of_the_mac_does() {
+    let chapters = [
+        ("en", "Shortcuts on a Mac"),
+        ("fr", "Les raccourcis sur Mac"),
+        ("de", "Die Tastenkombinationen auf dem Mac"),
+        ("es", "Los atajos en Mac"),
+        ("it", "Le scorciatoie su Mac"),
+        ("ja", "Mac のショートカット"),
+        ("pt_BR", "Os atalhos no Mac"),
+    ];
+    assert_eq!(chapters.len(), codes().count());
+    for (code, title) in chapters {
+        with_locale(code, || {
+            let mac = rows(&page(code, Platform::Mac));
+            for platform in [Platform::Windows, Platform::Mac] {
+                assert_eq!(
+                    rows_of_chapter(&page(code, platform), title),
+                    mac,
+                    "{code} {platform:?}"
+                );
+            }
+        });
+    }
 }
 
 #[test]
@@ -69,14 +120,14 @@ fn each_language_of_the_interface_has_a_manual_in_its_language() {
     manuals.sort();
     assert_eq!(manuals, interface);
     for code in codes() {
-        let page = with_locale(code, || page(code));
+        let page = with_locale(code, || page(code, Platform::Windows));
         let lang = format!("<html lang=\"{}\">", code.replace('_', "-"));
         assert!(page.contains(&lang), "{code}");
         assert!(page.contains("<h1>"), "{code}: a title");
         assert!(page.contains("<table>"), "{code}: the shortcuts");
         assert!(
-            !page.contains(SHORTCUTS),
-            "{code}: the shortcuts' place filled"
+            !page.contains(SHORTCUTS) && !page.contains(MAC_SHORTCUTS),
+            "{code}: the shortcuts' places filled"
         );
     }
 }
@@ -127,4 +178,36 @@ fn a_language_without_a_manual_gets_the_english_one() {
     assert_eq!(file_name("fr"), "manual.fr.html");
     assert_eq!(file_name("xx"), "manual.en.html");
     assert_eq!(web_folder("pt_BR"), "pt-br");
+}
+
+/// The chapters on the Mac, before its shortcut table, of the source `source`.
+fn mac_chapters(source: &str) -> &str {
+    let before = &source[..source.find(MAC_SHORTCUTS).expect("the Mac's table")];
+    let table = before.rfind("\n## ").expect("the table's chapter");
+    let start = before[..table].rfind("\n## ").expect("the Mac's chapter");
+    &before[start..table]
+}
+
+#[test]
+fn the_mac_chapters_write_each_chord_as_the_application_writes_it_on_a_mac() {
+    let registry = Registry::standard(languages().len(), Platform::Mac);
+    let settings = registry
+        .get(crate::commands::CommandId::AudioSettings)
+        .chord
+        .expect("the settings' chord");
+    for (code, source) in SOURCES {
+        assert!(
+            !mac_chapters(source).contains('+'),
+            "{code}: a chord written by hand in the Mac's chapters"
+        );
+        with_locale(code, || {
+            let written = escape(&settings.written(Platform::Mac));
+            for platform in [Platform::Windows, Platform::Mac] {
+                assert!(
+                    page(code, platform).contains(&written),
+                    "{code} {platform:?}: {written}"
+                );
+            }
+        });
+    }
 }

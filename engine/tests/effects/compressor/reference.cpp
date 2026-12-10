@@ -14,7 +14,12 @@ constexpr Real U=std::numeric_limits<double>::epsilon(); // Deliberately conserv
 // Keep this integer operation out of floating-point callers: clang-cl /O2
 // otherwise lowers zero canonicalization to a floating comparison, which DAZ
 // makes treat subnormal targets as zero. This is a reference-only boundary.
-__declspec(noinline) std::uint64_t targetIdentity(std::uint64_t encoded) {
+#ifdef _MSC_VER
+__declspec(noinline)
+#else
+__attribute__((noinline))
+#endif
+std::uint64_t targetIdentity(std::uint64_t encoded) {
     return (encoded<<1)==0 ? 0 : encoded;
 }
 Real target(size_t slot,double value,double fs) {

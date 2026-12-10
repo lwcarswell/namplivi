@@ -7,17 +7,25 @@
 
 use std::time::Duration;
 
+pub mod devices;
+
 use crate::announcements::{Announcement, Priority};
+use crate::chord::Chord;
+use crate::platform::Platform;
 use crate::settings::Settings;
 use crate::text::{fill, t};
 
-/// The ASIO driver, rate, period and channels the user chose in "Audio configuration…": the
-/// machine's, kept in the application's settings, never in a project. Channels count from 0 here.
+/// The device, rate, period and channels the user chose in "Audio configuration…": the machine's,
+/// kept in the application's settings, never in a project. Channels count from 0 here.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AudioConfiguration {
-    /// The installed ASIO driver's name, the input and the output at once. Empty: no ASIO driver
-    /// was installed at the first launch.
+    /// Windows: the installed ASIO driver's name, the input and the output at once. macOS: the
+    /// output device, and the input device too unless `input_device` names another. Empty: no
+    /// device was found at the first launch.
     pub driver: String,
+    /// macOS: the device the guitar comes in on, when it is not `driver`. Always `None` on
+    /// Windows, where an ASIO driver is its own input.
+    pub input_device: Option<String>,
     /// `None`: the driver's current rate, until the user chooses one.
     pub sample_rate: Option<u32>,
     /// `None`: the driver's preferred size, until the user chooses one.
@@ -35,6 +43,7 @@ impl Default for AudioConfiguration {
     fn default() -> Self {
         AudioConfiguration {
             driver: String::new(),
+            input_device: None,
             sample_rate: None,
             requested_frames: None,
             input_channel: 0,
@@ -50,6 +59,7 @@ pub const CHANNELS: u8 = 64;
 
 /// The settings' keys of a configuration.
 const ASIO_DRIVER: &str = "audio_asio_driver";
+const INPUT_DEVICE: &str = "audio_input_device";
 const SAMPLE_RATE: &str = "audio_sample_rate";
 const REQUESTED_FRAMES: &str = "audio_requested_frames";
 const INPUT_CHANNEL: &str = "audio_input_channel";
@@ -58,26 +68,54 @@ const OUTPUT_RIGHT: &str = "audio_output_right";
 const WASAPI_OUTPUT: &str = "audio_wasapi_output";
 
 impl AudioConfiguration {
-    /// The configuration of a first launch, given the ASIO drivers installed, in the system's
-    /// order: the first of them, on its first input channel and its first two outputs, at its own
-    /// rate and preferred size; without any, no driver.
-    pub fn first_launch(asio_drivers: &[String]) -> AudioConfiguration {
+    /// The configuration of a first launch, given the devices that play and those that record, in
+    /// the system's order (on Windows, the ASIO drivers installed, in both): the first that
+    /// records, playing through itself when it plays, otherwise through the first that plays; on
+    /// its first input channel and the first two outputs, at the output's own rate and preferred
+    /// size. Without any device that plays, none.
+    pub fn first_launch(outputs: &[String], inputs: &[String]) -> AudioConfiguration {
+        let input = inputs.first();
+        let driver = input
+            .filter(|name| outputs.contains(name))
+            .or(outputs.first())
+            .cloned()
+            .unwrap_or_default();
         AudioConfiguration {
-            driver: asio_drivers.first().cloned().unwrap_or_default(),
+            input_device: input.filter(|name| **name != driver).cloned(),
+            driver,
             ..AudioConfiguration::default()
         }
     }
 
+    /// The device named in the configuration that is not among those that play, or record, now:
+    /// the output first.
+    pub fn absent_device(&self, outputs: &[String], inputs: &[String]) -> Option<&str> {
+        if !self.has_driver() {
+            return None;
+        }
+        if !outputs.contains(&self.driver) {
+            return Some(&self.driver);
+        }
+        self.input_device
+            .as_deref()
+            .filter(|name| !inputs.iter().any(|i| i == name))
+    }
+
     /// The configuration the settings hold, or `None` when they hold none: the first launch, one
     /// that names no driver, or one they hold damaged. A number missing or unreadable takes its
-    /// default, the driver's own.
-    pub fn from_settings(settings: &Settings) -> Option<AudioConfiguration> {
+    /// default, the driver's own. What the system has not is ignored, as in settings copied from
+    /// the other one: an input device apart on Windows, a WASAPI output on macOS.
+    pub fn from_settings(settings: &Settings, platform: Platform) -> Option<AudioConfiguration> {
         let default = AudioConfiguration::default();
         fn number<T: std::str::FromStr>(settings: &Settings, key: &str) -> Option<T> {
             settings.value(key).and_then(|v| v.parse().ok())
         }
         let configuration = AudioConfiguration {
             driver: settings.value(ASIO_DRIVER).unwrap_or_default().to_string(),
+            input_device: settings
+                .value(INPUT_DEVICE)
+                .filter(|name| !name.is_empty() && platform == Platform::Mac)
+                .map(str::to_string),
             sample_rate: number(settings, SAMPLE_RATE),
             requested_frames: number(settings, REQUESTED_FRAMES),
             input_channel: number(settings, INPUT_CHANNEL).unwrap_or(default.input_channel),
@@ -85,7 +123,7 @@ impl AudioConfiguration {
             output_right: number(settings, OUTPUT_RIGHT).unwrap_or(default.output_right),
             wasapi_output: settings
                 .value(WASAPI_OUTPUT)
-                .filter(|name| !name.is_empty())
+                .filter(|name| !name.is_empty() && platform == Platform::Windows)
                 .map(str::to_string),
         };
         if configuration.driver.is_empty() {
@@ -98,6 +136,10 @@ impl AudioConfiguration {
     pub fn write_to(&self, settings: &mut Settings) {
         let number = |value: Option<u32>| value.map(|v| v.to_string()).unwrap_or_default();
         settings.set_value(ASIO_DRIVER, &self.driver);
+        settings.set_value(
+            INPUT_DEVICE,
+            self.input_device.as_deref().unwrap_or_default(),
+        );
         settings.set_value(SAMPLE_RATE, &number(self.sample_rate));
         settings.set_value(REQUESTED_FRAMES, &number(self.requested_frames));
         settings.set_value(INPUT_CHANNEL, &self.input_channel.to_string());
@@ -133,6 +175,10 @@ impl AudioConfiguration {
     pub fn validate(&self) -> Result<(), String> {
         let valid = self.driver.len() <= 1024
             && self
+                .input_device
+                .as_ref()
+                .is_none_or(|name| name.len() <= 1024)
+            && self
                 .wasapi_output
                 .as_ref()
                 .is_none_or(|name| name.len() <= 1024)
@@ -153,12 +199,17 @@ impl AudioConfiguration {
     }
 }
 
-/// Said by F5 when the configured ASIO driver `name` is not installed.
-pub fn absent_driver_text(name: &str) -> String {
-    fill(
-        &t("Configured ASIO driver absent: {0}. Choose another one in Audio configuration."),
-        &[name],
-    )
+/// Said by F5 when the configured device `name`, an ASIO driver on Windows, is not there.
+pub fn absent_driver_text(name: &str, platform: Platform) -> String {
+    let text = match platform {
+        Platform::Windows => {
+            t("Configured ASIO driver absent: {0}. Choose another one in Audio configuration.")
+        }
+        Platform::Mac => {
+            t("Configured audio device absent: {0}. Choose another one in Audio configuration.")
+        }
+    };
+    fill(&text, &[name])
 }
 
 /// The engine's bounds on the device's rate and period.
@@ -330,8 +381,13 @@ impl Say {
         }
     }
 
-    pub fn text(&self) -> String {
+    /// What is said, in the words of `platform`: a driver on Windows, a device on the Mac.
+    pub fn text(&self, platform: Platform) -> String {
+        let mac = platform == Platform::Mac;
         match self {
+            Say::NoDriver if mac => t(
+                "No audio device plays on this Mac. Connect your audio interface, then choose it in Audio configuration.",
+            ),
             Say::NoDriver => t(
                 "No ASIO driver installed. Install your audio interface's driver, or failing that FlexASIO or ASIO4ALL, then choose it in Audio configuration.",
             ),
@@ -352,17 +408,28 @@ impl Say {
             Say::Error(error) => fill(&t("Audio muted. Error: {0}"), &[error]),
             Say::EngineUnavailable(error) => fill(&t("Audio engine unavailable: {0}"), &[error]),
             Say::DevicesUnavailable(error) => fill(&t("Audio devices unavailable: {0}"), &[error]),
-            Say::DriverAbsent(name) => absent_driver_text(name),
+            Say::DriverAbsent(name) => absent_driver_text(name, platform),
+            Say::DriverLost(reason) if mac => fill(
+                &t("Audio device interrupted: {0} The sound will come back by itself."),
+                &[&sentence(reason)],
+            ),
             Say::DriverLost(reason) => fill(
                 &t("Audio driver interrupted: {0} The sound will come back by itself."),
                 &[&sentence(reason)],
             ),
+            Say::DriverBack { muted: false } if mac => t("Audio device back; the sound resumes."),
+            Say::DriverBack { muted: true } if mac => t("Audio device back; output still muted."),
             Say::DriverBack { muted: false } => t("Audio driver back; the sound resumes."),
             Say::DriverBack { muted: true } => t("Audio driver back; output still muted."),
             Say::DriverSettings { rate, frames } => fill(
-                &t("Audio driver settings changed: {0} Hz, {1} samples."),
+                &if mac {
+                    t("Audio device settings changed: {0} Hz, {1} samples.")
+                } else {
+                    t("Audio driver settings changed: {0} Hz, {1} samples.")
+                },
                 &[&rate.to_string(), &frames.to_string()],
             ),
+            Say::Waiting if mac => t("Waiting for the audio device to come back."),
             Say::Waiting => t("Waiting for the audio driver to come back."),
         }
     }
@@ -378,9 +445,51 @@ fn sentence(reason: &str) -> String {
     }
 }
 
+/// How the registration of a system chord, a chord that answers while another application has
+/// the focus, went at start.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Registration {
+    Registered,
+    Failed,
+    /// `--no-system-shortcut` was on the command line.
+    NotAsked,
+}
+
+/// What the application does about a system chord's registration.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ChordEffect {
+    /// A line in the Journal, nothing said.
+    Journal(String),
+    /// Said urgently: a mute chord that silently does nothing is worse than one that says why.
+    Say(Say),
+}
+
+/// The effect of `chord`'s registration on `platform`: only a failure is said, so that a start
+/// where the chord is held says nothing about it.
+pub fn system_chord_effect(
+    chord: Chord,
+    registration: Registration,
+    platform: Platform,
+) -> ChordEffect {
+    let written = chord.written(platform);
+    match registration {
+        Registration::Registered => {
+            ChordEffect::Journal(fill(&t("System mute shortcut: {0}."), &[&written]))
+        }
+        Registration::Failed => ChordEffect::Say(Say::ShortcutUnavailable(written)),
+        Registration::NotAsked => ChordEffect::Journal(fill(
+            &t("System mute shortcut: {0}."),
+            &["--no-system-shortcut"],
+        )),
+    }
+}
+
 /// Written to the Journal only: the device restarted by itself, its settings unchanged.
-pub fn driver_reset_text() -> String {
-    t("Audio driver reset; settings unchanged.")
+pub fn driver_reset_text(platform: Platform) -> String {
+    match platform {
+        Platform::Windows => t("Audio driver reset; settings unchanged."),
+        Platform::Mac => t("Audio device reset; settings unchanged."),
+    }
 }
 
 /// What a request does in the transport's current state.
@@ -827,7 +936,7 @@ mod tests {
         assert_eq!(transport.state(), State::Stopped);
         with_locale("fr", || {
             assert_eq!(
-                Say::NoDriver.text(),
+                Say::NoDriver.text(Platform::Windows),
                 "Aucun pilote ASIO installé. Installez celui de votre interface audio, ou à défaut FlexASIO ou ASIO4ALL, puis choisissez-le dans Configuration audio."
             );
         });
@@ -849,7 +958,9 @@ mod tests {
         assert_eq!(transport.state(), State::Stopping);
         assert_eq!(transport.stopped(outcome.generation), Some(Say::Stopped));
         assert_eq!(transport.state(), State::Stopped);
-        with_locale("fr", || assert_eq!(Say::Stopped.text(), "Audio arrêté."));
+        with_locale("fr", || {
+            assert_eq!(Say::Stopped.text(Platform::Windows), "Audio arrêté.")
+        });
     }
 
     #[test]
@@ -882,7 +993,10 @@ mod tests {
         assert_eq!(say, Some(Say::Error("ASIO driver missing.".into())));
         assert_eq!(transport.state(), State::Stopped);
         with_locale("fr", || {
-            assert_eq!(Say::Error("x".into()).text(), "Audio coupé. Erreur : x");
+            assert_eq!(
+                Say::Error("x".into()).text(Platform::Windows),
+                "Audio coupé. Erreur : x"
+            );
         });
         assert_eq!(Say::Error("x".into()).priority(), Priority::Urgent);
         // A failure that comes once audio is stopped says nothing.
@@ -928,22 +1042,25 @@ mod tests {
         assert_eq!(transport.state(), State::Running);
         with_locale("fr", || {
             assert_eq!(
-                say.text(),
+                say.text(Platform::Windows),
                 "Pilote audio interrompu : No device is connected to the PC. Le son reviendra de lui-même."
             );
             assert_eq!(
-                Say::DriverLost("Sample clock lost".into()).text(),
+                Say::DriverLost("Sample clock lost".into()).text(Platform::Windows),
                 "Pilote audio interrompu : Sample clock lost. Le son reviendra de lui-même."
             );
             assert_eq!(
-                Say::DriverBack { muted: false }.text(),
+                Say::DriverBack { muted: false }.text(Platform::Windows),
                 "Pilote audio revenu ; le son reprend."
             );
             assert_eq!(
-                Say::DriverBack { muted: true }.text(),
+                Say::DriverBack { muted: true }.text(Platform::Windows),
                 "Pilote audio revenu ; sortie toujours coupée."
             );
-            assert_eq!(Say::Waiting.text(), "En attente du retour du pilote audio.");
+            assert_eq!(
+                Say::Waiting.text(Platform::Windows),
+                "En attente du retour du pilote audio."
+            );
         });
         // Nothing to wait for while stopped or stopping.
         let mut transport = Transport::default();
@@ -1150,14 +1267,14 @@ mod tests {
         let mut settings = Settings::default();
         configuration.write_to(&mut settings);
         assert_eq!(
-            AudioConfiguration::from_settings(&settings),
+            AudioConfiguration::from_settings(&settings, Platform::Windows),
             Some(configuration.clone())
         );
         // A size the engine refuses leaves it to the driver.
         assert!(configuration.follow_device(44_100, 4096));
         assert_eq!(configuration.requested_frames, None);
         // The driver's own settings stay its own.
-        let mut own = AudioConfiguration::first_launch(&["FlexASIO".into()]);
+        let mut own = AudioConfiguration::first_launch(&["FlexASIO".into()], &["FlexASIO".into()]);
         assert!(!own.follow_device(96_000, 64));
         let say = Say::DriverSettings {
             rate: 44_100,
@@ -1166,11 +1283,11 @@ mod tests {
         assert_eq!(say.priority(), Priority::Ordinary);
         with_locale("fr", || {
             assert_eq!(
-                say.text(),
+                say.text(Platform::Windows),
                 "Réglages du pilote audio changés : 44100 Hz, 882 échantillons."
             );
             assert_eq!(
-                driver_reset_text(),
+                driver_reset_text(Platform::Windows),
                 "Pilote audio réinitialisé ; réglages inchangés."
             );
         });
@@ -1246,7 +1363,7 @@ mod tests {
         assert_eq!(transport.state(), State::Running);
         with_locale("fr", || {
             assert_eq!(
-                Say::Muted.text(),
+                Say::Muted.text(Platform::Windows),
                 "Coupure d’urgence activée. Reprise explicite nécessaire."
             );
         });
@@ -1296,7 +1413,9 @@ mod tests {
         assert_eq!(transport.started(restore.generation, 0), None);
         assert_eq!(transport.state(), State::Running);
         assert!(!transport.is_cut());
-        with_locale("fr", || assert_eq!(Say::Restored.text(), "Son rétabli."));
+        with_locale("fr", || {
+            assert_eq!(Say::Restored.text(Platform::Windows), "Son rétabli.")
+        });
         assert_eq!(Say::Restored.priority(), Priority::Urgent);
     }
 
@@ -1468,11 +1587,46 @@ mod tests {
         assert_eq!(say.announcement(), Announcement::ShortcutUnavailable);
         with_locale("fr", || {
             assert_eq!(
-                say.text(),
+                say.text(Platform::Windows),
                 "Le raccourci système de coupure Ctrl+Maj+Espace n’est pas disponible. Utilisez \
                  Coupure d’urgence dans le menu ou la palette. Une autre application peut \
                  intercepter cet accord même dans cette fenêtre."
             );
+        });
+    }
+
+    /// The emergency mute's system chord, registered or not, on each system: a registered chord
+    /// is only journaled, a failure is said; the chord is written as the system writes it.
+    #[test]
+    fn a_registered_system_shortcut_is_journaled_and_only_a_failure_is_said() {
+        use crate::commands::{CommandId, Registry};
+        let cases = [
+            (Platform::Windows, "Ctrl+Maj+Espace"),
+            (Platform::Mac, "Contrôle + Maj + Barre d’espace"),
+        ];
+        with_locale("fr", || {
+            for (platform, written) in cases {
+                let registry = Registry::standard(1, platform);
+                let (chord, id) = registry.system_chords().next().expect("a system chord");
+                assert_eq!(id, CommandId::EmergencyMute);
+                assert_eq!(
+                    system_chord_effect(chord, Registration::Registered, platform),
+                    ChordEffect::Journal(format!("Raccourci système de coupure : {written}.")),
+                    "{platform:?}"
+                );
+                assert_eq!(
+                    system_chord_effect(chord, Registration::Failed, platform),
+                    ChordEffect::Say(Say::ShortcutUnavailable(written.into())),
+                    "{platform:?}"
+                );
+                assert_eq!(
+                    system_chord_effect(chord, Registration::NotAsked, platform),
+                    ChordEffect::Journal(
+                        "Raccourci système de coupure : --no-system-shortcut.".into()
+                    ),
+                    "{platform:?}"
+                );
+            }
         });
     }
 
@@ -1505,7 +1659,10 @@ mod tests {
         assert_eq!(transport.started(outcome.generation, 0), Some(Say::Ready));
         assert_eq!(transport.state(), State::Running);
         with_locale("fr", || {
-            assert_eq!(Say::Configured.text(), "Configuration audio appliquée.");
+            assert_eq!(
+                Say::Configured.text(Platform::Windows),
+                "Configuration audio appliquée."
+            );
         });
     }
 
@@ -1535,7 +1692,7 @@ mod tests {
         assert_eq!(transport.state(), State::Stopped);
         with_locale("fr", || {
             assert_eq!(
-                say.unwrap().text(),
+                say.unwrap().text(Platform::Windows),
                 "Audio coupé. Erreur : Le pilote refuse 22050 Hz."
             );
         });
@@ -1656,11 +1813,12 @@ mod tests {
     #[test]
     fn the_settings_keep_the_configuration_and_hold_none_at_the_first_launch() {
         assert_eq!(
-            AudioConfiguration::from_settings(&Settings::default()),
+            AudioConfiguration::from_settings(&Settings::default(), Platform::Windows),
             None
         );
         let configuration = AudioConfiguration {
             driver: "Pilote = salon".into(),
+            input_device: None,
             sample_rate: Some(44_100),
             requested_frames: Some(256),
             input_channel: 1,
@@ -1675,6 +1833,7 @@ mod tests {
             text,
             "language=fr\n\
              audio_asio_driver=Pilote = salon\n\
+             audio_input_device=\n\
              audio_sample_rate=44100\n\
              audio_requested_frames=256\n\
              audio_input_channel=1\n\
@@ -1683,7 +1842,7 @@ mod tests {
              audio_wasapi_output=Casque de test (Exemple USB)\n"
         );
         assert_eq!(
-            AudioConfiguration::from_settings(&Settings::parse(&text)),
+            AudioConfiguration::from_settings(&Settings::parse(&text), Platform::Windows),
             Some(configuration.clone())
         );
         // Applied again: each key in its place, once; the driver's outputs chosen again.
@@ -1697,7 +1856,10 @@ mod tests {
             settings.to_text().matches("audio_requested_frames").count(),
             1
         );
-        assert_eq!(AudioConfiguration::from_settings(&settings), Some(changed));
+        assert_eq!(
+            AudioConfiguration::from_settings(&settings, Platform::Windows),
+            Some(changed)
+        );
     }
 
     #[test]
@@ -1705,25 +1867,33 @@ mod tests {
         // A key of a later version is left as it is for the version that reads it.
         let settings = Settings::parse("audio_asio_driver=FlexASIO\naudio_later=1\n");
         assert_eq!(
-            AudioConfiguration::from_settings(&settings),
-            Some(AudioConfiguration::first_launch(&["FlexASIO".into()]))
+            AudioConfiguration::from_settings(&settings, Platform::Windows),
+            Some(AudioConfiguration::first_launch(
+                &["FlexASIO".into()],
+                &["FlexASIO".into()]
+            ))
         );
         assert!(settings.to_text().contains("audio_later=1"));
         // A number unreadable takes its default, the driver's own; one out of the engine's bounds
         // drops the whole.
         let unreadable = Settings::parse("audio_asio_driver=FlexASIO\naudio_sample_rate=vite\n");
         assert_eq!(
-            AudioConfiguration::from_settings(&unreadable).map(|c| c.sample_rate),
+            AudioConfiguration::from_settings(&unreadable, Platform::Windows)
+                .map(|c| c.sample_rate),
             Some(None)
         );
         let bounds = Settings::parse("audio_asio_driver=FlexASIO\naudio_output_left=200\n");
-        assert_eq!(AudioConfiguration::from_settings(&bounds), None);
+        assert_eq!(
+            AudioConfiguration::from_settings(&bounds, Platform::Windows),
+            None
+        );
     }
 
     #[test]
     fn the_settings_keep_the_asio_driver_and_hold_none_without_one() {
         let configuration = AudioConfiguration {
             driver: "FlexASIO".into(),
+            input_device: None,
             sample_rate: Some(96_000),
             requested_frames: Some(256),
             input_channel: 1,
@@ -1737,21 +1907,24 @@ mod tests {
         let text = settings.to_text();
         assert!(text.contains("audio_asio_driver=FlexASIO\n"), "{text}");
         assert_eq!(
-            AudioConfiguration::from_settings(&Settings::parse(&text)),
+            AudioConfiguration::from_settings(&Settings::parse(&text), Platform::Windows),
             Some(configuration.clone())
         );
         // The driver's own rate and size, kept as its own.
-        let own = AudioConfiguration::first_launch(&["FlexASIO".into()]);
+        let own = AudioConfiguration::first_launch(&["FlexASIO".into()], &["FlexASIO".into()]);
         let mut settings = Settings::default();
         own.write_to(&mut settings);
         assert_eq!(
-            AudioConfiguration::from_settings(&Settings::parse(&settings.to_text())),
+            AudioConfiguration::from_settings(
+                &Settings::parse(&settings.to_text()),
+                Platform::Windows
+            ),
             Some(own)
         );
         // Settings that name no driver hold no configuration: the launch is a first one.
         for text in ["", "audio_asio_driver=\naudio_sample_rate=48000\n"] {
             assert_eq!(
-                AudioConfiguration::from_settings(&Settings::parse(text)),
+                AudioConfiguration::from_settings(&Settings::parse(text), Platform::Windows),
                 None,
                 "{text}"
             );
@@ -1761,11 +1934,12 @@ mod tests {
     #[test]
     fn a_first_launch_takes_the_first_asio_driver_and_without_one_has_none() {
         let drivers = ["FlexASIO".to_string(), "SSL ASIO Driver 1".to_string()];
-        let first = AudioConfiguration::first_launch(&drivers);
+        let first = AudioConfiguration::first_launch(&drivers, &drivers);
         assert_eq!(
             first,
             AudioConfiguration {
                 driver: "FlexASIO".into(),
+                input_device: None,
                 sample_rate: None,
                 requested_frames: None,
                 input_channel: 0,
@@ -1778,7 +1952,7 @@ mod tests {
         assert_eq!(first.validate(), Ok(()));
         // Nothing starts by itself: a first launch, configured or not, is stopped.
         assert_eq!(Transport::default().state(), State::Stopped);
-        let none = AudioConfiguration::first_launch(&[]);
+        let none = AudioConfiguration::first_launch(&[], &[]);
         assert_eq!(none, AudioConfiguration::default());
         assert!(!none.has_driver());
         let mut transport = Transport::default();
@@ -1804,7 +1978,7 @@ mod tests {
         assert_eq!(say.priority(), Priority::Urgent);
         with_locale("fr", || {
             assert_eq!(
-                say.text(),
+                say.text(Platform::Windows),
                 "Pilote ASIO configuré absent : FlexASIO. Choisissez-en un autre dans Configuration audio."
             );
         });
@@ -1820,7 +1994,7 @@ mod tests {
         assert_eq!(transport.state(), State::Stopped);
         with_locale("fr", || {
             assert_eq!(
-                say.unwrap().text(),
+                say.unwrap().text(Platform::Windows),
                 "Audio coupé. Erreur : No device is connected to the PC."
             );
         });
@@ -1841,7 +2015,10 @@ mod tests {
                 say.announcement().key().as_str().starts_with("audio:"),
                 "{say:?}"
             );
-            assert!(with_locale("en", || !say.text().is_empty()), "{say:?}");
+            assert!(
+                with_locale("en", || !say.text(Platform::Windows).is_empty()),
+                "{say:?}"
+            );
         }
     }
 
@@ -1964,5 +2141,137 @@ mod tests {
             ..good
         };
         assert_eq!(own.validate(), Ok(()));
+    }
+
+    #[test]
+    fn a_first_launch_on_the_mac_records_through_the_first_input_and_plays_through_it_if_it_can() {
+        let speakers = "MacBook Pro Speakers".to_string();
+        let microphone = "MacBook Pro Microphone".to_string();
+        let interface = "Scarlett 2i2".to_string();
+        // The built-in microphone does not play: the speakers do.
+        let built_in = AudioConfiguration::first_launch(
+            std::slice::from_ref(&speakers),
+            std::slice::from_ref(&microphone),
+        );
+        assert_eq!(
+            (built_in.driver.as_str(), built_in.input_device.as_deref()),
+            ("MacBook Pro Speakers", Some("MacBook Pro Microphone"))
+        );
+        // An interface that records and plays is both.
+        let both = AudioConfiguration::first_launch(
+            &[speakers.clone(), interface.clone()],
+            &[interface.clone(), microphone.clone()],
+        );
+        assert_eq!(
+            (both.driver.as_str(), both.input_device),
+            ("Scarlett 2i2", None)
+        );
+        // Nothing records: the first that plays, with silence in.
+        let silent = AudioConfiguration::first_launch(std::slice::from_ref(&speakers), &[]);
+        assert_eq!(
+            (silent.driver.as_str(), silent.input_device),
+            ("MacBook Pro Speakers", None)
+        );
+    }
+
+    #[test]
+    fn each_system_ignores_in_the_settings_what_it_has_not() {
+        let copied = Settings::parse(
+            "audio_asio_driver=Scarlett 2i2\naudio_input_device=MacBook Pro Microphone\naudio_wasapi_output=Casque\n",
+        );
+        let mac = AudioConfiguration::from_settings(&copied, Platform::Mac).unwrap();
+        assert_eq!(
+            (mac.input_device.as_deref(), mac.wasapi_output.as_deref()),
+            (Some("MacBook Pro Microphone"), None)
+        );
+        let windows = AudioConfiguration::from_settings(&copied, Platform::Windows).unwrap();
+        assert_eq!(
+            (windows.input_device, windows.wasapi_output.as_deref()),
+            (None, Some("Casque"))
+        );
+        // Written and read again on the Mac, the input device stays.
+        let mut settings = Settings::default();
+        mac.write_to(&mut settings);
+        assert_eq!(
+            AudioConfiguration::from_settings(&settings, Platform::Mac),
+            Some(mac)
+        );
+    }
+
+    #[test]
+    fn the_device_absent_is_the_output_first_then_the_input() {
+        let configuration = AudioConfiguration {
+            driver: "MacBook Pro Speakers".into(),
+            input_device: Some("Scarlett 2i2".into()),
+            ..AudioConfiguration::default()
+        };
+        let speakers = ["MacBook Pro Speakers".to_string()];
+        let inputs = ["MacBook Pro Microphone".to_string()];
+        assert_eq!(
+            configuration.absent_device(&[], &inputs),
+            Some("MacBook Pro Speakers")
+        );
+        assert_eq!(
+            configuration.absent_device(&speakers, &inputs),
+            Some("Scarlett 2i2")
+        );
+        assert_eq!(
+            configuration.absent_device(&speakers, &["Scarlett 2i2".into()]),
+            None
+        );
+        assert_eq!(AudioConfiguration::default().absent_device(&[], &[]), None);
+    }
+
+    /// Everything the transport says, and the Journal's lines of the device.
+    fn every_text(platform: Platform) -> Vec<String> {
+        let says = [
+            Say::NoDriver,
+            Say::Loading,
+            Say::Ready,
+            Say::Stopped,
+            Say::Busy,
+            Say::Configured,
+            Say::DeviceFault,
+            Say::Muted,
+            Say::Restored,
+            Say::ShortcutUnavailable("Ctrl+Shift+Space".into()),
+            Say::Error("x".into()),
+            Say::EngineUnavailable("x".into()),
+            Say::DevicesUnavailable("x".into()),
+            Say::DriverAbsent("Scarlett 2i2".into()),
+            Say::DriverLost("x".into()),
+            Say::DriverBack { muted: false },
+            Say::DriverBack { muted: true },
+            Say::DriverSettings {
+                rate: 48_000,
+                frames: 128,
+            },
+            Say::Waiting,
+        ];
+        let mut texts: Vec<String> = says.iter().map(|say| say.text(platform)).collect();
+        texts.push(driver_reset_text(platform));
+        texts.push(absent_driver_text("Scarlett 2i2", platform));
+        texts
+    }
+
+    #[test]
+    fn nothing_the_mac_says_of_the_sound_speaks_of_asio_or_a_driver_in_any_language() {
+        use devices::tests::{in_every_language, windows_words};
+        let spoken: Vec<_> = in_every_language(|| every_text(Platform::Mac))
+            .into_iter()
+            .filter(|(_, text)| !windows_words(text).is_empty())
+            .collect();
+        assert!(spoken.is_empty(), "{spoken:#?}");
+        // Windows says what it said.
+        with_locale("fr", || {
+            assert_eq!(
+                Say::Waiting.text(Platform::Windows),
+                "En attente du retour du pilote audio."
+            );
+            assert_eq!(
+                Say::Waiting.text(Platform::Mac),
+                "En attente du retour du périphérique audio."
+            );
+        });
     }
 }

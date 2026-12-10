@@ -1,8 +1,11 @@
 //! The one registry of commands. It feeds the menu bar, the palette and the F1 help: a command
-//! cannot be in one and missing from another, and two commands cannot share a chord.
+//! cannot be in one and missing from another, and two commands cannot share a chord. A registry
+//! is built for one platform: a command may carry chords of its own on a Mac, and there no chord
+//! may take a shortcut of macOS or one Mac users expect elsewhere.
 
 use crate::announcements::Verbosity;
-use crate::chord::Chord;
+use crate::chord::{Chord, Key};
+use crate::platform::Platform;
 use crate::tabs::NUMBERED_TABS;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -16,7 +19,7 @@ pub enum CommandId {
     SaveProject,
     /// Ctrl+Shift+S: save the project in a file the user chooses.
     SaveAs,
-    /// Ctrl+T: the TONE3000 window, where the user signs in, browses tones and downloads them.
+    /// Ctrl+Shift+T: the TONE3000 window, where the user signs in, browses tones and downloads them.
     BrowseTone3000,
     /// Forget the TONE3000 session kept on this computer.
     SignOutTone3000,
@@ -67,7 +70,7 @@ pub enum CommandId {
     AudioSettings,
     /// F5: start, resume or stop the sound, as its state asks (`audio::Transport`).
     AudioToggle,
-    /// Ctrl+M: the model browser, for the selected block.
+    /// Ctrl+M, Control-M on a Mac: the model browser, for the selected block.
     LoadModel,
     /// Ctrl+R: choose the selected block's impulse response, checked before it is set; it
     /// replaces the one the block has.
@@ -116,17 +119,17 @@ pub enum CommandId {
     PreviousTab,
     /// Ctrl+1 to Ctrl+9: the tab at this place, from 1.
     GoToTab(u8),
-    /// Ctrl+F4: close the current tab; the local tab says it does not close.
+    /// Ctrl+F4, Command-W on a Mac: close the current tab; the local tab says it does not close.
     CloseTab,
     /// Speak the announcements said from this level or a lower one.
     Verbosity(Verbosity),
     Help,
 }
 
-/// The chords of the pan commands, which the pan's help names too.
-pub const PAN_LEFT_CHORD: &str = "Ctrl+Shift+Left";
-pub const PAN_RIGHT_CHORD: &str = "Ctrl+Shift+Right";
-pub const CENTRE_PAN_CHORD: &str = "Ctrl+Shift+Home";
+/// The first chord of `id` on `platform`, for a text that names it.
+pub fn standard_chord(id: CommandId, platform: Platform) -> Option<Chord> {
+    Registry::standard(1, platform).get(id).chord
+}
 
 /// A menu of the menu bar, in menu bar order: one per thing the user acts on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -171,6 +174,17 @@ pub enum Scope {
     Chain,
 }
 
+/// What a command is to macOS, which puts it in the application menu, under the application's
+/// name, and gives it the system's own shortcut there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Role {
+    About,
+    /// "Settings…", Command-Comma.
+    Preferences,
+    /// "Quit", Command-Q.
+    Quit,
+}
+
 /// How a command shows in its menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuKind {
@@ -209,12 +223,23 @@ pub struct Command {
     /// Left out of a chain item's context menu, though its menu is there.
     pub outside_context_menu: bool,
     pub chord: Option<Chord>,
-    /// A second chord for the same command, written after the first in the help.
-    pub alias: Option<Chord>,
+    /// Other chords for the same command, written after the first in the help.
+    pub aliases: Vec<Chord>,
     /// A chord registered with the system, which answers from any application. Only where
     /// leaving the window must not take the command out of reach.
     pub system: Option<Chord>,
     pub scope: Scope,
+    pub role: Option<Role>,
+    /// The chords on a Mac, where they differ: the registry puts them in place of the others.
+    mac: Option<MacChords>,
+}
+
+/// A command's chords on a Mac.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct MacChords {
+    chord: Option<Chord>,
+    aliases: Vec<Chord>,
+    system: Option<Chord>,
 }
 
 impl Command {
@@ -227,9 +252,11 @@ impl Command {
             separated: false,
             outside_context_menu: false,
             chord: None,
-            alias: None,
+            aliases: Vec::new(),
             system: None,
             scope,
+            role: None,
+            mac: None,
         }
     }
 
@@ -248,12 +275,51 @@ impl Command {
     }
 
     pub fn alias(mut self, chord: &str) -> Self {
-        self.alias = Some(written_chord(chord));
+        self.aliases.push(written_chord(chord));
         self
     }
 
     pub fn system(mut self, chord: &str) -> Self {
         self.system = Some(written_chord(chord));
+        self
+    }
+
+    /// On a Mac, `chord` and `aliases` in place of the command's chord and aliases. A Mac
+    /// writes Ctrl for Command and RawCtrl for its Control key.
+    pub fn mac(mut self, chord: &str, aliases: &[&str]) -> Self {
+        let mac = self.mac_chords();
+        mac.chord = Some(written_chord(chord));
+        mac.aliases = aliases.iter().map(|a| written_chord(a)).collect();
+        self
+    }
+
+    /// On a Mac, `chord` in place of the command's system chord.
+    pub fn mac_system(mut self, chord: &str) -> Self {
+        self.mac_chords().system = Some(written_chord(chord));
+        self
+    }
+
+    fn mac_chords(&mut self) -> &mut MacChords {
+        let (chord, aliases, system) = (self.chord, self.aliases.clone(), self.system);
+        self.mac.get_or_insert(MacChords {
+            chord,
+            aliases,
+            system,
+        })
+    }
+
+    pub fn role(mut self, role: Role) -> Self {
+        self.role = Some(role);
+        self
+    }
+
+    /// The command with the chords of `platform`.
+    fn on(mut self, platform: Platform) -> Self {
+        if let (Platform::Mac, Some(mac)) = (platform, self.mac.take()) {
+            self.chord = mac.chord;
+            self.aliases = mac.aliases;
+            self.system = mac.system;
+        }
         self
     }
 
@@ -289,10 +355,10 @@ impl Command {
         self.system.filter(|&system| self.chord != Some(system))
     }
 
-    fn chords(&self) -> impl Iterator<Item = Chord> {
+    fn chords(&self) -> impl Iterator<Item = Chord> + '_ {
         self.chord
             .into_iter()
-            .chain(self.alias)
+            .chain(self.aliases.iter().copied())
             .chain(self.other_system_chord())
     }
 }
@@ -314,17 +380,30 @@ pub enum RegistryError {
         chord: Chord,
         command: CommandId,
     },
+    /// A shortcut of macOS, of VoiceOver, of a text field, or one Mac users expect elsewhere.
+    ReservedOnMac {
+        chord: Chord,
+        command: CommandId,
+    },
+    /// The Mac's Control key, which Windows does not have apart from Ctrl.
+    MacKeyOnWindows {
+        chord: Chord,
+        command: CommandId,
+    },
 }
 
 #[derive(Clone, Debug)]
 pub struct Registry {
     commands: Vec<Command>,
+    platform: Platform,
 }
 
 impl Registry {
-    /// Accepts `commands` only if no command appears twice, no two commands share a chord, and
-    /// no chord takes a key the screen reader needs.
-    pub fn new(commands: Vec<Command>) -> Result<Self, RegistryError> {
+    /// Accepts `commands`, with their chords on `platform`, only if no command appears twice, no
+    /// two commands share a chord, no chord takes a key the screen reader needs, and on a Mac
+    /// none takes a shortcut it keeps ([`is_reserved_on_mac`]).
+    pub fn new(commands: Vec<Command>, platform: Platform) -> Result<Self, RegistryError> {
+        let commands: Vec<Command> = commands.into_iter().map(|c| c.on(platform)).collect();
         let mut seen: Vec<(Chord, CommandId)> = Vec::new();
         for (index, command) in commands.iter().enumerate() {
             if commands[..index].iter().any(|c| c.id == command.id) {
@@ -337,6 +416,21 @@ impl Registry {
                         command: command.id,
                     });
                 }
+                match platform {
+                    Platform::Mac if is_reserved_on_mac(chord, command.role) => {
+                        return Err(RegistryError::ReservedOnMac {
+                            chord,
+                            command: command.id,
+                        });
+                    }
+                    Platform::Windows if chord.mac_control => {
+                        return Err(RegistryError::MacKeyOnWindows {
+                            chord,
+                            command: command.id,
+                        });
+                    }
+                    _ => {}
+                }
                 if let Some(&(_, first)) = seen.iter().find(|(c, _)| *c == chord) {
                     return Err(RegistryError::DuplicateChord {
                         chord,
@@ -347,12 +441,14 @@ impl Registry {
                 seen.push((chord, command.id));
             }
         }
-        Ok(Registry { commands })
+        Ok(Registry { commands, platform })
     }
 
-    /// The application's commands, in menu order within each menu.
-    /// `languages` is how many languages the application speaks: one radio command each.
-    pub fn standard(languages: usize) -> Self {
+    /// The application's commands, in menu order within each menu, with their chords on
+    /// `platform`. `languages` is how many languages the application speaks: one radio command
+    /// each. On a Mac, Ctrl is Command and Alt is Option; where Command would take a shortcut
+    /// the Mac keeps, the command takes the Control key, written RawCtrl.
+    pub fn standard(languages: usize, platform: Platform) -> Self {
         use CommandId as C;
         use Scope::{Chain, Everywhere};
         let mut commands = vec![
@@ -366,13 +462,17 @@ impl Registry {
             Command::new(C::SaveAs, Menu::File, Everywhere)
                 .chord("Ctrl+Shift+S")
                 .after_separator(),
-            Command::new(C::Exit, Menu::File, Everywhere).after_separator(),
+            Command::new(C::Exit, Menu::File, Everywhere)
+                .mac("Ctrl+Q", &[])
+                .role(Role::Quit)
+                .after_separator(),
             // Undo and Redo act on the history, not on the item the context menu is opened on.
             Command::new(C::Undo, Menu::Edit, Chain)
                 .chord("Ctrl+Z")
                 .outside_context_menu(),
             Command::new(C::Redo, Menu::Edit, Chain)
                 .chord("Ctrl+Y")
+                .mac("Ctrl+Shift+Z", &[])
                 .outside_context_menu(),
             Command::new(C::Cut, Menu::Edit, Chain)
                 .chord("Ctrl+X")
@@ -380,7 +480,10 @@ impl Registry {
             Command::new(C::Copy, Menu::Edit, Chain).chord("Ctrl+C"),
             Command::new(C::Paste, Menu::Edit, Chain).chord("Ctrl+V"),
             Command::new(C::Duplicate, Menu::Edit, Chain).chord("Ctrl+D"),
-            Command::new(C::Delete, Menu::Edit, Chain).chord("Delete"),
+            // The Mac's Delete key deletes backward; Forward Delete stays, as on Windows.
+            Command::new(C::Delete, Menu::Edit, Chain)
+                .chord("Delete")
+                .mac("Back", &["Ctrl+Back", "Delete"]),
             Command::new(C::Rename, Menu::Edit, Chain).chord("F2"),
             // B: the block. No key a settings field needs, so these answer from there too.
             Command::new(C::Add, Menu::Chain, Everywhere).chord("Ctrl+B"),
@@ -397,8 +500,10 @@ impl Registry {
             Command::new(C::MoveDown, Menu::Block, Chain).chord("Alt+Down"),
             Command::new(C::MoveLeft, Menu::Block, Chain).chord("Alt+Left"),
             Command::new(C::MoveRight, Menu::Block, Chain).chord("Alt+Right"),
+            // Command-M minimizes the window.
             Command::new(C::LoadModel, Menu::Block, Everywhere)
                 .chord("Ctrl+M")
+                .mac("RawCtrl+M", &[])
                 .after_separator(),
             Command::new(C::ImpulseResponse, Menu::Block, Everywhere).chord("Ctrl+R"),
             Command::new(C::RemoveImpulseResponse, Menu::Block, Everywhere).chord("Ctrl+Shift+I"),
@@ -407,23 +512,31 @@ impl Registry {
                 .after_separator(),
             // A text field takes Ctrl+Shift with an arrow or Home for itself: the chain only.
             Command::new(C::PanLeft, Menu::Block, Chain)
-                .chord(PAN_LEFT_CHORD)
+                .chord("Ctrl+Shift+Left")
                 .after_separator(),
-            Command::new(C::PanRight, Menu::Block, Chain).chord(PAN_RIGHT_CHORD),
-            Command::new(C::CentrePan, Menu::Block, Chain).chord(CENTRE_PAN_CHORD),
+            Command::new(C::PanRight, Menu::Block, Chain).chord("Ctrl+Shift+Right"),
+            // A Mac laptop has no Home key without Fn.
+            Command::new(C::CentrePan, Menu::Block, Chain)
+                .chord("Ctrl+Shift+Home")
+                .mac("Ctrl+Shift+Home", &["Ctrl+Shift+Down"]),
             Command::new(C::AudioToggle, Menu::Audio, Everywhere).chord("F5"),
             // One chord, the same: the system's answers wherever the focus is; the window's, which
             // the menu and the palette show, answers when the system's could not be registered.
+            // Shift-Command-Space calls Siri.
             Command::new(C::EmergencyMute, Menu::Audio, Everywhere)
                 .chord("Ctrl+Shift+Space")
                 .system("Ctrl+Shift+Space")
+                .mac("RawCtrl+Shift+Space", &[])
+                .mac_system("RawCtrl+Shift+Space")
                 .after_separator(),
             Command::new(C::AudioSettings, Menu::Audio, Everywhere)
                 .chord("F4")
+                .mac("Ctrl+,", &["F4"])
+                .role(Role::Preferences)
                 .after_separator(),
             Command::new(C::AudioStatus, Menu::Audio, Everywhere).chord("Ctrl+I"),
-            // T: the letter of TONE3000.
-            Command::new(C::BrowseTone3000, Menu::Tone3000, Everywhere).chord("Ctrl+T"),
+            // T: the letter of TONE3000. Ctrl+T is kept for the tuner.
+            Command::new(C::BrowseTone3000, Menu::Tone3000, Everywhere).chord("Ctrl+Shift+T"),
             Command::new(C::SignOutTone3000, Menu::Tone3000, Everywhere),
             Command::new(C::OpenModelsFolder, Menu::Tone3000, Everywhere),
             Command::new(C::OpenImpulseResponsesFolder, Menu::Tone3000, Everywhere),
@@ -460,23 +573,59 @@ impl Registry {
         );
         commands.push(Command::new(C::OpenLogFolder, Menu::Help, Everywhere));
         commands.push(Command::new(C::CheckForUpdate, Menu::Help, Everywhere).after_separator());
-        commands.push(Command::new(C::About, Menu::Help, Everywhere));
+        commands.push(Command::new(C::About, Menu::Help, Everywhere).role(Role::About));
         // Outside the menu bar: the check box of the block and its key, and the tabs' chords.
         commands.push(Command::unlisted(C::Bypass, Chain).chord("Space"));
-        commands.push(Command::unlisted(C::NextTab, Everywhere).chord("Ctrl+Tab"));
-        commands.push(Command::unlisted(C::PreviousTab, Everywhere).chord("Ctrl+Shift+Tab"));
+        // Command-Tab switches applications.
+        commands.push(
+            Command::unlisted(C::NextTab, Everywhere)
+                .chord("Ctrl+Tab")
+                .mac("RawCtrl+Tab", &["Ctrl+Shift+]"]),
+        );
+        commands.push(
+            Command::unlisted(C::PreviousTab, Everywhere)
+                .chord("Ctrl+Shift+Tab")
+                .mac("RawCtrl+Shift+Tab", &["Ctrl+Shift+["]),
+        );
         for number in 1..=NUMBERED_TABS {
             let digit = u8::try_from(number).expect("nine tabs");
             commands.push(
                 Command::unlisted(C::GoToTab(digit), Everywhere).chord(&format!("Ctrl+{number}")),
             );
         }
-        commands.push(Command::unlisted(C::CloseTab, Everywhere).chord("Ctrl+F4"));
-        Registry::new(commands).expect("the standard registry is valid")
+        commands.push(
+            Command::unlisted(C::CloseTab, Everywhere)
+                .chord("Ctrl+F4")
+                .mac("Ctrl+W", &[]),
+        );
+        Registry::new(commands, platform).expect("the standard registry is valid")
     }
 
     pub fn commands(&self) -> &[Command] {
         &self.commands
+    }
+
+    /// The platform whose chords the registry holds.
+    pub fn platform(&self) -> Platform {
+        self.platform
+    }
+
+    /// The label of `id`'s menu item: on a Mac, the audio configuration is the application
+    /// menu's "Settings…".
+    pub fn menu_label(&self, id: CommandId) -> String {
+        match self.app_menu_role(id) {
+            Some(Role::Preferences) => crate::text::t("Settings…"),
+            _ => crate::text::menu_label(id),
+        }
+    }
+
+    /// The role `id` plays in the application menu: on a Mac only, where the menu bar gives the
+    /// command the identifier macOS knows it by.
+    pub fn app_menu_role(&self, id: CommandId) -> Option<Role> {
+        match self.platform {
+            Platform::Mac => self.get(id).role,
+            Platform::Windows => None,
+        }
     }
 
     pub fn get(&self, id: CommandId) -> &Command {
@@ -541,6 +690,76 @@ impl Registry {
     }
 }
 
+/// Whether `chord`, Ctrl standing for Command, belongs on a Mac to macOS, to VoiceOver, to the
+/// Control shortcuts of a text field, or to a shortcut Mac users expect to do the same thing in
+/// every application. `role` lets a command take the shortcut of its own role: Command-Comma for
+/// the settings, Command-Q to quit.
+pub fn is_reserved_on_mac(chord: Chord, role: Option<Role>) -> bool {
+    match (role, chord) {
+        (Some(Role::Preferences), c) if c == written_chord("Ctrl+,") => return false,
+        (Some(Role::Quit), c) if c == written_chord("Ctrl+Q") => return false,
+        _ => {}
+    }
+    // Control-Option is VoiceOver's modifier.
+    if chord.mac_control && chord.alt {
+        return true;
+    }
+    if chord.mac_control && !chord.ctrl {
+        let arrow = matches!(chord.key, Key::Up | Key::Down | Key::Left | Key::Right);
+        // Control-F1 to F8: keyboard access to the menu bar, the Dock, the toolbar...
+        let keyboard_access = matches!(chord.key, Key::F(1..=8));
+        // The Control shortcuts every text field of macOS answers.
+        let text_field =
+            !chord.shift && matches!(chord.key, Key::Char(c) if "ABDEFHKLNOPTVY".contains(c));
+        if arrow || keyboard_access || text_field {
+            return true;
+        }
+    }
+    MAC_RESERVED
+        .iter()
+        .any(|&reserved| written_chord(reserved) == chord)
+}
+
+/// The shortcuts of macOS and of VoiceOver, and those every Mac application gives the same
+/// meaning, that no command takes. Ctrl is Command, RawCtrl the Control key, Alt Option.
+pub const MAC_RESERVED: &[&str] = &[
+    // Quit, hide, hide the others, minimize, minimize all, settings, help.
+    "Ctrl+Q",
+    "Ctrl+H",
+    "Alt+Ctrl+H",
+    "Ctrl+M",
+    "Alt+Ctrl+M",
+    "Ctrl+,",
+    "Ctrl+Shift+/",
+    // Switching applications and windows.
+    "Ctrl+Tab",
+    "Ctrl+Shift+Tab",
+    "Ctrl+`",
+    "Ctrl+Shift+`",
+    // Spotlight, the Finder's search, the input sources, Siri, the emoji.
+    "Ctrl+Space",
+    "Alt+Ctrl+Space",
+    "RawCtrl+Space",
+    "Ctrl+Shift+Space",
+    "RawCtrl+Ctrl+Space",
+    // VoiceOver on and off, its settings.
+    "Ctrl+F5",
+    "Alt+Ctrl+F5",
+    // Force quit, lock the screen, log out, full screen, the Dock, the dictionary.
+    "Alt+Ctrl+Escape",
+    "RawCtrl+Ctrl+Q",
+    "Ctrl+Shift+Q",
+    "Alt+Ctrl+Shift+Q",
+    "RawCtrl+Ctrl+F",
+    "Alt+Ctrl+D",
+    "RawCtrl+Ctrl+D",
+    // Screenshots.
+    "Ctrl+Shift+3",
+    "Ctrl+Shift+4",
+    "Ctrl+Shift+5",
+    "Ctrl+Shift+6",
+];
+
 /// The first level of a menu holding `commands`: those outside any submenu, the submenus, and
 /// the separators between groups; never a separator first.
 fn entries_of<'a>(commands: impl Iterator<Item = &'a Command>) -> Vec<MenuEntry<'a>> {
@@ -568,6 +787,7 @@ fn entries_of<'a>(commands: impl Iterator<Item = &'a Command>) -> Vec<MenuEntry<
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::platform::Platform;
 
     fn chord(text: &str) -> Chord {
         Chord::parse(text).unwrap()
@@ -575,10 +795,13 @@ mod tests {
 
     #[test]
     fn two_commands_cannot_share_a_chord() {
-        let error = Registry::new(vec![
-            Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).chord("F1"),
-            Command::new(CommandId::Exit, Menu::File, Scope::Everywhere).chord("f1"),
-        ])
+        let error = Registry::new(
+            vec![
+                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).chord("F1"),
+                Command::new(CommandId::Exit, Menu::File, Scope::Everywhere).chord("f1"),
+            ],
+            Platform::Windows,
+        )
         .unwrap_err();
         assert_eq!(
             error,
@@ -592,12 +815,15 @@ mod tests {
 
     #[test]
     fn an_alias_counts_as_a_chord() {
-        let error = Registry::new(vec![
-            Command::new(CommandId::Help, Menu::Help, Scope::Everywhere)
-                .chord("F1")
-                .alias("Ctrl+B"),
-            Command::new(CommandId::Exit, Menu::File, Scope::Everywhere).chord("Ctrl+B"),
-        ])
+        let error = Registry::new(
+            vec![
+                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere)
+                    .chord("F1")
+                    .alias("Ctrl+B"),
+                Command::new(CommandId::Exit, Menu::File, Scope::Everywhere).chord("Ctrl+B"),
+            ],
+            Platform::Windows,
+        )
         .unwrap_err();
         assert!(matches!(error, RegistryError::DuplicateChord { .. }));
     }
@@ -605,9 +831,10 @@ mod tests {
     #[test]
     fn a_chord_on_a_screen_reader_key_is_refused() {
         for reserved in ["Insert", "Ctrl+CapsLock", "Numpad0", "Ctrl+Add"] {
-            let error = Registry::new(vec![
-                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).alias(reserved),
-            ])
+            let error = Registry::new(
+                vec![Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).alias(reserved)],
+                Platform::Windows,
+            )
             .unwrap_err();
             assert_eq!(
                 error,
@@ -622,33 +849,40 @@ mod tests {
 
     #[test]
     fn a_command_is_registered_once() {
-        let error = Registry::new(vec![
-            Command::new(CommandId::Help, Menu::Help, Scope::Everywhere),
-            Command::new(CommandId::Help, Menu::File, Scope::Everywhere),
-        ])
+        let error = Registry::new(
+            vec![
+                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere),
+                Command::new(CommandId::Help, Menu::File, Scope::Everywhere),
+            ],
+            Platform::Windows,
+        )
         .unwrap_err();
         assert_eq!(error, RegistryError::DuplicateCommand(CommandId::Help));
     }
 
     #[test]
     fn a_system_chord_counts_as_a_chord() {
-        let error = Registry::new(vec![
-            Command::new(CommandId::EmergencyMute, Menu::Audio, Scope::Everywhere)
-                .chord("Ctrl+Space")
-                .system("Ctrl+Shift+Space"),
-            Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).chord("Ctrl+Shift+Space"),
-        ])
+        let error = Registry::new(
+            vec![
+                Command::new(CommandId::EmergencyMute, Menu::Audio, Scope::Everywhere)
+                    .chord("Ctrl+Space")
+                    .system("Ctrl+Shift+Space"),
+                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere)
+                    .chord("Ctrl+Shift+Space"),
+            ],
+            Platform::Windows,
+        )
         .unwrap_err();
         assert!(matches!(error, RegistryError::DuplicateChord { .. }));
     }
 
     #[test]
     fn the_emergency_mute_has_ctrl_shift_space_alone_and_ctrl_space_is_free() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let mute = registry.get(CommandId::EmergencyMute);
         assert_eq!(mute.menu, Some(Menu::Audio));
         assert_eq!(mute.chord, Some(chord("Ctrl+Shift+Space")));
-        assert_eq!(mute.alias, None);
+        assert!(mute.aliases.is_empty());
         assert_eq!(mute.system, Some(chord("Ctrl+Shift+Space")));
         assert_eq!(
             registry.system_chords().collect::<Vec<_>>(),
@@ -683,7 +917,7 @@ mod tests {
 
     #[test]
     fn the_menu_bar_has_one_menu_per_thing_acted_on_with_its_items_and_separators_in_order() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let bar: Vec<(Menu, Vec<String>)> = Menu::ALL
             .into_iter()
             .map(|menu| (menu, menu_text(&registry, menu)))
@@ -763,7 +997,7 @@ mod tests {
             (
                 Menu::Tone3000,
                 vec![
-                    "BrowseTone3000 Ctrl+T",
+                    "BrowseTone3000 Ctrl+Shift+T",
                     "SignOutTone3000",
                     "OpenModelsFolder",
                     "OpenImpulseResponsesFolder",
@@ -819,7 +1053,7 @@ mod tests {
 
     #[test]
     fn a_chain_items_context_menu_holds_the_block_edit_and_chain_menus_without_undo_and_redo() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let menu: Vec<(Menu, Vec<String>)> = registry
             .context_menu()
             .into_iter()
@@ -892,7 +1126,7 @@ mod tests {
 
     #[test]
     fn bypass_and_the_tab_commands_answer_by_their_chords_outside_the_menu_bar() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let unlisted: Vec<_> = registry
             .commands()
             .iter()
@@ -934,7 +1168,7 @@ mod tests {
 
     #[test]
     fn the_keys_of_the_removed_commands_run_nothing() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         // Cancel loading, the interface sound, the panes, the silence, and the parallel's former
         // Ctrl+Shift+N.
         for free in ["F7", "F9", "F6", "Shift+F6", "F11", "F3", "Ctrl+Shift+N"] {
@@ -944,7 +1178,7 @@ mod tests {
 
     #[test]
     fn every_command_maps_back_from_its_place_in_the_registry() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         for command in registry.commands() {
             assert_eq!(registry.get(command.id).id, command.id);
             assert_eq!(
@@ -973,7 +1207,7 @@ mod tests {
 
     #[test]
     fn ctrl_e_switches_the_compact_settings_check_item_of_the_options_menu_wherever_the_focus_is() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let compact = registry.find_chord(chord("Ctrl+E")).unwrap();
         assert_eq!(
             (compact.id, compact.menu, compact.kind, compact.scope),
@@ -988,7 +1222,7 @@ mod tests {
 
     #[test]
     fn the_pan_commands_answer_from_the_chain_by_ctrl_shift_left_right_and_home() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         for (text, id) in [
             ("Ctrl+Shift+Left", CommandId::PanLeft),
             ("Ctrl+Shift+Right", CommandId::PanRight),
@@ -1004,13 +1238,13 @@ mod tests {
 
     #[test]
     fn ctrl_shift_j_is_no_command() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         assert!(registry.find_chord(chord("Ctrl+Shift+J")).is_none());
     }
 
     #[test]
     fn the_journal_and_the_announcement_levels_answer_everywhere() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let journal = registry.find_chord(chord("Ctrl+J")).unwrap();
         assert_eq!(
             (journal.id, journal.menu),
@@ -1021,5 +1255,284 @@ mod tests {
             assert_eq!((command.kind, command.chord), (MenuKind::Radio, None));
             assert_eq!(command.scope, Scope::Everywhere);
         }
+    }
+
+    /// Every command with a chord on a Mac, with each of its chords as the help writes them in
+    /// English, the system chord marked.
+    fn mac_chords_in_english(registry: &Registry) -> Vec<String> {
+        crate::text::with_locale("en", || {
+            registry
+                .commands()
+                .iter()
+                .filter(|c| c.chord.is_some() || c.system.is_some())
+                .map(|c| {
+                    let mut chords: Vec<String> = c
+                        .chord
+                        .into_iter()
+                        .chain(c.aliases.iter().copied())
+                        .map(|chord| chord.written(Platform::Mac))
+                        .collect();
+                    if let Some(system) = c.system {
+                        chords.push(format!("system {}", system.written(Platform::Mac)));
+                    }
+                    format!("{:?}: {}", c.id, chords.join(" / "))
+                })
+                .collect()
+        })
+    }
+
+    #[test]
+    fn on_a_mac_each_command_has_the_shortcut_decided_for_it() {
+        let registry = Registry::standard(2, Platform::Mac);
+        let mut expected = vec![
+            "NewChain: Command-N",
+            "OpenProject: Command-O",
+            "SaveProject: Command-S",
+            "SaveAs: Shift-Command-S",
+            "Exit: Command-Q",
+            "Undo: Command-Z",
+            "Redo: Shift-Command-Z",
+            "Cut: Command-X",
+            "Copy: Command-C",
+            "Paste: Command-V",
+            "Duplicate: Command-D",
+            "Delete: Delete / Command-Delete / Forward Delete",
+            "Rename: F2",
+            "Add: Command-B",
+            "AddParallel: Shift-Command-B",
+            "AddGain: Shift-Command-O",
+            "AddDelay: Shift-Command-D",
+            "AddReverb: Shift-Command-R",
+            "AddCompressor: Shift-Command-C",
+            "AddNoiseGate: Shift-Command-G",
+            "MoveUp: Option-Up Arrow",
+            "MoveDown: Option-Down Arrow",
+            "MoveLeft: Option-Left Arrow",
+            "MoveRight: Option-Right Arrow",
+            "LoadModel: Control-M",
+            "ImpulseResponse: Command-R",
+            "RemoveImpulseResponse: Shift-Command-I",
+            "OpenNamMeter: Command-L",
+            "PanLeft: Shift-Command-Left Arrow",
+            "PanRight: Shift-Command-Right Arrow",
+            "CentrePan: Shift-Command-Home / Shift-Command-Down Arrow",
+            "AudioToggle: F5",
+            "EmergencyMute: Control-Shift-Space bar / system Control-Shift-Space bar",
+            "AudioSettings: Command-Comma / F4",
+            "AudioStatus: Command-I",
+            "BrowseTone3000: Shift-Command-T",
+            "Palette: Shift-Command-P",
+            "Journal: Command-J",
+            "CompactSettings: Command-E",
+            "Help: F1",
+            "Bypass: Space bar",
+            "NextTab: Control-Tab / Shift-Command-Right Bracket",
+            "PreviousTab: Control-Shift-Tab / Shift-Command-Left Bracket",
+        ]
+        .into_iter()
+        .map(String::from)
+        .collect::<Vec<_>>();
+        for n in 1..=9 {
+            expected.push(format!("GoToTab({n}): Command-{n}"));
+        }
+        expected.push("CloseTab: Command-W".to_string());
+        assert_eq!(mac_chords_in_english(&registry), expected);
+    }
+
+    #[test]
+    fn on_windows_every_chord_stays_and_tone3000_moves_to_ctrl_shift_t() {
+        let registry = Registry::standard(2, Platform::Windows);
+        let tone3000 = registry.get(CommandId::BrowseTone3000);
+        assert_eq!(tone3000.chord, Some(chord("Ctrl+Shift+T")));
+        assert_eq!(registry.find_chord(chord("Ctrl+T")), None);
+        let chords = |id| {
+            let c = registry.get(id);
+            (c.chord, c.aliases.clone(), c.system)
+        };
+        assert_eq!(chords(CommandId::Exit), (None, vec![], None));
+        assert_eq!(
+            chords(CommandId::Redo),
+            (Some(chord("Ctrl+Y")), vec![], None)
+        );
+        assert_eq!(
+            chords(CommandId::Delete),
+            (Some(chord("Delete")), vec![], None)
+        );
+        assert_eq!(
+            chords(CommandId::LoadModel),
+            (Some(chord("Ctrl+M")), vec![], None)
+        );
+        assert_eq!(
+            chords(CommandId::CentrePan),
+            (Some(chord("Ctrl+Shift+Home")), vec![], None)
+        );
+        assert_eq!(
+            chords(CommandId::AudioSettings),
+            (Some(chord("F4")), vec![], None)
+        );
+        assert_eq!(
+            chords(CommandId::CloseTab),
+            (Some(chord("Ctrl+F4")), vec![], None)
+        );
+        assert_eq!(
+            chords(CommandId::NextTab),
+            (Some(chord("Ctrl+Tab")), vec![], None)
+        );
+    }
+
+    #[test]
+    fn ctrl_t_is_free_and_tone3000_is_on_ctrl_shift_t_on_both_systems() {
+        for platform in [Platform::Windows, Platform::Mac] {
+            let registry = Registry::standard(2, platform);
+            assert_eq!(registry.find_chord(chord("Ctrl+T")), None, "{platform:?}");
+            assert_eq!(
+                registry.find_chord(chord("Ctrl+Shift+T")).map(|c| c.id),
+                Some(CommandId::BrowseTone3000),
+                "{platform:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn on_a_mac_no_command_takes_a_shortcut_the_mac_keeps() {
+        let registry = Registry::standard(2, Platform::Mac);
+        for command in registry.commands() {
+            for chord in command.chords() {
+                assert!(
+                    !is_reserved_on_mac(chord, command.role),
+                    "{:?} takes {}",
+                    command.id,
+                    chord.accelerator()
+                );
+            }
+        }
+        for reserved in MAC_RESERVED {
+            assert!(
+                registry.find_chord(chord(reserved)).is_none()
+                    || matches!(*reserved, "Ctrl+Q" | "Ctrl+,"),
+                "{reserved}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_shortcut_the_mac_keeps_is_refused_on_a_mac_only() {
+        for reserved in [
+            "Ctrl+M",
+            "Ctrl+H",
+            "Ctrl+Tab",
+            "Ctrl+Shift+Space",
+            "Ctrl+F5",
+            "RawCtrl+Alt+F",
+            "RawCtrl+Up",
+            "RawCtrl+F2",
+            "RawCtrl+A",
+            "RawCtrl+E",
+            "Ctrl+,",
+            "Ctrl+Q",
+        ] {
+            let commands = || {
+                vec![Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).chord(reserved)]
+            };
+            assert_eq!(
+                Registry::new(commands(), Platform::Mac).unwrap_err(),
+                RegistryError::ReservedOnMac {
+                    chord: chord(reserved),
+                    command: CommandId::Help
+                },
+                "{reserved}"
+            );
+            if !reserved.starts_with("RawCtrl") {
+                assert!(
+                    Registry::new(commands(), Platform::Windows).is_ok(),
+                    "{reserved}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_settings_and_quit_take_their_own_mac_shortcuts() {
+        let with_role = |chord: &str, role| {
+            Registry::new(
+                vec![
+                    Command::new(CommandId::Help, Menu::Help, Scope::Everywhere)
+                        .chord(chord)
+                        .role(role),
+                ],
+                Platform::Mac,
+            )
+        };
+        assert!(with_role("Ctrl+,", Role::Preferences).is_ok());
+        assert!(with_role("Ctrl+Q", Role::Quit).is_ok());
+        assert!(with_role("Ctrl+Q", Role::Preferences).is_err());
+        assert!(with_role("Ctrl+,", Role::About).is_err());
+    }
+
+    #[test]
+    fn the_macs_control_key_is_refused_on_windows() {
+        let error = Registry::new(
+            vec![Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).chord("RawCtrl+M")],
+            Platform::Windows,
+        )
+        .unwrap_err();
+        assert_eq!(
+            error,
+            RegistryError::MacKeyOnWindows {
+                chord: chord("RawCtrl+M"),
+                command: CommandId::Help
+            }
+        );
+    }
+
+    #[test]
+    fn a_mac_chord_counts_against_the_others_on_a_mac_only() {
+        let commands = || {
+            vec![
+                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere)
+                    .chord("F1")
+                    .mac("Ctrl+B", &[]),
+                Command::new(CommandId::Add, Menu::Chain, Scope::Everywhere).chord("Ctrl+B"),
+            ]
+        };
+        assert!(Registry::new(commands(), Platform::Windows).is_ok());
+        assert!(matches!(
+            Registry::new(commands(), Platform::Mac),
+            Err(RegistryError::DuplicateChord { .. })
+        ));
+    }
+
+    #[test]
+    fn about_settings_and_quit_go_to_the_application_menu_on_a_mac_only() {
+        let mac = Registry::standard(2, Platform::Mac);
+        let windows = Registry::standard(2, Platform::Windows);
+        let roles = |registry: &Registry| -> Vec<(CommandId, Role)> {
+            registry
+                .commands()
+                .iter()
+                .filter_map(|c| Some((c.id, registry.app_menu_role(c.id)?)))
+                .collect()
+        };
+        assert_eq!(
+            roles(&mac),
+            [
+                (CommandId::Exit, Role::Quit),
+                (CommandId::AudioSettings, Role::Preferences),
+                (CommandId::About, Role::About),
+            ]
+        );
+        assert_eq!(roles(&windows), []);
+        assert_eq!(mac.platform(), Platform::Mac);
+        crate::text::with_locale("fr", || {
+            assert_eq!(mac.menu_label(CommandId::AudioSettings), "Réglages…");
+            assert_eq!(
+                windows.menu_label(CommandId::AudioSettings),
+                crate::text::menu_label(CommandId::AudioSettings)
+            );
+            assert_eq!(
+                mac.menu_label(CommandId::About),
+                crate::text::menu_label(CommandId::About)
+            );
+        });
     }
 }

@@ -331,6 +331,39 @@ Na inicialização, o Namplivi procura uma versão mais recente e a oferece a vo
 
 Relate um problema nas [Issues](https://github.com/thyhellcat/namplivi/issues) do Namplivi. Anexe o arquivo `namplivi.log`: Ajuda, Abrir a pasta do registro abre a pasta dele, com o arquivo selecionado. Antes de reproduzir o problema, marque Ajuda, Diário detalhado: o arquivo dirá mais.
 
+## O Namplivi no Mac
+
+O Namplivi também funciona no macOS 11 ou posterior, em um Mac com processador Apple Silicon. Os Macs com processador Intel não são suportados. O som passa pelo Core Audio, a fala pelo VoiceOver.
+
+No resto deste manual, as teclas são as do Windows. No Mac, Command substitui Ctrl e Option substitui Alt; quando Command tomaria um atalho do macOS, o Namplivi usa a tecla Control. O próximo capítulo traz as teclas do Mac.
+
+### A configuração de áudio no Mac
+
+“Ajustes…”, no menu Namplivi, abre a configuração de áudio, assim como <!-- settings-chord-mac --> e F4:
+
+- Dispositivo de entrada: aquele por onde entra a guitarra, por exemplo sua interface de áudio. A lista mostra apenas os dispositivos que gravam;
+- Dispositivo de saída: aquele para onde vai o som. Escolher a entrada coloca aqui o mesmo dispositivo quando ele reproduz; depois você pode escolher outro;
+- Taxa de amostragem em hertz e Período solicitado em amostras, como no Windows;
+- Canal de entrada, entre os canais do dispositivo de entrada;
+- Canal de saída esquerdo e Canal de saída direito, entre os canais do dispositivo de saída;
+- os botões “Atualizar dispositivos”, “Aplicar” e “Cancelar”.
+
+Um dispositivo de saída diferente do de entrada acrescenta latência; o Namplivi mantém os dois em sincronia. Uma única interface para entrada e saída dá a menor latência.
+
+Na primeira vez que o Namplivi abre um dispositivo de entrada, o macOS pede acesso ao microfone. Permita: sem esse acesso, o som da guitarra não entra.
+
+### As teclas de função
+
+O Namplivi usa as teclas de função: F1 para a ajuda, F2 para renomear, F4 para a configuração de áudio, F5 para iniciar o som. Na maioria dos teclados de Mac, essas teclas ajustam primeiro o brilho, o volume ou a reprodução. Segure a tecla Fn, ou globo, ao pressionar F1 para obter F1.
+
+Para não precisar mais segurar Fn, abra Ajustes do Sistema, Teclado, Atalhos de Teclado…, Teclas de Função, e ative “Usar as teclas F1, F2, etc. como teclas de função padrão”. Fn passa então a dar o brilho e o volume.
+
+## Os atalhos no Mac
+
+As teclas do Mac, menu por menu:
+
+<!-- shortcuts-mac -->
+
 ## Os atalhos
 
 <!-- shortcuts -->

@@ -384,14 +384,13 @@ fn relative(path: &str, folder: &Path) -> String {
         .zip(&base)
         .take_while(|(a, b)| key(a) == key(b))
         .count();
-    let mut out = PathBuf::new();
-    for _ in common..base.len() {
-        out.push("..");
-    }
-    for component in &mine[common..] {
-        out.push(component);
-    }
-    out.display().to_string()
+    // Joined by slashes on every system: a file written on one opens on the other, where a slash
+    // also separates folders, and a backslash a Mac name holds stays in that name.
+    let ups = std::iter::repeat_n(String::from(".."), base.len() - common);
+    let steps = mine[common..]
+        .iter()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned());
+    ups.chain(steps).collect::<Vec<_>>().join("/")
 }
 
 fn damaged(reason: impl Into<String>) -> ProjectError {
@@ -710,7 +709,12 @@ mod tests {
         assert_eq!(lead.id, id("631e079a-8992-43de-aa20-25049ccad6b1"));
         assert!(lead.bypassed);
         let model = lead.model.as_ref().unwrap();
-        assert_eq!(model.path, "D:\\Tones\\Lead.nam");
+        let lead_path = if cfg!(windows) {
+            PathBuf::from(r"D:\Tones\Lead.nam")
+        } else {
+            folder().join(r"D:\Tones\Lead.nam")
+        };
+        assert_eq!(PathBuf::from(&model.path), lead_path);
         assert_eq!(model.assumed_sample_rate, Some(48_000));
         assert_eq!(model.submodel, None);
         assert!(section.children[1].children.is_empty());
@@ -774,7 +778,7 @@ mod tests {
 
     #[test]
     fn a_damaged_document_is_refused() {
-        let cases: Vec<(&str, Vec<u8>)> = vec![
+        let mut cases: Vec<(&str, Vec<u8>)> = vec![
             ("empty", Vec::new()),
             ("cut short", PROJECT[..PROJECT.len() / 2].to_vec()),
             ("not JSON", b"Mon projet".to_vec()),
@@ -808,20 +812,30 @@ mod tests {
             ),
             ("a short fingerprint", edited("ae92a8f3", "ae92")),
             (
-                "a path on the current drive",
-                edited("models\\\\Clean", "\\\\models\\\\Clean"),
-            ),
-            (
-                "a drive-relative path",
-                edited("models\\\\Clean", "C:models\\\\Clean"),
-            ),
-            (
                 "a block with a lane",
                 edited("\"name\": \"amp\"", "\"name\": \"amp\", \"kind\": \"lane\""),
             ),
             ("an empty name", edited("\"droite\"", "\"  \"")),
             ("no board", edited("\"board\"", "\"sound\"")),
         ];
+        // On Windows a rooted path without its drive, or a drive without its root, hangs on the
+        // current drive or folder; elsewhere the first is whole and the second a plain name.
+        if cfg!(windows) {
+            cases.extend([
+                (
+                    "a path on the current drive",
+                    edited("\"models/Clean", "\"/models/Clean"),
+                ),
+                (
+                    "a path on the current drive, with a backslash",
+                    edited("\"models/Clean", "\"\\\\models/Clean"),
+                ),
+                (
+                    "a drive-relative path",
+                    edited("\"models/Clean", "\"C:models/Clean"),
+                ),
+            ]);
+        }
         for (case, file) in cases {
             assert!(
                 matches!(parse(&file, &folder()), Err(ProjectError::Damaged(_))),
@@ -1317,14 +1331,8 @@ mod tests {
         assert_eq!(fields, expected);
         assert_eq!(amp["id"], "2f1c6a0e-8b7d-4c3a-9e21-5d4f6a7b8c90");
         assert_eq!(amp["processor"], "nam");
-        // Relative to the project's folder.
-        assert_eq!(
-            amp["model"]["path"],
-            Path::new("models")
-                .join("Clean amp.nam")
-                .display()
-                .to_string()
-        );
+        // Relative to the project's folder, its steps joined by slashes on every system.
+        assert_eq!(amp["model"]["path"], "models/Clean amp.nam");
         assert_eq!(amp["model"]["assumedSampleRate"], Value::Null);
         assert_eq!(
             amp["parameters"],
@@ -1338,6 +1346,152 @@ mod tests {
         assert_eq!(
             section["children"][0]["children"][0]["model"]["path"],
             "D:\\Tones\\Lead.nam"
+        );
+    }
+
+    /// The document with its first model at `path`, a whole path.
+    fn with_model_at(path: &Path) -> Vec<u8> {
+        let written = serde_json::to_string(&path.display().to_string()).unwrap();
+        edited("\"models/Clean amp.nam\"", &written)
+    }
+
+    /// The first model's path once the project is written in `folder` and read back from there.
+    fn written_and_read_back(project: &Project) -> String {
+        let read = parse(&to_json(project, &folder()), &folder()).unwrap();
+        assert_eq!(&read, project);
+        read.chain.roots()[0].model.as_ref().unwrap().path.clone()
+    }
+
+    /// Windows and macOS write the same document and read it the same way: a relative path,
+    /// written with slashes, opens on the other system with the same assets.
+    #[test]
+    fn a_project_written_on_one_system_opens_on_the_other() {
+        let project = parse(PROJECT, &folder()).unwrap();
+        let written: Value = serde_json::from_slice(&to_json(&project, &folder())).unwrap();
+        assert_eq!(
+            written["board"]["roots"][0]["model"]["path"],
+            "models/Clean amp.nam"
+        );
+        let nested = folder().join("tones").join("live").join("Clean amp.nam");
+        let project = parse(&with_model_at(&nested), &folder()).unwrap();
+        let written: Value = serde_json::from_slice(&to_json(&project, &folder())).unwrap();
+        assert_eq!(
+            written["board"]["roots"][0]["model"]["path"],
+            "tones/live/Clean amp.nam"
+        );
+        let above = folder()
+            .parent()
+            .unwrap()
+            .join("shared")
+            .join("Clean amp.nam");
+        let project = parse(&with_model_at(&above), &folder()).unwrap();
+        let written: Value = serde_json::from_slice(&to_json(&project, &folder())).unwrap();
+        assert_eq!(
+            written["board"]["roots"][0]["model"]["path"],
+            "../shared/Clean amp.nam"
+        );
+        let read = parse(PROJECT, &folder()).unwrap();
+        let model = read.chain.roots()[0].model.as_ref().unwrap();
+        assert_eq!(
+            PathBuf::from(&model.path),
+            folder().join("models").join("Clean amp.nam")
+        );
+    }
+
+    /// A project as Namplivi writes it on Windows: three models on the project's drive, one on
+    /// another drive.
+    const WRITTEN_ON_WINDOWS: &[u8] =
+        include_bytes!("../tests/fixtures/project-written-on-windows.json");
+    /// A project as Namplivi writes it on macOS: every model is on the folder's root, the last one
+    /// on another volume.
+    const WRITTEN_ON_MACOS: &[u8] =
+        include_bytes!("../tests/fixtures/project-written-on-macos.json");
+
+    /// The models' paths of `project`, block by block.
+    fn model_paths(project: &Project) -> Vec<PathBuf> {
+        project
+            .chain
+            .roots()
+            .iter()
+            .map(|block| PathBuf::from(&block.model.as_ref().unwrap().path))
+            .collect()
+    }
+
+    /// The paths both systems write alike, as they open on this machine.
+    fn shared_paths() -> Vec<PathBuf> {
+        vec![
+            folder().join("models").join("Clean amp.nam"),
+            folder().join("tones").join("live").join("Lead.nam"),
+            folder().parent().unwrap().join("shared").join("Crunch.nam"),
+        ]
+    }
+
+    #[test]
+    fn a_project_written_on_windows_opens_on_either_system_with_the_same_models() {
+        let project = parse(WRITTEN_ON_WINDOWS, &folder()).expect("the project opens");
+        let paths = model_paths(&project);
+        assert_eq!(paths[..3], shared_paths());
+        // Another drive is a whole path on Windows, and on macOS a name no file of the folder
+        // has: the model is missing there, and the project opens all the same.
+        let other_drive = PathBuf::from(r"D:\Tones\Solo.nam");
+        if cfg!(windows) {
+            assert_eq!(paths[3], other_drive);
+        } else {
+            assert_eq!(paths[3], folder().join(other_drive));
+        }
+    }
+
+    #[test]
+    fn a_project_written_on_macos_opens_on_either_system_with_the_same_models() {
+        let project = parse(WRITTEN_ON_MACOS, &folder()).expect("the project opens");
+        let paths = model_paths(&project);
+        assert_eq!(paths[..3], shared_paths());
+        let volumes = folder().ancestors().nth(3).unwrap().join("Volumes");
+        assert_eq!(paths[3], volumes.join("Tones").join("Solo.nam"));
+    }
+
+    /// What either system writes for a project read from the other's document is that document.
+    #[test]
+    fn a_project_from_either_system_is_written_back_as_it_came() {
+        for document in [WRITTEN_ON_WINDOWS, WRITTEN_ON_MACOS] {
+            let project = parse(document, &folder()).unwrap();
+            let written: Value = serde_json::from_slice(&to_json(&project, &folder())).unwrap();
+            let expected: Value = serde_json::from_slice(document).unwrap();
+            assert_eq!(written, expected);
+        }
+    }
+
+    /// On macOS a backslash is a character of a name: the model comes back with that name, not in
+    /// a folder. On Windows it separates folders, and the model comes back in them.
+    #[test]
+    fn a_model_whose_name_holds_a_backslash_comes_back_as_it_was() {
+        let path = folder().join(r"models\Clean amp.nam");
+        let project = parse(&with_model_at(&path), &folder()).unwrap();
+        assert_eq!(written_and_read_back(&project), path.display().to_string());
+    }
+
+    /// A name that starts with a backslash, which only macOS allows, is no path on the current
+    /// drive there: the project macOS writes for it opens there with that name. On Windows the same
+    /// text is a path on the current drive, which no project names.
+    #[test]
+    fn a_model_whose_name_starts_with_a_backslash_comes_back_as_it_was_on_macos() {
+        let document = edited("\"models/Clean amp.nam\"", r#""\\Clean amp.nam""#);
+        if cfg!(windows) {
+            assert!(matches!(
+                parse(&document, &folder()),
+                Err(ProjectError::Damaged(_))
+            ));
+            return;
+        }
+        let project = parse(&document, &folder()).unwrap();
+        let written: Value = serde_json::from_slice(&to_json(&project, &folder())).unwrap();
+        assert_eq!(
+            written["board"]["roots"][0]["model"]["path"],
+            r"\Clean amp.nam"
+        );
+        assert_eq!(
+            written_and_read_back(&project),
+            format!("{}/\\Clean amp.nam", folder().display())
         );
     }
 }

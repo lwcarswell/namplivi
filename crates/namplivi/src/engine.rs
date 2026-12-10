@@ -47,6 +47,9 @@ const NAMPLIVI_CANCELLED: i32 = 3;
 /// `NAMPLIVI_FEATURE_ASIO`: the engine opens ASIO drivers.
 #[cfg(test)]
 const FEATURE_ASIO: u32 = 512;
+/// `NAMPLIVI_FEATURE_COREAUDIO`: the engine opens Core Audio devices.
+#[cfg(test)]
+const FEATURE_COREAUDIO: u32 = 8192;
 
 /// `NampliviTelemetry`, field for field.
 #[repr(C)]
@@ -120,28 +123,8 @@ pub struct Devices {
     pub wasapi_outputs: Vec<String>,
 }
 
-/// One installed ASIO driver, as its DLL describes itself once loaded.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct AsioDriver {
-    pub name: String,
-    /// The channels, named by the driver, in its order.
-    pub inputs: Vec<String>,
-    pub outputs: Vec<String>,
-    pub sample_rates: Vec<u32>,
-    pub buffer_sizes: Vec<u32>,
-    /// 0 when the driver did not load.
-    pub current_rate: u32,
-    pub preferred_frames: u32,
-    /// Why the driver did not load, in its words or the engine's, translated; empty when it did.
-    pub error: String,
-}
-
-impl AsioDriver {
-    /// Whether its DLL loaded: only then are its channels, rates and sizes known.
-    pub fn loaded(&self) -> bool {
-        self.error.is_empty()
-    }
-}
+/// One installed ASIO driver, or on macOS one Core Audio device.
+pub use namplivi_core::audio::devices::Device as AsioDriver;
 
 /// What the open device did by itself, as `namplivi_device_state` reports it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -854,6 +837,9 @@ pub fn configuration_json(configuration: &AudioConfiguration) -> String {
         "outputLeft": configuration.output_left,
         "outputRight": configuration.output_right,
     });
+    if let Some(input) = &configuration.input_device {
+        json["inputDevice"] = serde_json::json!(input);
+    }
     if let Some(output) = &configuration.wasapi_output {
         json["output"] = serde_json::json!(output);
     }
@@ -983,7 +969,9 @@ pub fn parse_meter(text: &str) -> Result<Snapshot, String> {
         configuration_revision: code("configurationRevision")?,
         structure_revision: code("structureRevision")?,
         parameter_sequence: code("parameterSequence")?,
-        source: SourceKind::from_code(code("sourceKind")?).ok_or_else(|| bad("sourceKind"))?,
+        source: SourceKind::from_code(code("sourceKind")?)
+            .ok_or_else(|| bad("sourceKind"))?
+            .on(platform::current()),
         node_id: text("nodeId"),
         model_sha256: text("modelSha256"),
         sample_rate: real(&value, "sampleRate"),
@@ -1388,11 +1376,12 @@ fn run(engine: &Engine, wanted: &Mutex<u64>, job: Job) -> Reply {
         }) {
             // Looked up only once the open has failed: a device found costs no listing.
             Reply::Failed { generation, .. }
-                if !platform::asio_drivers().contains(&configuration.driver) =>
+                if let Some(absent) = configuration
+                    .absent_device(&platform::asio_drivers(), &platform::recording_devices()) =>
             {
                 Reply::DriverAbsent {
                     generation,
-                    driver: configuration.driver,
+                    driver: absent.to_string(),
                 }
             }
             reply => reply,
@@ -1491,25 +1480,20 @@ fn fade_out_heard(engine: &Engine) -> Result<(), String> {
 mod tests {
     use super::contract_suite::{BLOCK, Bench, RATE, block, contract_suite, fixture, rms, sine};
     use super::*;
+    use namplivi_core::audio::devices;
     use namplivi_core::chain::{Node, Processor};
     use namplivi_core::impulse::ImpulseResponseAsset;
     use namplivi_core::model::ModelAsset;
     use namplivi_core::parameters;
     use namplivi_core::plan::structure_json;
+    use namplivi_core::platform::Platform;
     use serde_json::json;
 
-    /// The engine `engine_dll::built_engine_dll` finds, loaded, or `None` when there is none,
-    /// the reason printed: the test that asked skips.
+    /// The engine `engine_dll::engine_or_skip` finds, loaded, or `None` when there is none: the
+    /// test that asked skips.
     fn engine() -> Option<Arc<Engine>> {
-        match crate::engine_dll::built_engine_dll() {
-            Ok(path) => {
-                Some(Engine::load(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())))
-            }
-            Err(reason) => {
-                eprintln!("skipped: {reason}");
-                None
-            }
-        }
+        let path = crate::engine_dll::engine_or_skip()?;
+        Some(Engine::load(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())))
     }
 
     /// The engine, or a return from the test, skipped with its reason.
@@ -1583,7 +1567,7 @@ mod tests {
                 let Err(Failure::Error(error)) = engine.publish(&chain) else {
                     panic!("a model gone")
                 };
-                Say::Error(error).text()
+                Say::Error(error).text(platform::current())
             })
         };
         let path = path.display().to_string();
@@ -2598,6 +2582,7 @@ mod tests {
             output_left: 2,
             output_right: 3,
             wasapi_output: None,
+            input_device: None,
         };
         let sent = |configuration: &AudioConfiguration| -> Value {
             serde_json::from_str(&configuration_json(configuration)).unwrap()
@@ -2617,7 +2602,7 @@ mod tests {
         let asio = AudioConfiguration {
             output_left: 1,
             output_right: 0,
-            ..AudioConfiguration::first_launch(&["FlexASIO".into()])
+            ..AudioConfiguration::first_launch(&["FlexASIO".into()], &["FlexASIO".into()])
         };
         assert_eq!(
             sent(&asio),
@@ -2629,6 +2614,15 @@ mod tests {
                 "outputLeft": 1,
                 "outputRight": 0
             })
+        );
+        // macOS: an input device apart from the output one.
+        let two = AudioConfiguration::first_launch(
+            &["MacBook Pro Speakers".into()],
+            &["MacBook Pro Microphone".into()],
+        );
+        assert_eq!(
+            sent(&two)["inputDevice"],
+            serde_json::json!("MacBook Pro Microphone")
         );
         // A WASAPI endpoint instead of the driver's outputs, by its name.
         let separate = AudioConfiguration {
@@ -2720,13 +2714,28 @@ mod tests {
             eprintln!("skipped: this machine has no ASIO driver");
         }
         // Every ASIO driver of the system's list, each loaded or said why not, on the worker's
-        // single-threaded apartment.
-        assert_eq!(engine.features() & FEATURE_ASIO, FEATURE_ASIO);
-        let names: Vec<String> = listed.drivers.iter().map(|d| d.name.clone()).collect();
-        assert_eq!(names, platform::asio_drivers());
+        // single-threaded apartment; on macOS, every device that plays, and every one that
+        // records, as the system lists them without the engine.
+        let (device_feature, other) = match platform::current() {
+            Platform::Windows => (FEATURE_ASIO, FEATURE_COREAUDIO),
+            Platform::Mac => (FEATURE_COREAUDIO, FEATURE_ASIO),
+        };
+        assert_eq!(engine.features() & (device_feature | other), device_feature);
+        let names = |devices: Vec<&AsioDriver>| -> Vec<String> {
+            devices.into_iter().map(|d| d.name.clone()).collect()
+        };
+        let system = platform::current();
+        assert_eq!(
+            names(devices::output_devices(system, &listed.drivers)),
+            platform::asio_drivers()
+        );
+        assert_eq!(
+            names(devices::input_devices(system, &listed.drivers)),
+            platform::recording_devices()
+        );
         for driver in &listed.drivers {
             assert!(
-                !driver.error.is_empty() || !driver.outputs.is_empty(),
+                !driver.error.is_empty() || !driver.outputs.is_empty() || !driver.inputs.is_empty(),
                 "{driver:?}"
             );
             assert_ne!(driver.error, "No such device", "{driver:?}");
@@ -2756,7 +2765,10 @@ mod tests {
         // The sound is never let in: the driver's input would reach its output.
         worker.submit(Job::Open {
             generation: 1,
-            configuration: AudioConfiguration::first_launch(std::slice::from_ref(&driver.name)),
+            configuration: AudioConfiguration::first_launch(
+                std::slice::from_ref(&driver.name),
+                std::slice::from_ref(&driver.name),
+            ),
             chain: Chain::empty(),
             let_in: false,
         });
@@ -2768,7 +2780,10 @@ mod tests {
         // A configuration applied while the device is open opens it again.
         worker.submit(Job::Open {
             generation: 2,
-            configuration: AudioConfiguration::first_launch(&[driver.name]),
+            configuration: AudioConfiguration::first_launch(
+                std::slice::from_ref(&driver.name),
+                std::slice::from_ref(&driver.name),
+            ),
             chain: Chain::empty(),
             let_in: false,
         });
@@ -2779,6 +2794,70 @@ mod tests {
         );
         worker.submit(Job::Stop { generation: 3 });
         assert_eq!(reply(&worker), Reply::Stopped { generation: 3 });
+        drop(engine);
+        assert!(worker.shut_down(Duration::from_secs(5)));
+    }
+
+    #[test]
+    #[ignore = "macOS: opens a device that only records, such as the built-in microphone, and \
+                another that plays, its output kept cut; asks for the microphone: \
+                cargo test -p namplivi --bin namplivi -- --ignored two_devices"]
+    fn the_worker_plays_through_an_input_device_and_another_output_device_two_devices() {
+        let engine = engine!();
+        let worker = Worker::start(engine.clone());
+        let listed = worker
+            .lister()
+            .list()
+            .recv_timeout(Duration::from_secs(10))
+            .unwrap()
+            .unwrap();
+        let system = platform::current();
+        let inputs = devices::input_devices(system, &listed.drivers);
+        let outputs = devices::output_devices(system, &listed.drivers);
+        let input = inputs.iter().find(|d| d.outputs.is_empty());
+        let (Some(input), Some(output)) = (input, outputs.first()) else {
+            eprintln!("skipped: no device that only records, or none that plays");
+            drop(engine);
+            assert!(worker.shut_down(Duration::from_secs(10)));
+            return;
+        };
+        let configuration = AudioConfiguration::first_launch(
+            std::slice::from_ref(&output.name),
+            std::slice::from_ref(&input.name),
+        );
+        assert_eq!(
+            configuration.input_device.as_deref(),
+            Some(input.name.as_str())
+        );
+        // The sound is never let in.
+        worker.submit(Job::Open {
+            generation: 1,
+            configuration,
+            chain: Chain::empty(),
+            let_in: false,
+        });
+        let started = reply(&worker);
+        assert!(
+            matches!(started, Reply::Started { generation: 1, .. }),
+            "{started:?}"
+        );
+        // The callbacks run: the two devices joined play.
+        let before = engine.poll().unwrap();
+        std::thread::sleep(Duration::from_millis(500));
+        let after = engine.poll().unwrap();
+        assert!(after.callbacks > before.callbacks, "{before:?} {after:?}");
+        assert_eq!(after.muted, 1);
+        eprintln!(
+            "two devices: {} in, {} out, rate {} Hz, period {}, input latency {}, output latency {}",
+            input.name,
+            output.name,
+            after.sample_rate,
+            after.effective_frames,
+            after.input_latency,
+            after.output_latency
+        );
+        worker.submit(Job::Stop { generation: 2 });
+        assert_eq!(reply(&worker), Reply::Stopped { generation: 2 });
         drop(engine);
         assert!(worker.shut_down(Duration::from_secs(5)));
     }
@@ -2896,9 +2975,10 @@ mod tests {
         let worker = Worker::start(engine.clone());
         worker.submit(Job::Open {
             generation: 7,
-            configuration: AudioConfiguration::first_launch(&[
-                "No such driver, Namplivi test".into()
-            ]),
+            configuration: AudioConfiguration::first_launch(
+                &["No such driver, Namplivi test".into()],
+                &[],
+            ),
             chain: Chain::empty(),
             let_in: true,
         });
@@ -3002,7 +3082,8 @@ mod tests {
             "targetFrames":88200,"firstFrame":null,"framesObserved":10,"taps":[]}"#,
         )
         .unwrap();
-        assert_eq!(asio.source, SourceKind::Asio);
+        // The engine's own device: ASIO on Windows, Core Audio on macOS.
+        assert_eq!(asio.source, SourceKind::Asio.on(platform::current()));
         assert_eq!(report.node_id.as_deref(), Some("n"));
         assert_eq!(report.model_sha256, None);
         assert_eq!(report.first_frame, None);

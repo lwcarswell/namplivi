@@ -31,8 +31,113 @@ msgstr "Integrados en Namplivi, su motor y su plugin, bajo sus propias licencias
 msgid "About Namplivi"
 msgstr "Acerca de Namplivi"
 
+msgid "ASIO dri&ver"
+msgstr "Controlador AS&IO"
+
+msgid "Driver control pa&nel…"
+msgstr "Pa&nel del controlador…"
+
+msgid "&Input device"
+msgstr "Dispositivo de &entrada"
+
+msgid "&Output device"
+msgstr "Dispositivo de &salida"
+
+msgid "Sample &rate in hertz"
+msgstr "&Frecuencia de muestreo en hercios"
+
+msgid "Requested &period in samples"
+msgstr "&Período solicitado en muestras"
+
+msgid "Input &channel"
+msgstr "&Canal de entrada"
+
+msgid "&Left output channel"
+msgstr "Canal de salida i&zquierdo"
+
+msgid "Ri&ght output channel"
+msgstr "Canal de salida &derecho"
+
+msgid "The ASIO driver of the audio interface Namplivi plays through: its input, and its outputs unless the output device is a Windows one. The lists after it show what this driver offers."
+msgstr "El controlador ASIO de la interfaz de audio por la que suena Namplivi: su entrada y, salvo si el dispositivo de salida es uno de Windows, sus salidas. Las listas que siguen muestran lo que ofrece este controlador."
+
+msgid "Opens the driver's own control panel, which sets the driver itself. The lists are read again once it closes."
+msgstr "Abre el panel propio del controlador, que ajusta el controlador mismo. Las listas se vuelven a leer cuando se cierra."
+
+msgid "The device the guitar comes in on, such as an audio interface. Choosing it sets the output device to the same one when that device plays."
+msgstr "El dispositivo por el que entra la guitarra, como una interfaz de audio. Al elegirlo, el dispositivo de salida pasa a ser el mismo cuando ese dispositivo reproduce sonido."
+
+msgid "The device the sound goes to. A device other than the input one adds latency; Namplivi keeps the two devices in step."
+msgstr "El dispositivo al que va el sonido. Un dispositivo distinto del de entrada añade latencia; Namplivi mantiene los dos dispositivos al mismo paso."
+
+msgid "The sample rate the output device runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
+msgstr "La frecuencia de muestreo a la que funciona el dispositivo de salida. La cadena funciona siempre a 48 kHz: otra frecuencia se convierte a la entrada y a la salida."
+
+msgid "The sample rate the driver runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
+msgstr "La frecuencia de muestreo a la que funciona el controlador. La cadena funciona siempre a 48 kHz: otra frecuencia se convierte a la entrada y a la salida."
+
+msgid "How many samples the device passes at a time: fewer give less latency, but more risk of dropouts. The device may not take the size asked for."
+msgstr "Cuántas muestras pasa el dispositivo cada vez: menos dan menos latencia, pero más riesgo de cortes. El dispositivo puede no aceptar el tamaño pedido."
+
+msgid "How many samples the driver passes at a time: fewer give less latency, but more risk of dropouts. The driver may not take the size asked for."
+msgstr "Cuántas muestras pasa el controlador cada vez: menos dan menos latencia, pero más riesgo de cortes. El controlador puede no aceptar el tamaño pedido."
+
+msgid "The input device's channel the guitar comes in on."
+msgstr "El canal del dispositivo de entrada por el que entra la guitarra."
+
+msgid "The driver's channel the guitar comes in on."
+msgstr "El canal del controlador por el que entra la guitarra."
+
+msgid "Where the sound goes: the ASIO driver's outputs, chosen in the two lists after this one, or a Windows output device such as a headset. A Windows output device adds latency; Namplivi keeps the two devices in step."
+msgstr "Adónde va el sonido: las salidas del controlador ASIO, elegidas en las dos listas siguientes, o un dispositivo de salida de Windows, como unos auriculares. Un dispositivo de salida de Windows añade latencia; Namplivi mantiene los dos dispositivos al mismo paso."
+
+msgid "The output device's channel that plays the left side of the sound."
+msgstr "El canal del dispositivo de salida que reproduce el lado izquierdo del sonido."
+
+msgid "The driver's channel that plays the left side of the sound."
+msgstr "El canal del controlador que reproduce el lado izquierdo del sonido."
+
+msgid "The output device's channel that plays the right side of the sound."
+msgstr "El canal del dispositivo de salida que reproduce el lado derecho del sonido."
+
+msgid "The driver's channel that plays the right side of the sound."
+msgstr "El canal del controlador que reproduce el lado derecho del sonido."
+
+msgid "The ASIO driver, then its sample rate, the requested period, the input channel, the output device and the output channels."
+msgstr "El controlador ASIO, luego su frecuencia de muestreo, el período solicitado, el canal de entrada, el dispositivo de salida y los canales de salida."
+
+msgid "The driver's control panel sets the driver itself. Apply uses these choices; Cancel closes the window."
+msgstr "El panel del controlador ajusta el propio controlador. Aplicar usa estas opciones; Cancelar cierra la ventana."
+
+msgid "The input device, then the output device, the sample rate, the requested period, the input channel and the output channels. Apply uses these choices; Cancel closes the window."
+msgstr "El dispositivo de entrada, luego el dispositivo de salida, la frecuencia de muestreo, el período solicitado, el canal de entrada y los canales de salida. Aplicar usa estas opciones; Cancelar cierra la ventana."
+
+msgid "Lists the ASIO drivers again, for an interface plugged in or a driver installed since the window opened."
+msgstr "Vuelve a listar los controladores ASIO, para una interfaz conectada o un controlador instalado desde que se abrió la ventana."
+
+msgid "Lists the audio devices again, for an interface plugged in since the window opened."
+msgstr "Vuelve a listar los dispositivos de audio, para una interfaz conectada desde que se abrió la ventana."
+
+msgid "The ASIO driver is the input and names its channels; the sound goes to its outputs or to a Windows output device. Capabilities are checked again when starting."
+msgstr "El controlador ASIO es la entrada y da nombre a sus canales; el sonido va a sus salidas o a un dispositivo de salida de Windows. Las capacidades se vuelven a comprobar al iniciar."
+
+msgid "The input device names the input channels, the output device the output channels. Capabilities are checked again when starting."
+msgstr "El dispositivo de entrada da nombre a los canales de entrada, y el de salida a los canales de salida. Las capacidades se vuelven a comprobar al iniciar."
+
+msgid "This driver did not load: {0}"
+msgstr "Este controlador no se cargó: {0}"
+
+msgid "This device did not load: {0}"
+msgstr "Este dispositivo no se cargó: {0}"
+
 msgid "Configured ASIO driver absent: {0}. Choose another one in Audio configuration."
 msgstr "Controlador ASIO configurado ausente: {0}. Elija otro en Configuración de audio."
+
+msgid "Configured audio device absent: {0}. Choose another one in Audio configuration."
+msgstr "Dispositivo de audio configurado ausente: {0}. Elija otro en Configuración de audio."
+
+msgid "No audio device plays on this Mac. Connect your audio interface, then choose it in Audio configuration."
+msgstr "Ningún dispositivo de audio reproduce sonido en este Mac. Conecte su interfaz de audio y elíjala en Configuración de audio."
 
 msgid "No ASIO driver installed. Install your audio interface's driver, or failing that FlexASIO or ASIO4ALL, then choose it in Audio configuration."
 msgstr "No hay ningún controlador ASIO instalado. Instale el de su interfaz de audio o, en su defecto, FlexASIO o ASIO4ALL, y luego elíjalo en Configuración de audio."
@@ -73,8 +178,17 @@ msgstr "Motor de audio no disponible: {0}"
 msgid "Audio devices unavailable: {0}"
 msgstr "Dispositivos de audio no disponibles: {0}"
 
+msgid "Audio device interrupted: {0} The sound will come back by itself."
+msgstr "Dispositivo de audio interrumpido: {0} El sonido volverá por sí solo."
+
 msgid "Audio driver interrupted: {0} The sound will come back by itself."
 msgstr "Controlador de audio interrumpido: {0} El sonido volverá por sí solo."
+
+msgid "Audio device back; the sound resumes."
+msgstr "Dispositivo de audio de vuelta; el sonido se reanuda."
+
+msgid "Audio device back; output still muted."
+msgstr "Dispositivo de audio de vuelta; la salida sigue silenciada."
 
 msgid "Audio driver back; the sound resumes."
 msgstr "Controlador de audio de vuelta; el sonido se reanuda."
@@ -82,14 +196,23 @@ msgstr "Controlador de audio de vuelta; el sonido se reanuda."
 msgid "Audio driver back; output still muted."
 msgstr "Controlador de audio de vuelta; la salida sigue silenciada."
 
+msgid "Audio device settings changed: {0} Hz, {1} samples."
+msgstr "Ajustes del dispositivo de audio cambiados: {0} Hz, {1} muestras."
+
 msgid "Audio driver settings changed: {0} Hz, {1} samples."
 msgstr "Ajustes del controlador de audio cambiados: {0} Hz, {1} muestras."
+
+msgid "Waiting for the audio device to come back."
+msgstr "Esperando a que vuelva el dispositivo de audio."
 
 msgid "Waiting for the audio driver to come back."
 msgstr "Esperando a que vuelva el controlador de audio."
 
 msgid "Audio driver reset; settings unchanged."
 msgstr "Controlador de audio reiniciado; ajustes sin cambios."
+
+msgid "Audio device reset; settings unchanged."
+msgstr "Dispositivo de audio reiniciado; ajustes sin cambios."
 
 msgid "Select a block of the chain."
 msgstr "Seleccione un bloque de la cadena."
@@ -142,14 +265,61 @@ msgstr "La instancia conserva su cadena anterior."
 msgid "The instance's chain could not be read: its tab does not open."
 msgstr "No se pudo leer la cadena de la instancia: su pestaña no se abre."
 
+#. TRANSLATORS: Joins the keys of a Mac shortcut, as Apple writes them in this language:
+#. "Shift-Command-Z" in English, "Maj + Commande + Z" in French.
+msgid "{0}-{1}"
+msgstr "{0} + {1}"
+
+msgid "Control"
+msgstr "Control"
+
+msgid "Option"
+msgstr "Opción"
+
+msgid "Shift"
+msgstr "Mayús"
+
+msgid "Command"
+msgstr "Comando"
+
+msgid "Comma"
+msgstr "Coma"
+
+msgid "Left Bracket"
+msgstr "Corchete izquierdo"
+
+msgid "Right Bracket"
+msgstr "Corchete derecho"
+
+msgid "Up Arrow"
+msgstr "Flecha arriba"
+
+msgid "Down Arrow"
+msgstr "Flecha abajo"
+
+msgid "Left Arrow"
+msgstr "Flecha izquierda"
+
+msgid "Right Arrow"
+msgstr "Flecha derecha"
+
+msgid "Space bar"
+msgstr "Barra espaciadora"
+
+msgid "Return"
+msgstr "Retorno"
+
+msgid "Forward Delete"
+msgstr "Suprimir hacia delante"
+
+msgid "Delete"
+msgstr "Supr"
+
 msgid "Ctrl"
 msgstr "Ctrl"
 
 msgid "Alt"
 msgstr "Alt"
-
-msgid "Shift"
-msgstr "Mayús"
 
 msgid "Up"
 msgstr "Arriba"
@@ -175,8 +345,8 @@ msgstr "Esc"
 msgid "Tab"
 msgstr "Tab"
 
-msgid "Delete"
-msgstr "Supr"
+msgid "Backspace"
+msgstr "Retroceso"
 
 msgid "Home"
 msgstr "Inicio"
@@ -199,11 +369,20 @@ msgstr "Bloq Mayús"
 msgid "numeric keypad"
 msgstr "teclado numérico"
 
+msgid "Settings…"
+msgstr "Ajustes…"
+
 msgid "Compact settings on."
 msgstr "Ajustes compactos activados."
 
 msgid "Compact settings off."
 msgstr "Ajustes compactos desactivados."
+
+msgid "{0} or {1}"
+msgstr "{0} o {1}"
+
+msgid "{0} opens the list."
+msgstr "{0} abre la lista."
 
 msgid "Block {0}, of type {1}."
 msgstr "Bloque {0}, de tipo {1}."
@@ -246,9 +425,6 @@ msgstr "Este procesador no admite las instrucciones AVX2 que Namplivi necesita. 
 
 msgid "Outside the menus"
 msgstr "Fuera de los menús"
-
-msgid "Command"
-msgstr "Comando"
 
 msgid "Shortcut"
 msgstr "Atajo"
@@ -360,8 +536,8 @@ msgstr "La medición abarca dos segundos realmente procesados, incluidas las tra
 msgid "Each channel is described separately. Peak is the largest observed magnitude; RMS is the square root of the mean square. dBFS equals 20 × log10(amplitude), with 1 representing 0 dBFS. Zero with observed samples means digital silence; no samples means unknown level. Non-finite values outside the common prefix were actually observed but provide no value for an unreached channel. A count of values ≥ 1 is not evidence of analog clipping. These data do not calibrate the interface or propose a target or automatic gain."
 msgstr "Cada canal se describe por separado. El pico es la mayor magnitud observada; RMS es la raíz cuadrada de la media de los cuadrados. Los dBFS equivalen a 20 × log10(amplitud), donde 1 representa 0 dBFS. Cero con muestras observadas significa silencio digital; sin muestras, el nivel es desconocido. Los valores no finitos fuera del prefijo común se observaron realmente, pero no aportan ningún valor a un canal no alcanzado. Un recuento de valores ≥ 1 no prueba un recorte analógico. Estos datos no calibran la interfaz ni proponen un objetivo o una ganancia automática."
 
-msgid "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and Shift+Tab move through controls. F1 explains the values. The measurement never adjusts gain automatically."
-msgstr "Con el motor ya abierto, Medir solicita dos segundos de medición en el bloque seleccionado. Si la cadena aún se está enviando al motor, espere y elija Medir de nuevo. Cancelar detiene la solicitud y deja su estado disponible para revisarlo. Cerrar o Esc cierra esta ventana y cancela su solicitud. Tab y Mayús+Tab recorren los controles. F1 explica los valores. La medición nunca ajusta la ganancia automáticamente."
+msgid "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and {0} move through controls. F1 explains the values. The measurement never adjusts gain automatically."
+msgstr "Con el motor ya abierto, Medir solicita dos segundos de medición en el bloque seleccionado. Si la cadena aún se está enviando al motor, espere y elija Medir de nuevo. Cancelar detiene la solicitud y deja su estado disponible para revisarlo. Cerrar o Esc cierra esta ventana y cancela su solicitud. Tab y {0} recorren los controles. F1 explica los valores. La medición nunca ajusta la ganancia automáticamente."
 
 msgid "Source: {0}. Effective sample rate: {1} Hz."
 msgstr "Fuente: {0}. Frecuencia de muestreo efectiva: {1} Hz."
@@ -441,6 +617,12 @@ msgstr "silenciado o detenido"
 msgid "Driver: {0}, {1}."
 msgstr "Controlador: {0}, {1}."
 
+msgid "Device: {0}."
+msgstr "Dispositivo: {0}."
+
+msgid "Input device: {0}. Output device: {1}."
+msgstr "Dispositivo de entrada: {0}. Dispositivo de salida: {1}."
+
 msgid "Resampling boundary: active. Added delay: {0} samples, {1} ms."
 msgstr "Frontera de remuestreo: activa. Retardo añadido: {0} muestras, {1} ms."
 
@@ -449,6 +631,9 @@ msgstr "Frontera de remuestreo: inactiva. Retardo añadido: {0} muestras, {1} ms
 
 msgid "Total reported latency: {0} ms, that is {1} samples: driver input {2}, driver output {3}, engine {4}. This is not a measured round trip."
 msgstr "Latencia total notificada: {0} ms, es decir, {1} muestras: entrada del controlador {2}, salida del controlador {3}, motor {4}. No es un recorrido de ida y vuelta medido."
+
+msgid "Total reported latency: {0} ms, that is {1} samples: device input {2}, device output {3}, engine {4}. This is not a measured round trip."
+msgstr "Latencia total notificada: {0} ms, es decir, {1} muestras: entrada del dispositivo {2}, salida del dispositivo {3}, motor {4}. No es un recorrido de ida y vuelta medido."
 
 msgid "Input peak: {0}; output: {1}."
 msgstr "Pico de entrada: {0}; salida: {1}."
@@ -934,11 +1119,11 @@ msgstr "Arriba y Abajo cambian el valor en {0}; Re Pág y Av Pág, en {1}. Los l
 msgid "Space turns this setting on or off."
 msgstr "Espacio activa o desactiva este ajuste."
 
-msgid "Up and Down choose a value; Alt+Down opens the list."
-msgstr "Arriba y Abajo eligen un valor; Alt+Abajo abre la lista."
+msgid "Up and Down choose a value."
+msgstr "Arriba y Abajo eligen un valor."
 
-msgid "Each change can be undone: Ctrl+Z and Ctrl+Y undo and redo it when no typed text waits. Tab and Shift+Tab: the other settings, then the journal or the chain. Escape goes back to the block."
-msgstr "Cada cambio se puede deshacer: Ctrl+Z y Ctrl+Y lo deshacen y lo rehacen cuando no hay texto escrito pendiente. Tab y Mayús+Tab: los demás ajustes, luego el Registro o la cadena. Esc vuelve al bloque."
+msgid "Each change can be undone: {0} and {1} undo and redo it when no typed text waits. Tab and {2}: the other settings, then the journal or the chain. Escape goes back to the block."
+msgstr "Cada cambio se puede deshacer: {0} y {1} lo deshacen y lo rehacen cuando no hay texto escrito pendiente. Tab y {2}: los demás ajustes, luego el Registro o la cadena. Esc vuelve al bloque."
 
 msgid "{0}, from {1} to {2}. Up and Down change it by {3}, Page Up and Page Down by {4}; Home and End go to its limits."
 msgstr "{0}, de {1} a {2}. Arriba y Abajo lo cambian en {3}, Re Pág y Av Pág en {4}; Inicio y Fin lo llevan a sus límites."
@@ -1261,6 +1446,33 @@ msgstr "&Mínimo"
 msgid "&Normal"
 msgstr "&Normal"
 
+msgid "&File"
+msgstr "&Archivo"
+
+msgid "&Edit"
+msgstr "&Edición"
+
+msgid "Chai&n"
+msgstr "Ca&dena"
+
+msgid "&Block"
+msgstr "&Bloque"
+
+msgid "&Audio"
+msgstr "Aud&io"
+
+msgid "&TONE3000"
+msgstr "TO&NE3000"
+
+msgid "&View"
+msgstr "&Ver"
+
+msgid "&Options"
+msgstr "&Opciones"
+
+msgid "&Help"
+msgstr "Ay&uda"
+
 msgid "&Language"
 msgstr "&Idioma"
 
@@ -1288,8 +1500,14 @@ msgstr "Olvidar la sesión de TONE3000 guardada en este equipo. Hará falta inic
 msgid "Open the models folder in the Explorer: the tones of models downloaded from TONE3000 are there, one folder per tone."
 msgstr "Abrir la carpeta de modelos en el Explorador: allí están los sonidos de modelos descargados de TONE3000, una carpeta por sonido."
 
+msgid "Open the models folder in the Finder: the tones of models downloaded from TONE3000 are there, one folder per tone."
+msgstr "Abrir la carpeta de modelos en el Finder: allí están los sonidos de modelos descargados de TONE3000, una carpeta por sonido."
+
 msgid "Open the impulse responses folder in the Explorer: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone."
 msgstr "Abrir la carpeta de respuestas al impulso en el Explorador: allí están los sonidos de respuestas al impulso descargados de TONE3000, una carpeta por sonido."
+
+msgid "Open the impulse responses folder in the Finder: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone."
+msgstr "Abrir la carpeta de respuestas al impulso en el Finder: allí están los sonidos de respuestas al impulso descargados de TONE3000, una carpeta por sonido."
 
 msgid "Choose the models folder and the impulse responses folder: the next downloads go there, and choosing a model or an impulse response starts there when nothing closer is known. Nothing already there is moved."
 msgstr "Elegir la carpeta de modelos y la carpeta de respuestas al impulso: las próximas descargas van allí, y la elección de un modelo o de una respuesta al impulso empieza allí cuando no se conoce nada más cercano. No se mueve nada de lo que ya está allí."
@@ -1393,6 +1611,9 @@ msgstr "Mostrar los ajustes del elemento seleccionado en un solo control en luga
 msgid "View the driver, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously."
 msgstr "Ver el controlador, la frecuencia de muestreo y el período efectivos, la latencia total notificada, los niveles, la carga y los fallos, junto con el modelo seleccionado. Las mediciones no se leen de forma continua."
 
+msgid "View the audio devices, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously."
+msgstr "Ver los dispositivos de audio, la frecuencia de muestreo y el período efectivos, la latencia total notificada, los niveles, la carga y los fallos, junto con el modelo seleccionado. Las mediciones no se leen de forma continua."
+
 msgid "Mute at once, with no fade, the local tab and every instance of the plugin linked to Namplivi, from Namplivi or from any application. Used again within a second and a half of the last time, it can only mute. After that, it brings the sound back. For three tenths of a second after the sound comes back, it does nothing. Holding it down counts as using it again and again. F5 also brings the sound back, to the local tab and to every linked instance."
 msgstr "Silenciar al instante, sin fundido, la pestaña local y cada instancia del plugin vinculada a Namplivi, desde Namplivi o desde cualquier aplicación. Usado de nuevo antes de un segundo y medio desde la última vez, solo puede silenciar. Después, devuelve el sonido. Durante tres décimas de segundo tras volver el sonido, no hace nada. Mantenerlo pulsado equivale a usarlo una y otra vez. F5 también devuelve el sonido, a la pestaña local y a cada instancia vinculada."
 
@@ -1422,6 +1643,9 @@ msgstr "Muestra la versión, la licencia, dónde está el código fuente y los c
 
 msgid "Open the folder of the diagnostic log in the Explorer, the log selected, to send it with a bug report."
 msgstr "Abrir la carpeta del registro de diagnóstico en el Explorador, con el registro seleccionado, para enviarlo con un informe de error."
+
+msgid "Open the folder of the diagnostic log in the Finder, the log selected, to send it with a bug report."
+msgstr "Abrir la carpeta del registro de diagnóstico en el Finder, con el registro seleccionado, para enviarlo con un informe de error."
 
 msgid "Go to the next tab, the first after the last. Only its name is announced, and the focus returns where it was in that tab."
 msgstr "Ir a la pestaña siguiente, la primera después de la última. Solo se anuncia su nombre, y el foco vuelve adonde estaba en esa pestaña."
@@ -1925,65 +2149,11 @@ msgstr "Escriba un nombre de 1 a 120 caracteres, sin saltos de línea y distinto
 msgid "Audio configuration"
 msgstr "Configuración de audio"
 
-msgid "ASIO dri&ver"
-msgstr "Controlador AS&IO"
-
-msgid "Driver control pa&nel…"
-msgstr "Pa&nel del controlador…"
-
-msgid "Sample &rate in hertz"
-msgstr "&Frecuencia de muestreo en hercios"
-
-msgid "Requested &period in samples"
-msgstr "&Período solicitado en muestras"
-
-msgid "Input &channel"
-msgstr "&Canal de entrada"
-
-msgid "&Output device"
-msgstr "Dispositivo de &salida"
-
-msgid "&Left output channel"
-msgstr "Canal de salida i&zquierdo"
-
-msgid "Ri&ght output channel"
-msgstr "Canal de salida &derecho"
-
 msgid "Re&fresh devices"
 msgstr "Ac&tualizar dispositivos"
 
 msgid "&Apply"
 msgstr "&Aplicar"
-
-msgid "The ASIO driver, then its sample rate, the requested period, the input channel, the output device and the output channels; F4 or Alt+Down opens a list. The driver's control panel sets the driver itself. Apply uses these choices; Cancel closes the window."
-msgstr "El controlador ASIO, luego su frecuencia de muestreo, el período solicitado, el canal de entrada, el dispositivo de salida y los canales de salida; F4 o Alt+Abajo abre una lista. El panel del controlador ajusta el propio controlador. Aplicar usa estas opciones; Cancelar cierra la ventana."
-
-msgid "The ASIO driver of the audio interface Namplivi plays through: its input, and its outputs unless the output device is a Windows one. The lists after it show what this driver offers; F4 or Alt+Down opens the list."
-msgstr "El controlador ASIO de la interfaz de audio por la que suena Namplivi: su entrada y, salvo si el dispositivo de salida es uno de Windows, sus salidas. Las listas que siguen muestran lo que ofrece este controlador; F4 o Alt+Abajo abre la lista."
-
-msgid "Opens the driver's own control panel, which sets the driver itself. The lists are read again once it closes."
-msgstr "Abre el panel propio del controlador, que ajusta el controlador mismo. Las listas se vuelven a leer cuando se cierra."
-
-msgid "The sample rate the driver runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
-msgstr "La frecuencia de muestreo a la que funciona el controlador. La cadena funciona siempre a 48 kHz: otra frecuencia se convierte a la entrada y a la salida."
-
-msgid "How many samples the driver passes at a time: fewer give less latency, but more risk of dropouts. The driver may not take the size asked for."
-msgstr "Cuántas muestras pasa el controlador cada vez: menos dan menos latencia, pero más riesgo de cortes. El controlador puede no aceptar el tamaño pedido."
-
-msgid "The driver's channel the guitar comes in on."
-msgstr "El canal del controlador por el que entra la guitarra."
-
-msgid "Where the sound goes: the ASIO driver's outputs, chosen in the two lists after this one, or a Windows output device such as a headset. A Windows output device adds latency; Namplivi keeps the two devices in step."
-msgstr "Adónde va el sonido: las salidas del controlador ASIO, elegidas en las dos listas siguientes, o un dispositivo de salida de Windows, como unos auriculares. Un dispositivo de salida de Windows añade latencia; Namplivi mantiene los dos dispositivos al mismo paso."
-
-msgid "The driver's channel that plays the left side of the sound."
-msgstr "El canal del controlador que reproduce el lado izquierdo del sonido."
-
-msgid "The driver's channel that plays the right side of the sound."
-msgstr "El canal del controlador que reproduce el lado derecho del sonido."
-
-msgid "Lists the ASIO drivers again, for an interface plugged in or a driver installed since the window opened."
-msgstr "Vuelve a listar los controladores ASIO, para una interfaz conectada o un controlador instalado desde que se abrió la ventana."
 
 msgid "Uses these choices and closes the window."
 msgstr "Aplica estas opciones y cierra la ventana."
@@ -1993,12 +2163,6 @@ msgstr "Salidas del controlador ASIO"
 
 msgid "{0} (WASAPI)"
 msgstr "{0} (WASAPI)"
-
-msgid "The ASIO driver is the input and names its channels; the sound goes to its outputs or to a Windows output device. Capabilities are checked again when starting."
-msgstr "El controlador ASIO es la entrada y da nombre a sus canales; el sonido va a sus salidas o a un dispositivo de salida de Windows. Las capacidades se vuelven a comprobar al iniciar."
-
-msgid "This driver did not load: {0}"
-msgstr "Este controlador no se cargó: {0}"
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -2027,14 +2191,14 @@ msgstr "Abrir un modelo NAM"
 msgid "NAM model (*.nam)|*.nam|All files (*.*)|*.*"
 msgstr "Modelo NAM (*.nam)|*.nam|Todos los archivos (*.*)|*.*"
 
-msgid "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
-msgstr "La carpeta cuyos archivos NAM, y los de sus subcarpetas, se listan: escríbala y Entrar la lee. Ctrl+L vuelve aquí desde cualquier lugar de la ventana."
+msgid "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. {0} comes back here from anywhere in the window."
+msgstr "La carpeta cuyos archivos NAM, y los de sus subcarpetas, se listan: escríbala y Entrar la lee. {0} vuelve aquí desde cualquier lugar de la ventana."
 
 msgid "Chooses the models folder in a folder picker, then reads it."
 msgstr "Elige la carpeta de modelos en un selector de carpetas y luego la lee."
 
-msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. Ctrl+F comes back here."
-msgstr "Reduce la lista mientras escribe: la búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo va a la lista; Entrar carga el modelo seleccionado. Ctrl+F vuelve aquí."
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. {0} comes back here."
+msgstr "Reduce la lista mientras escribe: la búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo va a la lista; Entrar carga el modelo seleccionado. {0} vuelve aquí."
 
 msgid "The models found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected model."
 msgstr "Los modelos encontrados: las flechas los recorren sin cargarlos, y los detalles siguen la selección. Entrar carga el modelo seleccionado."
@@ -2048,8 +2212,8 @@ msgstr "Carga un archivo NAM elegido en un cuadro de diálogo, sin pasar por la 
 msgid "Loads the selected model and closes the window."
 msgstr "Carga el modelo seleccionado y cierra la ventana."
 
-msgid "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
-msgstr "Escriba una carpeta y pulse Entrar, o elija una carpeta. Se leen sus archivos NAM y los de sus subcarpetas. Ctrl+L va a la carpeta, Ctrl+F a la búsqueda y Ctrl+R vuelve a leer la carpeta; F5 inicia o detiene el sonido, como en todas partes. La búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo desde la búsqueda va a la lista; sus flechas recorren los modelos sin cargarlos. Tab llega a los detalles. Entrar desde la lista o la búsqueda carga el modelo seleccionado; Esc cancela. Los metadatos que faltan quedan como desconocidos. Leer los metadatos no prueba que el motor pueda reproducir el modelo."
+msgid "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. {0} goes to the folder, {1} to the search, {2} reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
+msgstr "Escriba una carpeta y pulse Entrar, o elija una carpeta. Se leen sus archivos NAM y los de sus subcarpetas. {0} va a la carpeta, {1} a la búsqueda y {2} vuelve a leer la carpeta; F5 inicia o detiene el sonido, como en todas partes. La búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo desde la búsqueda va a la lista; sus flechas recorren los modelos sin cargarlos. Tab llega a los detalles. Entrar desde la lista o la búsqueda carga el modelo seleccionado; Esc cancela. Los metadatos que faltan quedan como desconocidos. Leer los metadatos no prueba que el motor pueda reproducir el modelo."
 
 msgid "Impulse response browser"
 msgstr "Explorador de respuestas al impulso"
@@ -2069,14 +2233,14 @@ msgstr "Carpeta de respuestas al impulso"
 msgid "Impulse response WAV (*.wav)|*.wav|All files (*.*)|*.*"
 msgstr "Respuesta al impulso WAV (*.wav)|*.wav|Todos los archivos (*.*)|*.*"
 
-msgid "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
-msgstr "La carpeta cuyos archivos WAV, y los de sus subcarpetas, se listan: escríbala y Entrar la lee. Ctrl+L vuelve aquí desde cualquier lugar de la ventana."
+msgid "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. {0} comes back here from anywhere in the window."
+msgstr "La carpeta cuyos archivos WAV, y los de sus subcarpetas, se listan: escríbala y Entrar la lee. {0} vuelve aquí desde cualquier lugar de la ventana."
 
 msgid "Chooses the impulse responses folder in a folder picker, then reads it."
 msgstr "Elige la carpeta de respuestas al impulso en un selector de carpetas y luego la lee."
 
-msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. Ctrl+F comes back here."
-msgstr "Reduce la lista mientras escribe: la búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo va a la lista; Entrar carga la respuesta al impulso seleccionada. Ctrl+F vuelve aquí."
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. {0} comes back here."
+msgstr "Reduce la lista mientras escribe: la búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo va a la lista; Entrar carga la respuesta al impulso seleccionada. {0} vuelve aquí."
 
 msgid "The impulse responses found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected impulse response."
 msgstr "Las respuestas al impulso encontradas: las flechas las recorren sin cargarlas, y los detalles siguen la selección. Entrar carga la respuesta al impulso seleccionada."
@@ -2093,8 +2257,8 @@ msgstr "Carga un archivo WAV elegido en un cuadro de diálogo, sin pasar por la 
 msgid "Loads the selected impulse response and closes the window."
 msgstr "Carga la respuesta al impulso seleccionada y cierra la ventana."
 
-msgid "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels."
-msgstr "Escriba una carpeta y pulse Entrar, o elija una carpeta. Se leen sus archivos WAV y los de sus subcarpetas. Ctrl+L va a la carpeta, Ctrl+F a la búsqueda y Ctrl+R vuelve a leer la carpeta; F5 inicia o detiene el sonido, como en todas partes. La búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo desde la búsqueda va a la lista; sus flechas recorren las respuestas al impulso sin cargarlas. Tab llega a los detalles. Entrar desde la lista o la búsqueda carga la respuesta al impulso seleccionada; Esc cancela."
+msgid "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. {0} goes to the folder, {1} to the search, {2} reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels."
+msgstr "Escriba una carpeta y pulse Entrar, o elija una carpeta. Se leen sus archivos WAV y los de sus subcarpetas. {0} va a la carpeta, {1} a la búsqueda y {2} vuelve a leer la carpeta; F5 inicia o detiene el sonido, como en todas partes. La búsqueda no distingue acentos ni mayúsculas, requiere todas las palabras y busca también en los nombres de las carpetas. Abajo desde la búsqueda va a la lista; sus flechas recorren las respuestas al impulso sin cargarlas. Tab llega a los detalles. Entrar desde la lista o la búsqueda carga la respuesta al impulso seleccionada; Esc cancela."
 
 msgid "C&hoose a folder…"
 msgstr "&Elegir una carpeta…"
@@ -2114,8 +2278,8 @@ msgstr "Car&gar"
 msgid "&Model size to load"
 msgstr "Tamaño del &modelo que se va a cargar"
 
-msgid "Reads the folder again, as Ctrl+R does."
-msgstr "Vuelve a leer la carpeta, como Ctrl+R."
+msgid "Reads the folder again, as {0} does."
+msgstr "Vuelve a leer la carpeta, como {0}."
 
 msgid "A model published in the recent format holds several sizes: the list “Model size to load” offers them, the largest chosen by default. A reduced size costs less computation and sounds slightly less close. The size is fixed at load time: the engine never changes it while the sound plays."
 msgstr "Un modelo publicado en el formato reciente contiene varios tamaños: la lista «Tamaño del modelo que se va a cargar» los ofrece, y el mayor se elige de forma predeterminada. Un tamaño reducido requiere menos cálculo y suena algo menos fiel. El tamaño se fija al cargar: el motor nunca lo cambia mientras suena."
@@ -2288,8 +2452,8 @@ msgstr "&Ordenar por"
 msgid "&Models"
 msgstr "&Modelos"
 
-msgid "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; Ctrl+D adds it to the favorites or removes it. Escape goes back, then closes the window."
-msgstr "Inicie sesión en su cuenta de TONE3000 y luego explore sus sonidos: la lista, el tipo, el equipo, la arquitectura, el filtro y el orden eligen lo que se muestra. Entrar en un sonido lo abre, para descargar sus modelos; Ctrl+D lo añade a los favoritos o lo quita. Esc vuelve atrás y luego cierra la ventana."
+msgid "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; {0} adds it to the favorites or removes it. Escape goes back, then closes the window."
+msgstr "Inicie sesión en su cuenta de TONE3000 y luego explore sus sonidos: la lista, el tipo, el equipo, la arquitectura, el filtro y el orden eligen lo que se muestra. Entrar en un sonido lo abre, para descargar sus modelos; {0} lo añade a los favoritos o lo quita. Esc vuelve atrás y luego cierra la ventana."
 
 msgid "Opens TONE3000's sign-in page in the browser; once signed in there, the browser comes back to Namplivi."
 msgstr "Abre la página de inicio de sesión de TONE3000 en el navegador; una vez iniciada la sesión allí, el navegador vuelve a Namplivi."
@@ -2324,8 +2488,8 @@ msgstr "El texto que filtra la lista; para una búsqueda, las palabras que busca
 msgid "The order of a search's results."
 msgstr "El orden de los resultados de una búsqueda."
 
-msgid "The tones of the list: Enter opens one, to download its models; Ctrl+D adds it to the favorites or removes it."
-msgstr "Los sonidos de la lista: Entrar abre uno, para descargar sus modelos; Ctrl+D lo añade a favoritos o lo quita."
+msgid "The tones of the list: Enter opens one, to download its models; {0} adds it to the favorites or removes it."
+msgstr "Los sonidos de la lista: Entrar abre uno, para descargar sus modelos; {0} lo añade a favoritos o lo quita."
 
 msgid "The models of the opened tone: Space checks the ones to download. Escape goes back to the tones."
 msgstr "Los modelos del sonido abierto: Espacio marca los que descargar. Esc vuelve a los sonidos."
@@ -2387,8 +2551,8 @@ msgstr "Carpeta de respuestas al impulso: {0}."
 msgid "Input mode of the plugin's instance: what it plays. Up and Down choose it."
 msgstr "Modo de entrada de la instancia del plugin: lo que reproduce. Arriba y Abajo lo eligen."
 
-msgid "Tabs: Left and Right go from one tab to the other. Ctrl+Tab, and Ctrl+1 to Ctrl+9, reach them from anywhere in the window."
-msgstr "Pestañas: Izquierda y Derecha pasan de una pestaña a otra. Ctrl+Tab, y Ctrl+1 a Ctrl+9, las alcanzan desde cualquier lugar de la ventana."
+msgid "Tabs: Left and Right go from one tab to the other. {0}, and {1} to {2}, reach them from anywhere in the window."
+msgstr "Pestañas: Izquierda y Derecha pasan de una pestaña a otra. {0}, y {1} a {2}, las alcanzan desde cualquier lugar de la ventana."
 
 msgid "Parallel"
 msgstr "Paralelo"
@@ -2396,20 +2560,23 @@ msgstr "Paralelo"
 msgid "Lane"
 msgstr "Vía"
 
+msgid "Tab and {0}: the chain, the Keyboard help button, then the tabs."
+msgstr "Tab y {0}: la cadena, el botón Ayuda del teclado y luego las pestañas."
+
+msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} {1}: the menu bar."
+msgstr "Flechas: recorrer la cadena; Derecha e Izquierda expanden y contraen una rama. Un bloque marcado está activo; uno sin marcar está omitido. {0} {1}: la barra de menús."
+
+msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0}"
+msgstr "Flechas: recorrer la cadena; Derecha e Izquierda expanden y contraen una rama. Un bloque marcado está activo; uno sin marcar está omitido. {0}"
+
 msgid "Empty chain."
 msgstr "Cadena vacía."
-
-msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} Alt: the menu bar."
-msgstr "Flechas: recorrer la cadena; Derecha e Izquierda expanden y contraen una rama. Un bloque marcado está activo; uno sin marcar está omitido. {0} Alt: la barra de menús."
-
-msgid "Tab and Shift+Tab: the chain, the Keyboard help button, then the tabs."
-msgstr "Tab y Mayús+Tab: la cadena, el botón Ayuda del teclado y luego las pestañas."
 
 msgid "&Help text"
 msgstr "&Texto de la ayuda"
 
-msgid "A read-only text: the arrows read it, Shift with the arrows selects, Ctrl+C copies. Escape closes the window."
-msgstr "Un texto de solo lectura: las flechas lo leen, Mayús con las flechas selecciona, Ctrl+C copia. Esc cierra la ventana."
+msgid "A read-only text: the arrows read it, Shift with the arrows selects, {0} copies. Escape closes the window."
+msgstr "Un texto de solo lectura: las flechas lo leen, Mayús con las flechas selecciona, {0} copia. Esc cierra la ventana."
 
 msgid "Language: {0}."
 msgstr "Idioma: {0}."
@@ -2491,33 +2658,6 @@ msgstr "{0} ({1} veces.)"
 
 msgid "Announcement not delivered: {0}"
 msgstr "Anuncio no entregado: {0}"
-
-msgid "&File"
-msgstr "&Archivo"
-
-msgid "&Edit"
-msgstr "&Edición"
-
-msgid "Chai&n"
-msgstr "Ca&dena"
-
-msgid "&Block"
-msgstr "&Bloque"
-
-msgid "&Audio"
-msgstr "Aud&io"
-
-msgid "&TONE3000"
-msgstr "TO&NE3000"
-
-msgid "&View"
-msgstr "&Ver"
-
-msgid "&Options"
-msgstr "&Opciones"
-
-msgid "&Help"
-msgstr "Ay&uda"
 
 msgid "Tabs"
 msgstr "Pestañas"
@@ -2693,6 +2833,36 @@ msgstr "Falta la fábrica del tone stack NAM."
 msgid "The NAM tone stack must keep zero latency."
 msgstr "El tone stack NAM debe mantener una latencia nula."
 
+msgid "Audio device missing."
+msgstr "Falta el dispositivo de audio."
+
+msgid "Audio device not loaded."
+msgstr "Dispositivo de audio no cargado."
+
+msgid "The device has no output."
+msgstr "El dispositivo no tiene ninguna salida."
+
+msgid "Device error, without a message."
+msgstr "Error del dispositivo, sin mensaje."
+
+msgid "The device did not reopen."
+msgstr "El dispositivo no se volvió a abrir."
+
+msgid "ASIO driver missing."
+msgstr "Falta el controlador ASIO."
+
+msgid "ASIO driver not loaded."
+msgstr "Controlador ASIO no cargado."
+
+msgid "The driver has no output."
+msgstr "El controlador no tiene ninguna salida."
+
+msgid "Driver error, without a message."
+msgstr "Error del controlador, sin mensaje."
+
+msgid "The driver did not reopen."
+msgstr "El controlador no se volvió a abrir."
+
 msgid "Measurement being published."
 msgstr "Medición en curso de publicación."
 
@@ -2705,23 +2875,11 @@ msgstr "Revisiones de configuración agotadas."
 msgid "The device stopped."
 msgstr "El dispositivo se detuvo."
 
-msgid "Driver error, without a message."
-msgstr "Error del controlador, sin mensaje."
-
-msgid "The driver did not reopen."
-msgstr "El controlador no se volvió a abrir."
-
 msgid "Engine handle invalid or stale."
 msgstr "Identificador del motor no válido o caducado."
 
 msgid "ASIO unavailable in this engine."
 msgstr "ASIO no disponible en este motor."
-
-msgid "ASIO driver not loaded."
-msgstr "Controlador ASIO no cargado."
-
-msgid "The driver has no output."
-msgstr "El controlador no tiene ninguna salida."
 
 msgid "The device could not be created."
 msgstr "No se pudo crear el dispositivo."
@@ -2900,9 +3058,6 @@ msgstr "Identificador caducado."
 msgid "Invalid ASIO driver."
 msgstr "Controlador ASIO no válido."
 
-msgid "ASIO driver missing."
-msgstr "Falta el controlador ASIO."
-
 msgid "Invalid mute state."
 msgstr "Estado de silencio no válido."
 
@@ -2914,6 +3069,9 @@ msgstr "Modo de banco no válido."
 
 msgid "Offline bench required with no exchange pending."
 msgstr "Se requiere el banco sin conexión sin intercambio pendiente."
+
+msgid "An ASIO driver is its own input."
+msgstr "Un controlador ASIO es su propia entrada."
 
 msgid "Channels out of range."
 msgstr "Canales fuera de rango."
@@ -3179,6 +3337,9 @@ msgstr "Parámetros de reverberación o requisito de memoria no válidos."
 msgid "Reverb factory returned no processor or nonzero algorithmic latency."
 msgstr "La fábrica de reverberación no devolvió ningún procesador o devolvió una latencia algorítmica no nula."
 
+msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
+msgstr "Dispositivo de salida configurado ausente: {0}. Elija otro en Configuración de audio."
+
 msgid "The Windows output device {0} is held by another application in exclusive mode."
 msgstr "Otra aplicación ocupa el dispositivo de salida de Windows {0} en modo exclusivo."
 
@@ -3193,9 +3354,6 @@ msgstr "Windows no dio sus dispositivos de salida (error WASAPI {0})."
 
 msgid "The Windows output device's events could not be created."
 msgstr "No se pudieron crear los eventos del dispositivo de salida de Windows."
-
-msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
-msgstr "Dispositivo de salida configurado ausente: {0}. Elija otro en Configuración de audio."
 
 msgid "The Windows output device {0} plays a format Namplivi does not write."
 msgstr "El dispositivo de salida de Windows {0} reproduce un formato que Namplivi no escribe."

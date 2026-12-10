@@ -32,7 +32,15 @@ void writeFrame(juce::StreamingSocket& socket,const Message& message);
 bool readFrame(juce::StreamingSocket& socket,Message& message,int milliseconds);
 
 // The application as the installer, or the development script, registers it; none when absent.
+// On the Mac: the bundle whose path the preferences domain com.namplivi.app holds as
+// ApplicationPath, otherwise the application Launch Services knows as com.namplivi.app.
 juce::File registeredApplication();
+
+#if JUCE_MAC
+// The application bundle at `recorded` when it is there, otherwise the one Launch Services
+// prefers among those of `identifier`; none when neither is found.
+juce::File findApplication(const juce::String& recorded,const juce::String& identifier);
+#endif
 
 // The user's data folder of the application, where it keeps its settings and the channel's
 // discovery file: Namplivi in the local application data.

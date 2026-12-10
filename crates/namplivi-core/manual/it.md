@@ -331,6 +331,39 @@ All'avvio, Namplivi cerca una versione più recente e te la propone se ne trova 
 
 Segnala un problema nelle [Issues](https://github.com/thyhellcat/namplivi/issues) di Namplivi. Allega il file `namplivi.log`: Guida, Apri la cartella del registro apre la sua cartella, con il file selezionato. Prima di riprodurre il problema, seleziona Guida, Registro dettagliato: il file dirà di più.
 
+## Namplivi su Mac
+
+Namplivi funziona anche su macOS 11 o successivo, su un Mac con processore Apple Silicon. I Mac con processore Intel non sono supportati. Il suono passa per Core Audio, la voce per VoiceOver.
+
+Nel resto di questo manuale, i tasti sono quelli di Windows. Su Mac, Comando sostituisce Ctrl e Opzione sostituisce Alt; quando Comando prenderebbe una scorciatoia di macOS, Namplivi usa il tasto Control. Il capitolo seguente riporta i tasti del Mac.
+
+### La configurazione audio su Mac
+
+«Impostazioni…», nel menu Namplivi, apre la configurazione audio, come <!-- settings-chord-mac --> e F4:
+
+- Dispositivo di ingresso: quello da cui entra la chitarra, per esempio la tua interfaccia audio. L'elenco mostra solo i dispositivi che registrano;
+- Dispositivo di uscita: quello a cui va il suono. Scegliere l'ingresso vi imposta lo stesso dispositivo quando riproduce; puoi sceglierne un altro in seguito;
+- Frequenza di campionamento in hertz e Periodo richiesto in campioni, come su Windows;
+- Canale di ingresso, tra i canali del dispositivo di ingresso;
+- Canale di uscita sinistro e Canale di uscita destro, tra i canali del dispositivo di uscita;
+- i pulsanti «Aggiorna dispositivi», «Applica» e «Annulla».
+
+Un dispositivo di uscita diverso da quello di ingresso aggiunge latenza; Namplivi tiene i due allineati. Un'unica interfaccia per ingresso e uscita dà la latenza più breve.
+
+La prima volta che Namplivi apre un dispositivo di ingresso, macOS chiede l'accesso al microfono. Consentilo: senza questo accesso, il suono della chitarra non entra.
+
+### I tasti funzione
+
+Namplivi usa i tasti funzione: F1 per l'aiuto, F2 per rinominare, F4 per la configurazione audio, F5 per avviare il suono. Sulla maggior parte delle tastiere Mac, questi tasti regolano prima la luminosità, il volume o la riproduzione. Tieni premuto il tasto Fn, o globo, mentre premi F1 per ottenere F1.
+
+Per non dover più tenere Fn, apri Impostazioni di Sistema, Tastiera, Scorciatoie da tastiera…, Tasti funzione, e attiva «Utilizza i tasti F1, F2, ecc. come tasti funzione standard». Fn dà allora la luminosità e il volume.
+
+## Le scorciatoie su Mac
+
+I tasti del Mac, menu per menu:
+
+<!-- shortcuts-mac -->
+
 ## Le scorciatoie
 
 <!-- shortcuts -->

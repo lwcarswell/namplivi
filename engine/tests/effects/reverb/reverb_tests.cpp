@@ -10,7 +10,7 @@
 #include <limits>
 #include <numbers>
 #include <stdexcept>
-#include <xmmintrin.h>
+#include "tests/float_csr.h"
 
 reference::Signal juceReference(const reference::Signal&,double,unsigned,const namplivi::NodeParameters&);
 namespace {
@@ -117,9 +117,18 @@ void transientTests() {
             require(err<=2e-10 && std::abs(recur[channel][n]-expected)<=2e-10,"impulse series oracle");
         }
         const auto first=reference::lengths(fs,channel)[0];
-        for(size_t n=0;n<first;++n)require(actual[channel][n]==0,"premature wet onset");
-        // The width, even full, passes the tail through mid and side, whose rounding moves it by one ulp.
         const double onset=3*(.015*.001);
+#ifdef _WIN32
+        for(size_t n=0;n<first;++n)require(actual[channel][n]==0,"premature wet onset");
+#else
+        // Silent before the first comb, but for the other side's onset leaking through mid and side
+        // at full width: macOS's libm rounds cos(pi/4) and sin(pi/4) one ulp apart, so they do not
+        // cancel. The leak is at most that gap times the onset.
+        const double quarter=std::numbers::pi/4;
+        const double leak=std::abs(std::cos(quarter)-std::sin(quarter))*onset;
+        for(size_t n=0;n<first;++n)require(std::abs(actual[channel][n])<=leak,"premature wet onset");
+#endif
+        // The width, even full, passes the tail through mid and side, whose rounding moves it by one ulp.
         require(std::abs(actual[channel][first]-onset)<=std::nextafter(onset,1.)-onset,"first comb onset after four diffusion inversions");
     }
     std::printf("transients max_reference_error=%.17g\n",maximumReferenceError);

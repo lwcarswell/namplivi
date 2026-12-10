@@ -751,7 +751,7 @@ mod tests {
     use super::super::contract_suite::{Bench, contract_suite};
     use super::*;
 
-    /// `plugin_tests.exe --host`: the plugin's processor, driven by this process through its
+    /// `plugin_tests --host`: the plugin's processor, driven by this process through its
     /// standard input and output as a host would drive it, linked to this process's listener.
     struct Host {
         child: Child,
@@ -761,19 +761,12 @@ mod tests {
 
     impl Host {
         fn start(discovery: &Path) -> Option<Host> {
-            let engine = match crate::engine_dll::built_engine_dll() {
-                Ok(engine) => engine,
-                Err(reason) => {
-                    eprintln!("skipped: {reason}");
-                    return None;
-                }
-            };
+            let engine = crate::engine_dll::engine_or_skip()?;
             // Beside the engine it was built with; another checkout's may predate `--host`.
-            let tests = engine.with_file_name("plugin_tests.exe");
-            if !tests.is_file() {
-                eprintln!("skipped: no {} beside the engine", tests.display());
-                return None;
-            }
+            let tests = crate::engine_dll::beside_engine_or_skip(
+                &engine,
+                &format!("plugin_tests{}", std::env::consts::EXE_SUFFIX),
+            )?;
             let mut child = Command::new(&tests)
                 .arg("--host")
                 .arg(discovery)

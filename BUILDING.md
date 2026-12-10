@@ -1,7 +1,8 @@
 # Building Namplivi
 
-Namplivi builds on 64-bit Windows. The engine is built for AVX2 processors: it and its tests run
-only on such a processor.
+Namplivi builds on 64-bit Windows and on macOS on Apple Silicon: the section macOS below covers the
+Mac. On Windows, the engine is built for AVX2 processors: it and its tests run only on such a
+processor.
 
 ## Prerequisites
 
@@ -45,6 +46,45 @@ cargo build
 
 `cargo build` builds the application into `target\debug\namplivi.exe`. The first time, it
 downloads and builds wxWidgets into `build\wx\0.9.25\debug\`.
+
+## macOS
+
+Namplivi builds on macOS 11 or later, on Apple Silicon: the engine, the plugin as VST3 and Audio
+Unit, the application and their tests.
+
+Prerequisites: Xcode or its Command Line Tools (`xcode-select --install`), and from Homebrew
+`cmake`, `ninja`, `gettext` and `rustup`. Then, at the root of the clone:
+
+```
+rustup toolchain install
+bash scripts/fetch_deps.sh
+bash scripts/build_prism.sh
+bash scripts/build_engine.sh
+cargo build
+bash scripts/bundle_macos.sh
+open target/debug/Namplivi.app
+```
+
+`scripts/build_prism.sh` builds Prism into `build/prism/0.1.7/`; Prism speaks through VoiceOver.
+
+`scripts/build_engine.sh` builds the engine, `libNampliviEngine.dylib`, the plugin as
+`Namplivi.vst3` and `Namplivi.component`, and their test programs into `build/cmake/Release/`.
+
+`scripts/bundle_macos.sh` assembles `target/debug/Namplivi.app`, with the engine inside it, signed
+ad hoc: enough to run on the Mac that built it. The first time the application opens an input
+device, macOS asks for access to the microphone.
+
+To try the plugin, `bash scripts/install_plugin_dev.sh target/debug/Namplivi.app` copies the VST3
+and the Audio Unit into `~/Library/Audio/Plug-Ins/VST3/` and `~/Library/Audio/Plug-Ins/Components/`,
+and records that application as the one the plugin starts.
+
+`bash scripts/build_release_macos.sh` builds the release products into `build/release/`, and
+`bash scripts/sign_macos.sh build/release <output folder>` signs them and packs them into
+`Namplivi.dmg` and `Namplivi-Plugins.pkg`. Without a Developer ID, the script signs ad hoc and
+notarises nothing: the products then open only on the Mac that made them.
+
+The tests run as on Windows, with `/` in the paths: `ctest --test-dir build/cmake/Release
+--output-on-failure`, `build/cmake/Release/plugin_tests` and `cargo test`.
 
 ## Run the application
 

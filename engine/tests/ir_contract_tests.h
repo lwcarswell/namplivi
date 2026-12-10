@@ -1,5 +1,8 @@
 #include "ir_asset.h"
 #include "ir_stage.h"
+#ifdef __APPLE__
+#include <mach/mach.h>
+#endif
 namespace irtest {
 std::vector<uint8_t> wave(uint32_t bits=16,uint32_t channels=1,uint32_t rate=48000,uint32_t frames=16,bool floating=false) {
     const uint32_t size=frames*channels*(bits/8);std::vector<uint8_t> bytes(44+size+(size&1));
@@ -287,12 +290,24 @@ std::string sha256(const std::vector<uint8_t>& message) {
 // The process's committed memory, current and peak since it started, from Windows' process
 // counters; declared here because windows.h's macros collide with the tests' names.
 struct ProcessMemoryCounters {uint32_t cb,pageFaults;size_t peakWorkingSet,workingSet,peakPaged,paged,peakNonPaged,nonPaged,commit,peakCommit;};
+#ifdef _WIN32
 extern "C" __declspec(dllimport) void* __stdcall GetCurrentProcess();
 extern "C" __declspec(dllimport) int __stdcall K32GetProcessMemoryInfo(void*,ProcessMemoryCounters*,uint32_t);
 ProcessMemoryCounters processMemory() {
     ProcessMemoryCounters counters{};counters.cb=sizeof(counters);
     check(K32GetProcessMemoryInfo(GetCurrentProcess(),&counters,sizeof(counters))!=0,"process memory counters");return counters;
 }
+#else
+// macOS: the physical footprint, as Activity Monitor's Memory column, stands for the commit.
+ProcessMemoryCounters processMemory() {
+    task_vm_info_data_t info{};mach_msg_type_number_t count=TASK_VM_INFO_COUNT;
+    check(task_info(mach_task_self(),TASK_VM_INFO,reinterpret_cast<task_info_t>(&info),&count)==KERN_SUCCESS,"process memory counters");
+    ProcessMemoryCounters counters{};counters.cb=sizeof(counters);
+    counters.commit=info.phys_footprint;counters.peakCommit=info.ledger_phys_footprint_peak;
+    counters.workingSet=info.resident_size;counters.peakWorkingSet=info.resident_size_peak;
+    return counters;
+}
+#endif
 // A stereo IR of 15 seconds, then one of the longest duration, at 48 kHz, the chain's rate, play
 // through a NAM block within the memory budget, without a fault, an allocation or a block rendered
 // slower than real time; a frame more is refused. Run first in its own process (suite ir-length),

@@ -96,3 +96,54 @@ jobs:
         if: github.event_name == 'push' && steps.wx-release.outputs.cache-hit != 'true'
         shell: cmd
         run: scripts\build_release.cmd
+
+  # The same pass on macOS: the engine, the plugin (VST3 and Audio Unit) and the application, with
+  # Apple's clang and Core Audio. No ASIO driver and no audio device here: the tests that need one
+  # say SKIP. The plugin is also checked by Apple's own auval.
+  test-macos:
+    runs-on: macos-15
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Ninja, GNU gettext and rustup
+        run: |
+          brew install ninja gettext rustup
+          echo "$(brew --prefix rustup)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      - name: Install the Rust version the repository names
+        run: |
+          rustup toolchain install
+          rustc --version
+
+      - name: Fetch the engine's C++ libraries
+        run: bash scripts/fetch_deps.sh
+
+      - name: Build the engine and the plugin
+        run: bash scripts/build_engine.sh
+
+      - name: Run the engine's and the plugin's tests
+        run: |
+          ctest --test-dir build/cmake/Release --output-on-failure
+          build/cmake/Release/plugin_tests
+
+      - name: Validate the Audio Unit
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/cmake/Release/NampliviPlugin_artefacts/Release/AU/Namplivi.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -v aufx Nplv Nmlv
+
+      - name: Build Prism
+        run: bash scripts/build_prism.sh
+
+      - name: Run the Rust tests
+        run: cargo test --workspace --locked
+
+      - name: Lint
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings

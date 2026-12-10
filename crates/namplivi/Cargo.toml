@@ -31,6 +31,10 @@ accesskit = "=0.25.2"
 # That tree given to the screen reader through UI Automation.
 accesskit_windows = "=0.35.3"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# The same tree given to VoiceOver through NSAccessibility.
+accesskit_macos = "=0.27.3"
+
 [dev-dependencies]
 # The locale guard of `namplivi_core::text`: a test reading translated text outside
 # `with_locale` fails at once.

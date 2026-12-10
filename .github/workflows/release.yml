@@ -4,12 +4,18 @@
 #
 # The repository is never named: the file serves unchanged on any copy of the repository.
 #
-# Four jobs, so that the signing key never reaches the build. A job's secrets are handed to its
-# runner when the job starts, and every step of a job runs as the same account: a dependency's build
-# script could read a secret meant for a later step of the same job. The build therefore runs
-# without the signing key and with read access alone; the signing job runs no code of the repository
-# or of its dependencies; the publishing job alone may write the repository's contents. The last
-# job puts the manual on the repository's GitHub Pages once the Release is out.
+# Six jobs, so that no signing key reaches a build. A job's secrets are handed to its runner when
+# the job starts, and every step of a job runs as the same account: a dependency's build script could
+# read a secret meant for a later step of the same job. The builds, for Windows and for the Mac,
+# therefore run without any key and with read access alone. The Mac's signing job runs one script of
+# the repository, scripts/sign_macos.sh, with the Apple secrets, and no other code of the repository
+# or of its dependencies; the minisign job runs none. The publishing job alone may write the
+# repository's contents. The last job puts the manual on the repository's GitHub Pages once the
+# Release is out.
+#
+# Every Release carries the Mac's files beside the Windows installer: Namplivi.dmg with its minisign
+# signature, which ship-shape updates from, and Namplivi-Plugins.pkg. A failed Mac build publishes
+# nothing, Windows included.
 
 name: Release
 
@@ -21,9 +27,10 @@ on:
 # Nothing by default: each job asks for what it needs.
 permissions: {}
 
-# Every job runs on one image, named exactly: it carries Visual Studio 2022, the C++ toolchain the
-# engine is built and measured with; `windows-latest` and `windows-2025` are labels GitHub moves
-# between images.
+# Every Windows job runs on one image, named exactly: it carries Visual Studio 2022, the C++
+# toolchain the engine is built and measured with; `windows-latest` and `windows-2025` are labels
+# GitHub moves between images. The Mac's jobs run on macos-15, Apple Silicon, the only Mac Namplivi
+# is built for.
 jobs:
   build:
     runs-on: windows-2022
@@ -142,8 +149,166 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  build-macos:
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Homebrew checks each bottle against the SHA-256 of its formula.
+      - name: M1. Install Ninja, GNU gettext and rustup
+        run: |
+          brew install ninja gettext rustup
+          echo "$(brew --prefix rustup)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      # rust-src carries the Cargo.lock of Rust's library, whose versions the licence check reads.
+      - name: M2. Install the Rust version the repository names
+        run: |
+          rustup toolchain install
+          rustup component add rust-src
+          rustc --version
+
+      - name: M3. Refuse a tag that is not the manifest's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json, sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "namplivi"))')
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag $TAG is not v$version, the version of Cargo.toml."
+            exit 1
+          fi
+
+      - name: M4. Fetch the engine's C++ libraries
+        run: bash scripts/fetch_deps.sh
+
+      - name: M5. Build Prism
+        run: bash scripts/build_prism.sh
+
+      # The engine, the plugin as VST3 and Audio Unit, the application in its bundle, in
+      # build/release, signed ad hoc: the signing job signs them.
+      - name: M6. Build the release products
+        env:
+          NAMPLIVI_ENGINE_TARGETS: NampliviEngine NampliviPlugin_VST3 NampliviPlugin_AU
+        run: bash scripts/build_release_macos.sh
+
+      # The Mac's own list, THIRD-PARTY-LICENSES-macOS.txt, against what this build compiled. The
+      # wxWidgets sources are those of the release folders scripts/build_release_macos.sh names.
+      - name: M7. Refuse licence texts that are not those of this build
+        env:
+          WXWIDGETS_DIR: ${{ github.workspace }}/build/wx/0.9.25/release/wxWidgets
+        run: |
+          if ! python3 -I -X utf8 scripts/licences.py check; then
+            echo "::error::THIRD-PARTY-LICENSES-macOS.txt is not the list of what this build compiled."
+            exit 1
+          fi
+
+      # A tar keeps the bundles' symbolic links and permissions, which an artifact loses.
+      - name: Pack the release products
+        run: tar -C build -cf build/release-macos.tar release
+
+      - name: Hand the release products to the Mac's signing job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-macos
+          path: build/release-macos.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  sign-macos:
+    needs: build-macos
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      # The signing script and the files it reads, alone.
+      - name: Check out the signing script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/sign_macos.sh
+            installer/macos
+          sparse-checkout-cone-mode: false
+
+      - name: Take the release products the build made
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-macos
+          path: build
+
+      # With the Apple secrets, the application, its engine and the plugins are signed with the
+      # Developer ID certificates, from a keychain made for this step and deleted whatever happens,
+      # then notarised, stapled and assessed by Gatekeeper; without them, everything is signed
+      # locally and nothing is notarised. The secrets are read by this step alone.
+      - name: M8. Sign, pack and notarise
+        env:
+          APPLICATION_P12: ${{ secrets.MACOS_DEVELOPER_ID_APPLICATION_P12 }}
+          INSTALLER_P12: ${{ secrets.MACOS_DEVELOPER_ID_INSTALLER_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_CERTIFICATES_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
+        run: |
+          tar -C build -xf build/release-macos.tar
+          keychain="$RUNNER_TEMP/namplivi-signing.keychain-db"
+          # Under bash -e, a failing command of the trap replaces the step's exit code: without
+          # secrets there is no keychain to delete, which security answers with 50.
+          trap 'security delete-keychain "$keychain" 2>/dev/null || true; rm -f "$RUNNER_TEMP"/*.p12 "$RUNNER_TEMP/notary.p8"' EXIT
+          if [ -z "$APPLICATION_P12$INSTALLER_P12$P12_PASSWORD$NOTARY_KEY$NOTARY_KEY_ID$NOTARY_ISSUER" ]; then
+            echo "::warning::No Apple secrets: the Mac's files are signed locally and not notarised."
+          else
+            for pair in APPLICATION_P12:MACOS_DEVELOPER_ID_APPLICATION_P12 \
+              INSTALLER_P12:MACOS_DEVELOPER_ID_INSTALLER_P12 P12_PASSWORD:MACOS_CERTIFICATES_PASSWORD \
+              NOTARY_KEY:MACOS_NOTARY_KEY NOTARY_KEY_ID:MACOS_NOTARY_KEY_ID NOTARY_ISSUER:MACOS_NOTARY_ISSUER; do
+              if [ -z "$(printenv "${pair%%:*}")" ]; then
+                echo "::error::The secret ${pair#*:} is missing: the six Apple secrets go together."
+                exit 1
+              fi
+            done
+            password=$(uuidgen)
+            security create-keychain -p "$password" "$keychain"
+            security set-keychain-settings -lut 3600 "$keychain"
+            security unlock-keychain -p "$password" "$keychain"
+            for name in APPLICATION INSTALLER; do
+              printenv "${name}_P12" | base64 --decode > "$RUNNER_TEMP/$name.p12"
+              security import "$RUNNER_TEMP/$name.p12" -k "$keychain" -P "$P12_PASSWORD" \
+                -T /usr/bin/codesign -T /usr/bin/productbuild
+            done
+            security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" >/dev/null
+            security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+            identity() {
+              security find-identity -v "$keychain" | awk -F'"' -v kind="$1: " 'index($2, kind) == 1 { print $2; exit }'
+            }
+            NAMPLIVI_DEVELOPER_ID_APPLICATION=$(identity "Developer ID Application")
+            NAMPLIVI_DEVELOPER_ID_INSTALLER=$(identity "Developer ID Installer")
+            if [ -z "$NAMPLIVI_DEVELOPER_ID_APPLICATION" ] || [ -z "$NAMPLIVI_DEVELOPER_ID_INSTALLER" ]; then
+              echo "::error::The certificates hold no Developer ID Application and Developer ID Installer identities."
+              exit 1
+            fi
+            printf '%s\n' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+            export NAMPLIVI_KEYCHAIN="$keychain" NAMPLIVI_DEVELOPER_ID_APPLICATION NAMPLIVI_DEVELOPER_ID_INSTALLER
+            export NAMPLIVI_NOTARY_KEY="$RUNNER_TEMP/notary.p8" NAMPLIVI_NOTARY_KEY_ID="$NOTARY_KEY_ID"
+            export NAMPLIVI_NOTARY_ISSUER="$NOTARY_ISSUER"
+          fi
+          bash scripts/sign_macos.sh build/release dist
+
+      - name: Hand the disk image and the package to the next jobs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: |
+            dist/Namplivi.dmg
+            dist/Namplivi-Plugins.pkg
+          if-no-files-found: error
+          retention-days: 1
+
   sign:
-    needs: build
+    needs: [build, sign-macos]
     runs-on: windows-2022
     permissions:
       contents: read
@@ -160,6 +325,13 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: installer
+          path: dist
+
+      # The Mac's update is the disk image: ship-shape verifies it with the same key.
+      - name: Take the disk image the Mac's signing job made
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos
           path: dist
 
       # minisign is downloaded from its author's release and checked against the SHA-256 written
@@ -183,7 +355,7 @@ jobs:
 
       # The secret key is read by this step alone, written to the runner's temporary folder and
       # deleted whatever happens; the secret holds a key without a password.
-      - name: 11. Sign the installer
+      - name: 11. Sign the installer and the disk image
         shell: pwsh
         env:
           MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
@@ -195,8 +367,11 @@ jobs:
           $key = Join-Path $env:RUNNER_TEMP 'minisign.key'
           try {
             Set-Content -Path $key -Value $env:MINISIGN_SECRET_KEY -NoNewline
-            & $env:MINISIGN -S -s $key -m dist\namplivi_setup.exe
-            $signed = $LASTEXITCODE
+            $signed = 0
+            foreach ($file in 'dist\namplivi_setup.exe', 'dist\Namplivi.dmg') {
+              & $env:MINISIGN -S -s $key -m $file
+              if ($LASTEXITCODE -ne 0) { $signed = $LASTEXITCODE }
+            }
           } finally {
             Remove-Item -Path $key -Force -ErrorAction SilentlyContinue
           }
@@ -213,22 +388,26 @@ jobs:
             Write-Output "::error::No PUBLIC_KEY constant in crates\namplivi-core\src\updates\mod.rs."
             exit 1
           }
-          & $env:MINISIGN -V -P $found.Groups[1].Value -m dist\namplivi_setup.exe
-          if ($LASTEXITCODE -ne 0) {
-            Write-Output "::error::The signature does not verify with the public key Namplivi carries."
-            exit 1
+          foreach ($file in 'dist\namplivi_setup.exe', 'dist\Namplivi.dmg') {
+            & $env:MINISIGN -V -P $found.Groups[1].Value -m $file
+            if ($LASTEXITCODE -ne 0) {
+              Write-Output "::error::The signature of $file does not verify with the public key Namplivi carries."
+              exit 1
+            }
           }
 
-      - name: Hand the signature to the publishing job
+      - name: Hand the signatures to the publishing job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signature
-          path: dist/namplivi_setup.exe.minisig
+          path: |
+            dist/namplivi_setup.exe.minisig
+            dist/Namplivi.dmg.minisig
           if-no-files-found: error
           retention-days: 1
 
   publish:
-    needs: [build, sign]
+    needs: [build, sign-macos, sign]
     runs-on: windows-2022
     permissions:
       contents: write
@@ -239,20 +418,26 @@ jobs:
         with:
           persist-credentials: false
 
-      # Each by its name, so that no other artifact of the run can take the place of either file.
+      # Each by its name, so that no other artifact of the run can take the place of a file.
       - name: Take the installer the build made
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: installer
           path: dist
 
-      - name: Take the installer's signature
+      - name: Take the disk image and the plugins' package the Mac's signing job made
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos
+          path: dist
+
+      - name: Take the signatures
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: signature
           path: dist
 
-      # One command creates the Release with both files and publishes it: gh keeps it a draft
+      # One command creates the Release with every file and publishes it: gh keeps it a draft
       # while the files upload, and deletes the draft if an upload fails. Its notes are the
       # message of the annotated tag, read from GitHub's API: the checkout need not hold the tag's
       # own object. Bash, so that the message's bytes do not go through PowerShell's decoding.
@@ -273,6 +458,7 @@ jobs:
           message=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/${ref#* }" --jq .message)
           printf '%s\n' "$message" > "$notes"
           gh release create "$TAG" dist/namplivi_setup.exe dist/namplivi_setup.exe.minisig \
+            dist/Namplivi.dmg dist/Namplivi.dmg.minisig dist/Namplivi-Plugins.pkg \
             --verify-tag --title "Namplivi $NAMPLIVI_VERSION" --notes-file "$notes"
 
   # After the Release, so that a failed version leaves the manual online as it was. The repository's

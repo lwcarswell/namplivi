@@ -125,10 +125,18 @@ fn stage_wx_catalogues(languages: &[String]) {
 }
 
 // The chord module itself, so that the key names below are the ones a chord writes. Its
-// `crate::text::t` is this script's `text::t`, which reads the catalogue being staged.
+// `crate::text::t` is this script's `text::t`, which reads the catalogue being staged; its `fill`
+// is the crate's own.
 #[allow(dead_code)]
 #[path = "src/chord.rs"]
 mod chord;
+
+#[allow(dead_code)]
+#[path = "src/platform.rs"]
+mod platform;
+
+#[path = "src/text/fill.rs"]
+mod fill;
 
 mod text {
     use std::cell::RefCell;
@@ -147,6 +155,8 @@ mod text {
     pub fn t(msgid: &str) -> String {
         CATALOGUE.with_borrow(|c| c.get(msgid).cloned().unwrap_or_else(|| msgid.to_string()))
     }
+
+    pub use super::fill::fill;
 }
 
 /// The context under which wxWidgets translates the names it writes in an accelerator's text.

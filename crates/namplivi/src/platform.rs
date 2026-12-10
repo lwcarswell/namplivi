@@ -1,13 +1,73 @@
 //! What the application asks of the operating system directly. Code above the engine assumes
 //! Windows only here, which keeps a macOS version possible.
 
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(target_os = "macos")]
+pub use mac::{
+    SystemChords, activate, bring_to_front, device_arrivals, double_click_time, focus_within,
+    in_menu_mode, register_system_chords, show_refusal, wait_for_process_end,
+};
 mod updates;
 pub use updates::update_port;
 
-/// The language of the system's interface, as a locale name such as `"fr-FR"`: on Windows, the
-/// display language of the user's session, not the regional format.
+/// The chords registered with the system; dropping them gives them back.
+#[cfg(not(target_os = "macos"))]
+pub type SystemChords = wx_utils::global_hotkeys::GlobalHotkeys;
+
+/// Registers each chord of `bindings` system-wide, through `RegisterHotKey` on Windows; `post`
+/// gets its command when it is pressed, on the hot keys' own thread. Returns the handle, `None`
+/// when nothing was registered, and the chords that could not be.
+#[cfg(not(target_os = "macos"))]
+pub fn register_system_chords(
+    bindings: Vec<(
+        namplivi_core::chord::Chord,
+        namplivi_core::commands::CommandId,
+    )>,
+    post: impl Fn(namplivi_core::commands::CommandId) + Send + 'static,
+) -> (Option<SystemChords>, Vec<namplivi_core::chord::Chord>) {
+    let keys = bindings
+        .iter()
+        .map(|&(chord, id)| (key_chord(chord), id))
+        .collect();
+    let (registered, failed) = SystemChords::register(keys, post);
+    let failed = bindings
+        .into_iter()
+        .map(|(chord, _)| chord)
+        .filter(|&chord| failed.contains(&key_chord(chord)))
+        .collect();
+    (registered, failed)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn key_chord(chord: namplivi_core::chord::Chord) -> key_chord::KeyChord {
+    let accelerator = chord.accelerator();
+    let key = accelerator.rsplit('+').next().unwrap_or_default();
+    key_chord::KeyChord::new(chord.ctrl, chord.alt, chord.shift, key)
+}
+
+/// The system this build runs on, which the core's decisions take as an argument.
+pub fn current() -> namplivi_core::platform::Platform {
+    if cfg!(target_os = "macos") {
+        namplivi_core::platform::Platform::Mac
+    } else {
+        namplivi_core::platform::Platform::Windows
+    }
+}
+
+/// The languages of the system's interface, most preferred first, as locale names such as
+/// `"fr-FR"`: on Windows, the one display language of the user's session, not the regional
+/// format; on the Mac, the user's preferred languages.
 #[cfg(windows)]
-pub fn system_language() -> Option<String> {
+pub fn system_languages() -> Vec<String> {
+    system_language().into_iter().collect()
+}
+
+#[cfg(target_os = "macos")]
+pub use mac::system_languages;
+
+#[cfg(windows)]
+fn system_language() -> Option<String> {
     #[link(name = "kernel32")]
     unsafe extern "system" {
         fn GetUserDefaultUILanguage() -> u16;
@@ -151,7 +211,7 @@ pub fn device_arrivals() -> u64 {
     ARRIVALS.load(Ordering::Acquire)
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn device_arrivals() -> u64 {
     0
 }
@@ -182,9 +242,200 @@ pub fn asio_drivers() -> Vec<String> {
     asio::drivers(root, list, asio::HKEY_CLASSES_ROOT, "CLSID")
 }
 
-#[cfg(not(windows))]
+/// macOS: the Core Audio devices that play, by the names the engine lists them by, which are
+/// JUCE's: each device's name, those JUCE aggregates itself left out, the same name twice numbered
+/// " (1)", " (2)"... No device is opened.
+#[cfg(target_os = "macos")]
+pub fn asio_drivers() -> Vec<String> {
+    core_audio_names(core_audio::SCOPE_OUTPUT)
+}
+
+/// The devices that record, by the names the engine lists them by: on Windows the ASIO drivers,
+/// each its own input; on macOS the Core Audio devices with an input, named as
+/// [`asio_drivers`] names those that play. No device is opened.
+#[cfg(target_os = "macos")]
+pub fn recording_devices() -> Vec<String> {
+    core_audio_names(core_audio::SCOPE_INPUT)
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn recording_devices() -> Vec<String> {
+    asio_drivers()
+}
+
+#[cfg(target_os = "macos")]
+fn core_audio_names(scope: u32) -> Vec<String> {
+    let mut names: Vec<String> = core_audio::devices()
+        .into_iter()
+        .filter(|&device| core_audio::channels(device, scope) > 0)
+        .filter_map(core_audio::name)
+        .filter(|name| !name.starts_with("_JucePrivateAggregateDevice_"))
+        .collect();
+    // As JUCE's StringArray::appendNumbersToDuplicates(false, true).
+    for i in 0..names.len() {
+        let original = names[i].clone();
+        if !names[i + 1..].contains(&original) {
+            continue;
+        }
+        let mut number = 1;
+        names[i] = format!("{original} ({number})");
+        for later in names.iter_mut().skip(i + 1) {
+            if *later == original {
+                number += 1;
+                *later = format!("{original} ({number})");
+            }
+        }
+    }
+    names
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn asio_drivers() -> Vec<String> {
     Vec::new()
+}
+
+/// The few Core Audio and CoreFoundation calls that list the devices.
+#[cfg(target_os = "macos")]
+mod core_audio {
+    use std::ffi::c_void;
+
+    const fn four(code: &[u8; 4]) -> u32 {
+        u32::from_be_bytes(*code)
+    }
+    const SYSTEM_OBJECT: u32 = 1;
+    const DEVICES: u32 = four(b"dev#");
+    const DEVICE_NAME: u32 = four(b"lnam");
+    const STREAM_CONFIGURATION: u32 = four(b"slay");
+    const SCOPE_GLOBAL: u32 = four(b"glob");
+    pub const SCOPE_OUTPUT: u32 = four(b"outp");
+    pub const SCOPE_INPUT: u32 = four(b"inpt");
+    const UTF8: u32 = 0x0800_0100;
+
+    #[repr(C)]
+    struct Address {
+        selector: u32,
+        scope: u32,
+        element: u32,
+    }
+
+    #[link(name = "CoreAudio", kind = "framework")]
+    unsafe extern "C" {
+        fn AudioObjectGetPropertyDataSize(
+            object: u32,
+            address: *const Address,
+            qualifier_size: u32,
+            qualifier: *const c_void,
+            size: *mut u32,
+        ) -> i32;
+        fn AudioObjectGetPropertyData(
+            object: u32,
+            address: *const Address,
+            qualifier_size: u32,
+            qualifier: *const c_void,
+            size: *mut u32,
+            data: *mut c_void,
+        ) -> i32;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFStringGetLength(string: *const c_void) -> isize;
+        fn CFStringGetMaximumSizeForEncoding(length: isize, encoding: u32) -> isize;
+        fn CFStringGetCString(
+            string: *const c_void,
+            buffer: *mut u8,
+            size: isize,
+            encoding: u32,
+        ) -> u8;
+        fn CFRelease(object: *const c_void);
+    }
+
+    /// The property's bytes, in a buffer aligned for any of its fields.
+    fn property(object: u32, selector: u32, scope: u32) -> Option<Vec<u64>> {
+        let address = Address {
+            selector,
+            scope,
+            element: 0,
+        };
+        let mut size = 0u32;
+        // SAFETY: an address and an out-size.
+        if unsafe {
+            AudioObjectGetPropertyDataSize(object, &address, 0, std::ptr::null(), &mut size)
+        } != 0
+        {
+            return None;
+        }
+        let mut data = vec![0u64; (size as usize).div_ceil(8).max(1)];
+        // SAFETY: a buffer of at least `size` bytes.
+        let status = unsafe {
+            AudioObjectGetPropertyData(
+                object,
+                &address,
+                0,
+                std::ptr::null(),
+                &mut size,
+                data.as_mut_ptr().cast(),
+            )
+        };
+        (status == 0).then_some(data)
+    }
+
+    pub fn devices() -> Vec<u32> {
+        let Some(data) = property(SYSTEM_OBJECT, DEVICES, SCOPE_GLOBAL) else {
+            return Vec::new();
+        };
+        // SAFETY: the property is an array of AudioObjectIDs, u32s, in the buffer's bytes.
+        let ids =
+            unsafe { std::slice::from_raw_parts(data.as_ptr().cast::<u32>(), data.len() * 2) };
+        let mut size = 0u32;
+        let address = Address {
+            selector: DEVICES,
+            scope: SCOPE_GLOBAL,
+            element: 0,
+        };
+        // SAFETY: as in `property`.
+        unsafe {
+            AudioObjectGetPropertyDataSize(SYSTEM_OBJECT, &address, 0, std::ptr::null(), &mut size)
+        };
+        ids[..(size as usize / 4).min(ids.len())].to_vec()
+    }
+
+    /// The channels the device plays, or records, by `scope`: the sum over its streams'
+    /// AudioBufferList, whose buffers, of 16 bytes each, start at byte 8.
+    pub fn channels(device: u32, scope: u32) -> u32 {
+        let Some(data) = property(device, STREAM_CONFIGURATION, scope) else {
+            return 0;
+        };
+        // SAFETY: the buffer holds an AudioBufferList of `count` buffers.
+        let bytes =
+            unsafe { std::slice::from_raw_parts(data.as_ptr().cast::<u8>(), data.len() * 8) };
+        let word = |at: usize| {
+            bytes
+                .get(at..at + 4)
+                .map_or(0, |w| u32::from_ne_bytes([w[0], w[1], w[2], w[3]]))
+        };
+        let count = word(0) as usize;
+        (0..count).map(|b| word(8 + 16 * b)).sum()
+    }
+
+    pub fn name(device: u32) -> Option<String> {
+        let data = property(device, DEVICE_NAME, SCOPE_GLOBAL)?;
+        let string = data[0] as *const c_void;
+        if string.is_null() {
+            return None;
+        }
+        // SAFETY: a CFString the property gave, released once copied.
+        unsafe {
+            let size = CFStringGetMaximumSizeForEncoding(CFStringGetLength(string), UTF8) + 1;
+            let mut buffer = vec![0u8; size.max(1) as usize];
+            let copied = CFStringGetCString(string, buffer.as_mut_ptr(), size, UTF8);
+            CFRelease(string);
+            if copied == 0 {
+                return None;
+            }
+            let end = buffer.iter().position(|&b| b == 0).unwrap_or(buffer.len());
+            Some(String::from_utf8_lossy(&buffer[..end]).into_owned())
+        }
+    }
 }
 
 #[cfg(windows)]
@@ -390,7 +641,7 @@ pub fn wait_for_process_end(process: u32, limit: std::time::Duration) -> bool {
     ended
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn wait_for_process_end(_process: u32, _limit: std::time::Duration) -> bool {
     true
 }
@@ -424,7 +675,7 @@ pub fn show_refusal(text: &str) {
     };
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn show_refusal(text: &str) {
     eprintln!("{text}");
 }
@@ -528,7 +779,7 @@ pub fn bring_to_front(window: *mut std::ffi::c_void) {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn bring_to_front(_window: *mut std::ffi::c_void) {}
 
 /// Activates the top-level window `window` of this thread, as a click on it would: the window
@@ -545,7 +796,7 @@ pub fn activate(window: *mut std::ffi::c_void) {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn activate(_window: *mut std::ffi::c_void) {}
 
 /// Whether this thread is in a menu's modal loop: a menu of the bar is open. Windows documents
@@ -579,7 +830,7 @@ pub fn in_menu_mode() -> bool {
     read && info.flags & GUI_INMENUMODE != 0
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn in_menu_mode() -> bool {
     false
 }
@@ -595,7 +846,7 @@ pub fn double_click_time() -> std::time::Duration {
     std::time::Duration::from_millis(u64::from(unsafe { GetDoubleClickTime() }))
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn double_click_time() -> std::time::Duration {
     std::time::Duration::from_millis(500)
 }
@@ -615,7 +866,7 @@ pub fn focus_within(window: *mut std::ffi::c_void) -> bool {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn focus_within(_window: *mut std::ffi::c_void) -> bool {
     false
 }
@@ -735,7 +986,6 @@ pub fn keep_drop_down_from_a_still_pointer(_window: *mut std::ffi::c_void) {}
 /// A dynamic library loaded for the life of the process: the engine's DLL. It is never unloaded,
 /// so the addresses of its functions stay valid.
 pub struct Library {
-    #[cfg(windows)]
     module: *mut std::ffi::c_void,
 }
 
@@ -767,12 +1017,18 @@ impl Library {
         Ok(Library { module })
     }
 
+    /// macOS: the dylib, through dlopen, its symbols kept to itself (`RTLD_LOCAL`).
     #[cfg(not(windows))]
     pub fn open(path: &std::path::Path) -> Result<Library, String> {
-        Err(format!(
-            "{}: no engine on this platform yet",
-            path.display()
-        ))
+        use std::os::unix::ffi::OsStrExt;
+        let name = std::ffi::CString::new(path.as_os_str().as_bytes())
+            .map_err(|_| format!("{}: a path holding a NUL", path.display()))?;
+        // SAFETY: a NUL-terminated path.
+        let module = unsafe { dl::dlopen(name.as_ptr(), dl::RTLD_NOW | dl::RTLD_LOCAL) };
+        if module.is_null() {
+            return Err(format!("{}: {}", path.display(), dl::last_error()));
+        }
+        Ok(Library { module })
     }
 
     /// The address of the exported function `name`.
@@ -789,16 +1045,49 @@ impl Library {
 
     #[cfg(not(windows))]
     pub fn symbol(&self, name: &str) -> Result<*const std::ffi::c_void, String> {
-        Err(format!("{name}: no engine on this platform yet"))
+        let name_z =
+            std::ffi::CString::new(name).map_err(|_| format!("{name}: a name holding a NUL"))?;
+        // SAFETY: a module this process loaded and a NUL-terminated name.
+        let address = unsafe { dl::dlsym(self.module, name_z.as_ptr()) };
+        if address.is_null() {
+            return Err(format!("{name}: missing from the engine"));
+        }
+        Ok(address.cast_const())
     }
 }
 
 #[cfg(not(windows))]
-pub fn system_language() -> Option<String> {
+mod dl {
+    use std::ffi::{c_char, c_int, c_void};
+    pub const RTLD_NOW: c_int = 0x2;
+    pub const RTLD_LOCAL: c_int = 0x4;
+    unsafe extern "C" {
+        pub fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
+        pub fn dlsym(module: *mut c_void, name: *const c_char) -> *mut c_void;
+        fn dlerror() -> *const c_char;
+    }
+    /// What the loader said of the last failure.
+    pub fn last_error() -> String {
+        // SAFETY: dlerror returns a NUL-terminated string, or null.
+        let text = unsafe { dlerror() };
+        if text.is_null() {
+            return "the loader gave no reason".into();
+        }
+        // SAFETY: as above, not null.
+        unsafe { std::ffi::CStr::from_ptr(text) }
+            .to_string_lossy()
+            .into_owned()
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+pub fn system_languages() -> Vec<String> {
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .find_map(|v| std::env::var(v).ok().filter(|s| !s.is_empty()))
         .map(|name| name.split('.').next().unwrap_or_default().to_string())
+        .into_iter()
+        .collect()
 }
 
 /// Hands every line the C runtime writes on its standard error to `sink`, on a thread of its own:
@@ -864,8 +1153,51 @@ pub fn capture_crt_stderr(sink: impl Fn(String) + Send + 'static) -> Result<(), 
 }
 
 #[cfg(not(windows))]
-pub fn capture_crt_stderr(_sink: impl Fn(String) + Send + 'static) -> Result<(), String> {
-    Ok(())
+pub fn capture_crt_stderr(sink: impl Fn(String) + Send + 'static) -> Result<(), String> {
+    // macOS: standard error, descriptor 2, replaced by a pipe's write end, as on Windows; the
+    // engine's C++ writes there through the same libc.
+    use std::io::{BufRead, BufReader};
+    use std::os::fd::FromRawFd;
+    use std::sync::Once;
+    unsafe extern "C" {
+        fn pipe(fds: *mut i32) -> i32;
+        fn dup2(from: i32, to: i32) -> i32;
+        fn close(fd: i32) -> i32;
+    }
+    static ONCE: Once = Once::new();
+    let mut result = Ok(());
+    ONCE.call_once(|| {
+        let mut fds = [0i32; 2];
+        // SAFETY: an array of two descriptors.
+        if unsafe { pipe(fds.as_mut_ptr()) } != 0 {
+            result = Err(format!("pipe: {}", std::io::Error::last_os_error()));
+            return;
+        }
+        // SAFETY: plain descriptors; 2 is standard error, replaced by a duplicate of the write end.
+        if unsafe { dup2(fds[1], 2) } < 0 {
+            result = Err(format!("dup2: {}", std::io::Error::last_os_error()));
+            return;
+        }
+        // SAFETY: the write end's own descriptor, no longer needed once 2 duplicates it.
+        unsafe { close(fds[1]) };
+        // SAFETY: the read end, owned by this file alone.
+        let reader = unsafe { std::fs::File::from_raw_fd(fds[0]) };
+        let spawned = std::thread::Builder::new()
+            .name("stderr".into())
+            .spawn(move || {
+                for line in BufReader::new(reader).lines() {
+                    let Ok(line) = line else { break };
+                    let line = line.trim_end();
+                    if !line.is_empty() {
+                        sink(line.to_string());
+                    }
+                }
+            });
+        if let Err(error) = spawned {
+            result = Err(error.to_string());
+        }
+    });
+    result
 }
 
 /// Gives each item of the native tree `window` a check box, the one the screen reader reads as
@@ -984,9 +1316,19 @@ pub fn chord_held(chord: namplivi_core::chord::Chord) -> bool {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+pub use mac::chord_held;
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn chord_held(_chord: namplivi_core::chord::Chord) -> bool {
     false
+}
+
+/// Whether the Mac's Control key is down in a key event whose system flags are `raw_flags`: on a
+/// Mac, wxWidgets gives NSEvent's modifier flags there, Control being bit 18. Elsewhere there is
+/// no such key apart from Ctrl.
+pub fn mac_control_down(raw_flags: Option<u32>) -> bool {
+    cfg!(target_os = "macos") && raw_flags.is_some_and(|flags| flags & (1 << 18) != 0)
 }
 
 #[cfg(not(windows))]
@@ -1091,14 +1433,6 @@ pub fn list_check(window: *mut std::ffi::c_void, item: usize) -> bool {
 
 #[cfg(not(windows))]
 pub fn enable_list_check_boxes(_window: *mut std::ffi::c_void) {}
-
-#[cfg(not(windows))]
-pub fn set_list_check(_window: *mut std::ffi::c_void, _item: usize, _checked: bool) {}
-
-#[cfg(not(windows))]
-pub fn list_check(_window: *mut std::ffi::c_void, _item: usize) -> bool {
-    false
-}
 
 #[cfg(windows)]
 mod win {
@@ -1257,24 +1591,160 @@ mod credentials {
     }
 }
 
-#[cfg(not(windows))]
+/// macOS: a generic password of the user's login keychain, of the service `name` and the account
+/// "Namplivi", readable by this application without asking.
+#[cfg(target_os = "macos")]
+pub fn read_secret(name: &str) -> Result<Option<String>, String> {
+    let mut length: u32 = 0;
+    let mut data: *mut std::ffi::c_void = std::ptr::null_mut();
+    // SAFETY: lengths and pointers of the service and account; `data` freed below.
+    let status = unsafe {
+        keychain::SecKeychainFindGenericPassword(
+            std::ptr::null(),
+            keychain::len(name)?,
+            name.as_ptr(),
+            keychain::len(keychain::ACCOUNT)?,
+            keychain::ACCOUNT.as_ptr(),
+            &mut length,
+            &mut data,
+            std::ptr::null_mut(),
+        )
+    };
+    if status == keychain::ITEM_NOT_FOUND {
+        return Ok(None);
+    }
+    if status != 0 {
+        return Err(format!("SecKeychainFindGenericPassword: error {status}"));
+    }
+    // SAFETY: the keychain gave `length` bytes at `data`, freed once copied.
+    let secret = unsafe {
+        let bytes = std::slice::from_raw_parts(data.cast::<u8>(), length as usize).to_vec();
+        keychain::SecKeychainItemFreeContent(std::ptr::null_mut(), data);
+        String::from_utf8(bytes)
+    };
+    secret
+        .map(Some)
+        .map_err(|_| format!("{name}: a keychain item that is not UTF-8"))
+}
+
+/// Writes `secret`, in UTF-8, under `name`, replacing what was there.
+#[cfg(target_os = "macos")]
+pub fn write_secret(name: &str, secret: &str) -> Result<(), String> {
+    delete_secret(name)?;
+    // SAFETY: lengths and pointers of the service, account and secret.
+    let status = unsafe {
+        keychain::SecKeychainAddGenericPassword(
+            std::ptr::null_mut(),
+            keychain::len(name)?,
+            name.as_ptr(),
+            keychain::len(keychain::ACCOUNT)?,
+            keychain::ACCOUNT.as_ptr(),
+            keychain::len(secret)?,
+            secret.as_ptr().cast(),
+            std::ptr::null_mut(),
+        )
+    };
+    if status != 0 {
+        return Err(format!("SecKeychainAddGenericPassword: error {status}"));
+    }
+    Ok(())
+}
+
+/// Deletes the secret `name`: whether there was one.
+#[cfg(target_os = "macos")]
+pub fn delete_secret(name: &str) -> Result<bool, String> {
+    let mut item: *mut std::ffi::c_void = std::ptr::null_mut();
+    // SAFETY: lengths and pointers of the service and account; `item` released below.
+    let status = unsafe {
+        keychain::SecKeychainFindGenericPassword(
+            std::ptr::null(),
+            keychain::len(name)?,
+            name.as_ptr(),
+            keychain::len(keychain::ACCOUNT)?,
+            keychain::ACCOUNT.as_ptr(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            &mut item,
+        )
+    };
+    if status == keychain::ITEM_NOT_FOUND {
+        return Ok(false);
+    }
+    if status != 0 {
+        return Err(format!("SecKeychainFindGenericPassword: error {status}"));
+    }
+    // SAFETY: the item the keychain found, released once deleted.
+    let deleted = unsafe {
+        let deleted = keychain::SecKeychainItemDelete(item);
+        keychain::CFRelease(item);
+        deleted
+    };
+    if deleted != 0 {
+        return Err(format!("SecKeychainItemDelete: error {deleted}"));
+    }
+    Ok(true)
+}
+
+/// The keychain's generic passwords. Deprecated by Apple in favour of SecItem's dictionaries, and
+/// still the simplest call to make without a CoreFoundation binding: it works on every macOS.
+#[cfg(target_os = "macos")]
+mod keychain {
+    use std::ffi::c_void;
+    pub const ACCOUNT: &str = "Namplivi";
+    /// `errSecItemNotFound`.
+    pub const ITEM_NOT_FOUND: i32 = -25300;
+    pub fn len(text: &str) -> Result<u32, String> {
+        u32::try_from(text.len()).map_err(|_| "too long for the keychain".to_string())
+    }
+    #[link(name = "Security", kind = "framework")]
+    unsafe extern "C" {
+        pub fn SecKeychainFindGenericPassword(
+            keychains: *const c_void,
+            service_length: u32,
+            service: *const u8,
+            account_length: u32,
+            account: *const u8,
+            password_length: *mut u32,
+            password: *mut *mut c_void,
+            item: *mut *mut c_void,
+        ) -> i32;
+        pub fn SecKeychainAddGenericPassword(
+            keychain: *mut c_void,
+            service_length: u32,
+            service: *const u8,
+            account_length: u32,
+            account: *const u8,
+            password_length: u32,
+            password: *const c_void,
+            item: *mut *mut c_void,
+        ) -> i32;
+        pub fn SecKeychainItemFreeContent(attributes: *mut c_void, data: *mut c_void) -> i32;
+        pub fn SecKeychainItemDelete(item: *mut c_void) -> i32;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        pub fn CFRelease(object: *const c_void);
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn read_secret(_name: &str) -> Result<Option<String>, String> {
     Err("no credential store on this platform yet".into())
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn write_secret(_name: &str, _secret: &str) -> Result<(), String> {
     Err("no credential store on this platform yet".into())
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn delete_secret(_name: &str) -> Result<bool, String> {
     Err("no credential store on this platform yet".into())
 }
 
 static FAKE_BROWSER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// From now on, `open_in_browser` and `show_in_explorer` write what they would open to the log
+/// From now on, `open_in_browser` and the file manager's functions write what they would open to the log
 /// instead of opening it (`--fake-browser`).
 pub fn use_fake_browser() {
     FAKE_BROWSER.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -1292,8 +1762,9 @@ pub fn open_in_browser(url: &str) -> bool {
     open_in_system_browser(url)
 }
 
-/// Opens the Explorer on the folder of `file`, `file` selected: whether the system accepted it.
-pub fn show_in_explorer(file: &std::path::Path) -> bool {
+/// Opens the system's file manager, the Explorer or the Finder, on the folder of `file`, `file`
+/// selected: whether the system accepted it.
+pub fn show_in_file_manager(file: &std::path::Path) -> bool {
     let parameters = format!("/select,\"{}\"", file.display());
     if FAKE_BROWSER.load(std::sync::atomic::Ordering::SeqCst) {
         crate::app_log::write(
@@ -1302,10 +1773,14 @@ pub fn show_in_explorer(file: &std::path::Path) -> bool {
         );
         return true;
     }
+    #[cfg(target_os = "macos")]
+    return mac::show_in_finder(file);
+    #[cfg(not(target_os = "macos"))]
     open_in_explorer(&parameters)
 }
 
-/// Opens the Explorer on `folder`: whether the system accepted it.
+/// Opens the system's file manager, the Explorer or the Finder, on `folder`: whether the system
+/// accepted it.
 pub fn open_folder(folder: &std::path::Path) -> bool {
     let parameters = format!("\"{}\"", folder.display());
     if FAKE_BROWSER.load(std::sync::atomic::Ordering::SeqCst) {
@@ -1315,6 +1790,9 @@ pub fn open_folder(folder: &std::path::Path) -> bool {
         );
         return true;
     }
+    #[cfg(target_os = "macos")]
+    return mac::open_folder(folder);
+    #[cfg(not(target_os = "macos"))]
     open_in_explorer(&parameters)
 }
 
@@ -1323,7 +1801,7 @@ fn open_in_explorer(parameters: &str) -> bool {
     shell_open("explorer.exe", Some(parameters))
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 fn open_in_explorer(_parameters: &str) -> bool {
     false
 }
@@ -1407,6 +1885,7 @@ pub fn secure_random(bytes: &mut [u8]) -> bool {
 }
 
 /// What a context menu's own loop took, seen while it is open.
+#[cfg_attr(not(windows), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuSeen {
     /// Enter, pressed on the item of this id, or on none.
@@ -1580,16 +2059,24 @@ mod menu_watch {
 #[cfg(windows)]
 pub use menu_watch::select_menu_item;
 
+#[cfg(target_os = "macos")]
+pub use mac::{MenuWatch, answer_system_chords_in_menus, select_menu_item};
+
+/// Nothing is set up outside the Mac: on Windows a list's menu answers them through its
+/// [`MenuWatch`].
+#[cfg(not(target_os = "macos"))]
+pub fn answer_system_chords_in_menus(_run: fn()) {}
+
 /// No menu is watched on this system.
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn select_menu_item(_position: usize) -> bool {
     false
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 pub struct MenuWatch;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 impl MenuWatch {
     pub fn install(_seen: impl FnMut(MenuSeen) + 'static) -> Option<MenuWatch> {
         None
@@ -1698,6 +2185,7 @@ mod key_watch {
         let down = |key: i32| unsafe { GetKeyState(key) } < 0;
         Some(Chord {
             ctrl: down(0x11),
+            mac_control: false,
             alt: down(0x12),
             shift: down(0x10),
             key,
@@ -1750,10 +2238,13 @@ mod key_watch {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+pub use mac::KeyWatch;
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub struct KeyWatch;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 impl KeyWatch {
     pub fn install(
         _pressed: impl FnMut(namplivi_core::chord::Chord, usize) -> KeyFate + 'static,
@@ -1924,12 +2415,71 @@ impl AccessibilityTree {
             events.raise();
         }
     }
+
+    /// The adapter follows the window's focus itself.
+    pub fn focus_changed(&self, _focused: bool) {}
 }
 
-#[cfg(not(windows))]
+/// A control's accessibility tree, written by the application through AccessKit and given to
+/// VoiceOver through NSAccessibility: the same tree as on Windows.
+#[cfg(target_os = "macos")]
+pub struct AccessibilityTree {
+    adapter: std::cell::RefCell<accesskit_macos::SubclassingAdapter>,
+}
+
+#[cfg(target_os = "macos")]
+impl AccessibilityTree {
+    /// Answers VoiceOver for `window`, an `NSView` never shown nor focused yet, with the tree
+    /// `initial` gives when VoiceOver first asks.
+    pub fn new(
+        window: *mut std::ffi::c_void,
+        initial: impl FnMut() -> accesskit::TreeUpdate + 'static,
+    ) -> AccessibilityTree {
+        struct Activation<F>(F);
+        impl<F: FnMut() -> accesskit::TreeUpdate> accesskit::ActivationHandler for Activation<F> {
+            fn request_initial_tree(&mut self) -> Option<accesskit::TreeUpdate> {
+                Some((self.0)())
+            }
+        }
+        /// The control answers its keys only: a reader's actions do nothing.
+        struct NoAction;
+        impl accesskit::ActionHandler for NoAction {
+            fn do_action(&mut self, _request: accesskit::ActionRequest) {}
+        }
+        // SAFETY: wxWidgets' handle of a window on macOS is its `NSView`, alive as long as the
+        // window, which owns this tree.
+        let adapter = unsafe {
+            accesskit_macos::SubclassingAdapter::new(window, Activation(initial), NoAction)
+        };
+        AccessibilityTree {
+            adapter: std::cell::RefCell::new(adapter),
+        }
+    }
+
+    /// Applies `update` and raises its notifications, once VoiceOver has asked for the tree.
+    pub fn update(&self, update: accesskit::TreeUpdate) {
+        let events = self.adapter.borrow_mut().update_if_active(|| update);
+        // Raised without the adapter borrowed: VoiceOver asks the tree again meanwhile.
+        if let Some(events) = events {
+            events.raise();
+        }
+    }
+
+    /// The control took or lost the keyboard focus. Unlike UI Automation's adapter, which follows
+    /// the window's focus itself, the macOS one is told: without it, VoiceOver is never sent to
+    /// the tree's focused node.
+    pub fn focus_changed(&self, focused: bool) {
+        let events = self.adapter.borrow_mut().update_view_focus_state(focused);
+        if let Some(events) = events {
+            events.raise();
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 pub struct AccessibilityTree;
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 impl AccessibilityTree {
     pub fn new(
         _window: *mut std::ffi::c_void,
@@ -1939,4 +2489,6 @@ impl AccessibilityTree {
     }
 
     pub fn update(&self, _update: accesskit::TreeUpdate) {}
+
+    pub fn focus_changed(&self, _focused: bool) {}
 }

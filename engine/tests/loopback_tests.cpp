@@ -96,7 +96,11 @@ int run() {
     }
     const int output=number("NAMPLIVI_LOOPBACK_OUTPUT"),input=number("NAMPLIVI_LOOPBACK_INPUT");
     const int requestedRate=number("NAMPLIVI_LOOPBACK_RATE"),requestedFrames=number("NAMPLIVI_LOOPBACK_FRAMES");
+#if defined(__APPLE__)
+    check((namplivi_features() & NAMPLIVI_FEATURE_COREAUDIO)!=0,"this engine compiles no Core Audio");
+#else
     check((namplivi_features() & NAMPLIVI_FEATURE_ASIO)!=0,"this engine compiles no ASIO");
+#endif
     Handle e;
     uint32_t needed=0;check(namplivi_asio_drivers(e.h,nullptr,0,&needed)==NAMPLIVI_BUFFER,lastError());
     std::string listed(needed,'\0');ok(namplivi_asio_drivers(e.h,listed.data(),needed,&needed));listed.resize(needed-1);

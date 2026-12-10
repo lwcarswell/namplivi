@@ -22,7 +22,7 @@
 #include <cstring>
 #include <climits>
 #include <complex>
-#include <immintrin.h>
+#include "tests/float_csr.h"
 using Json=nlohmann::json;
 void check(bool ok,const char* message) { if(!ok) throw std::runtime_error(message); }
 std::string lastError() { uint32_t n=0;namplivi_error(nullptr,0,&n);std::string s(n,'\0');namplivi_error(s.data(),n,&n);return s; }
@@ -302,14 +302,15 @@ void deviceTest(const char* configPath,const char* planPath) {
     check(bool(configFile) && bool(planFile),"device config or plan file missing");
     const auto config=Json::parse(configFile),plan=Json::parse(planFile);
     const auto driver=config.at("driver").get<std::string>();
-    std::cout<<"DEVICE driver="<<driver<<"\n";
+    const auto input=config.value("inputDevice",driver);
+    std::cout<<"DEVICE driver="<<driver<<" input="<<input<<"\n";
     // The ASIO drivers installed, from the engine's own list.
     {
         Handle list;uint32_t needed=0;check(namplivi_asio_drivers(list.h,nullptr,0,&needed)==NAMPLIVI_BUFFER,lastError().c_str());
         std::string text(needed,'\0');ok(namplivi_asio_drivers(list.h,text.data(),needed,&needed));text.resize(needed-1);
         const auto drivers=Json::parse(text).at("drivers");
-        if(std::none_of(drivers.begin(),drivers.end(),[&](const Json& d){return d.at("name")==driver;})) {
-            std::cout<<"SKIP device test: no ASIO driver named "<<driver<<" is installed on this machine\n";return;
+        for(const auto& name:{driver,input})if(std::none_of(drivers.begin(),drivers.end(),[&](const Json& d){return d.at("name")==name;})) {
+            std::cout<<"SKIP device test: no device named "<<name<<" on this machine\n";return;
         }
     }
     const auto text=config.dump();Handle e;ok(namplivi_open(e.h,text.data(),static_cast<uint32_t>(text.size())));
@@ -356,11 +357,17 @@ void deviceTest(const char* configPath,const char* planPath) {
 #include "delay_stereo_tests.h"
 #include "convolution_tests.h"
 #include "room_level_tests.h"
-// ASIO is the only driver: a configuration names an ASIO driver, and the list reads each installed
-// driver. No device opens: the names are absent ones.
+// A configuration names an ASIO driver, or on macOS Core Audio devices, and the list reads each
+// one. No device opens: the names are absent ones.
 void driverTests() {
     std::cout<<"TEST ASIO capability, configuration and enumeration\n";
+#if defined(__APPLE__)
+    check((namplivi_features() & NAMPLIVI_FEATURE_COREAUDIO)!=0,"the engine compiles Core Audio and says so");
+    check((namplivi_features() & NAMPLIVI_FEATURE_ASIO)==0,"the Mac's engine does not claim ASIO");
+#else
     check((namplivi_features() & NAMPLIVI_FEATURE_ASIO)!=0,"the engine's DLL compiles ASIO and says so");
+    check((namplivi_features() & NAMPLIVI_FEATURE_COREAUDIO)==0,"the Windows engine does not claim Core Audio");
+#endif
     Handle e;
     const auto refused=[&](Json configuration) {
         const auto text=configuration.dump();
@@ -369,7 +376,13 @@ void driverTests() {
     };
     const Json absent{{"driver","Namplivi: no such device"},{"sampleRate",48000},
         {"requestedFrames",128},{"inputChannel",0},{"outputLeft",0},{"outputRight",1}};
-    check(refused(absent)=="ASIO driver missing.","the configuration names an ASIO driver");
+#ifdef __APPLE__
+    // The Mac's word is "device": no text of the engine there says ASIO or driver.
+    const std::string missing="Audio device missing.";
+#else
+    const std::string missing="ASIO driver missing.";
+#endif
+    {const auto said=refused(absent);check(said==missing,("the configuration names a device of the system: "+said).c_str());}
     // Each driver loads without the control lock: another thread takes it meanwhile.
     // A taker that waits is kept until the list ends, never waited for while the lock may be held.
     struct Listing { uint64_t handle;bool free=true;std::vector<std::future<int32_t>> takers; } listing{e.h};
@@ -388,9 +401,27 @@ void driverTests() {
     const auto drivers=list.at("drivers");
     check(drivers.is_array(),"ASIO list");
     if(drivers.empty()) { std::cout<<"SKIP ASIO enumeration: no ASIO driver installed on this machine\n";return; }
+    // An input device apart from the output one: refused by ASIO, which opens a driver's inputs and
+    // outputs together; on macOS, an input device absent is a device missing.
+    auto apart=absent;apart["driver"]=drivers.at(0).at("name");apart["inputDevice"]="Namplivi: no such input";
+#ifdef __APPLE__
+    check(refused(apart)==missing,"an absent input device is a device missing");
+    bool recordsOnly=false;
+#else
+    check(refused(apart)=="An ASIO driver is its own input.","an ASIO driver opens no other input");
+#endif
     for(const auto& driver:drivers) {
         const auto name=driver.at("name").get<std::string>(),failure=driver.at("error").get<std::string>();
         check(!name.empty(),"an ASIO driver has a name");
+#ifdef __APPLE__
+        check(name.rfind("_JucePrivateAggregateDevice_",0)!=0,"JUCE's private aggregate is no device of the list");
+        // A device that only records is listed for its inputs, read without opening it: a device
+        // created with an input asks the user for the microphone, and this list asks nothing.
+        if(failure.empty() && driver.at("outputs").empty()) {
+            check(!driver.at("inputs").empty(),"a device that only records lists its inputs");
+            recordsOnly=true;continue;
+        }
+#endif
         std::cout<<"ASIO driver="<<name<<" inputs="<<driver.at("inputs").size()<<" outputs="<<driver.at("outputs").size()
                  <<" rates="<<driver.at("sampleRates").dump()<<" sizes="<<driver.at("bufferSizes").size()
                  <<" currentRate="<<driver.at("currentRate")<<" preferred="<<driver.at("preferredFrames")<<" error="<<failure<<"\n";
@@ -398,6 +429,9 @@ void driverTests() {
         check(!driver.at("outputs").empty() && !driver.at("sampleRates").empty() && !driver.at("bufferSizes").empty(),"a loaded driver's lists");
         check(driver.at("currentRate").get<double>()>0 && driver.at("preferredFrames").get<int>()>0,"a loaded driver's own settings");
     }
+#ifdef __APPLE__
+    std::cout<<"LISTING a device that only records: "<<(recordsOnly ? "listed" : "none on this machine")<<"\n";
+#endif
 }
 // Two handles list the ASIO drivers at once, on two threads, each load starting with the other's:
 // each list is the one a handle makes alone. A driver may keep state for the whole process, and

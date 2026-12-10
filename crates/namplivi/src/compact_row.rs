@@ -502,12 +502,20 @@ impl CompactRow {
                 Some(Outcome::AtAnEnd | Outcome::Unchanged) | None => {}
             }
         });
+        let me = self.me.clone();
+        self.row.on_set_focus(move |event| {
+            event.skip(true);
+            if let Some(row) = me.upgrade() {
+                row.reader.focus_changed(true);
+            }
+        });
         // The focus leaving the row for another control than the field: the closed field is
         // greyed, the reader's focus already elsewhere.
         let me = self.me.clone();
         self.row.on_kill_focus(move |event| {
             event.skip(true);
             if let Some(row) = me.upgrade() {
+                row.reader.focus_changed(false);
                 row.grey_field();
             }
         });
@@ -628,5 +636,132 @@ impl crate::relabel::Relabel for CompactRow {
             crate::relabel::relabel_control(&self.typing_label, &descriptor.label());
         }
         self.update_reader();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use accesskit::Toggled;
+    use namplivi_core::chain::Processor;
+    use namplivi_core::text::with_locale;
+
+    /// Each node of `update` but the root, in the root's order: its role, its name, then its value
+    /// or its state as the reader reads it.
+    fn read(update: &TreeUpdate) -> Vec<(Role, String, String)> {
+        let node = |id: NodeId| &update.nodes.iter().find(|(n, _)| *n == id).unwrap().1;
+        node(ROOT)
+            .children()
+            .iter()
+            .map(|&id| {
+                let node = node(id);
+                let state = match node.toggled() {
+                    Some(Toggled::True) => "checked".to_string(),
+                    Some(_) => "unchecked".to_string(),
+                    None => node.value().unwrap_or_default().to_string(),
+                };
+                (
+                    node.role(),
+                    node.label().unwrap_or_default().to_string(),
+                    state,
+                )
+            })
+            .collect()
+    }
+
+    fn reads(expected: &[(Role, &str, &str)]) -> Vec<(Role, String, String)> {
+        expected
+            .iter()
+            .map(|(role, name, state)| (*role, name.to_string(), state.to_string()))
+            .collect()
+    }
+
+    /// The reader's focus: the label of the node `update` puts it on.
+    fn focused(update: &TreeUpdate) -> Option<String> {
+        let (_, node) = update.nodes.iter().find(|(id, _)| *id == update.focus)?;
+        node.label().map(str::to_string)
+    }
+
+    /// A NAM block's equalizer bands are sliders read with their names and values, among its
+    /// knobs, and its output mode a list read with its choice; the first tree is a full one, its
+    /// root a container that names nothing, the reader's focus on the first setting.
+    #[test]
+    fn a_nam_blocks_bands_are_sliders_with_their_names_and_values() {
+        with_locale("fr", || {
+            let row = CompactSettings::of(&Element::block("amp")).unwrap();
+            let update = tree(Some(&row), true);
+            assert_eq!(
+                read(&update),
+                reads(&[
+                    (Role::Slider, "Gain d’entrée", "0 dB"),
+                    (Role::Slider, "Volume de sortie", "0 dB"),
+                    (Role::Slider, "Basses", "5"),
+                    (Role::Slider, "Médiums", "5"),
+                    (Role::Slider, "Aigus", "5"),
+                    (Role::ComboBox, "Mode de sortie NAM", "Brut"),
+                ])
+            );
+            assert_eq!(update.tree.as_ref().map(|t| t.root), Some(ROOT));
+            let root = &update.nodes.iter().find(|(id, _)| *id == ROOT).unwrap().1;
+            assert_eq!(root.role(), Role::GenericContainer);
+            assert_eq!(root.label(), None);
+            assert_eq!(focused(&update).as_deref(), Some("Gain d’entrée"));
+        });
+    }
+
+    /// A band changed by a key: the next update gives its new value, on the same node, the
+    /// reader's focus kept on it, and no new tree, so that the reader hears the value alone.
+    #[test]
+    fn a_band_changed_by_a_key_comes_back_with_its_new_value_under_the_same_focus() {
+        with_locale("fr", || {
+            let mut block = Element::block("amp");
+            let mut row = CompactSettings::of(&block).unwrap();
+            row.press(Key::Right);
+            row.press(Key::Right);
+            let before = tree(Some(&row), false);
+            let Outcome::Changed { descriptor, value } = row.press(Key::Up) else {
+                panic!("Up raises the bass");
+            };
+            block.parameters.set(descriptor, value);
+            row.refresh(&block);
+            let after = tree(Some(&row), false);
+            assert!(after.tree.is_none());
+            assert_eq!(after.focus, before.focus);
+            assert_eq!(focused(&after).as_deref(), Some("Basses"));
+            assert_eq!(
+                read(&after)[2],
+                reads(&[(Role::Slider, "Basses", "5,1")])[0]
+            );
+            assert_eq!(read(&after).len(), 6);
+        });
+    }
+
+    /// Each kind of setting has its role: a lane's polarity is a check box read with its state, a
+    /// delay's mode a list read with its choice.
+    #[test]
+    fn a_box_is_read_with_its_state_and_a_list_with_its_choice() {
+        with_locale("fr", || {
+            let lane = Element::lane("A", vec![]);
+            let lane = read(&tree(CompactSettings::of(&lane).as_ref(), true));
+            assert!(
+                lane.contains(&reads(&[(Role::CheckBox, "Inverser la polarité", "unchecked")])[0]),
+                "{lane:?}"
+            );
+            let delay = Element::block_of(Processor::Delay, "d");
+            let delay = read(&tree(CompactSettings::of(&delay).as_ref(), true));
+            assert!(
+                delay.contains(&reads(&[(Role::ComboBox, "Mode", "Normal")])[0]),
+                "{delay:?}"
+            );
+        });
+    }
+
+    /// A selection without settings leaves the root alone, with the focus.
+    #[test]
+    fn without_settings_the_root_is_alone_and_has_the_focus() {
+        let update = tree(None, false);
+        assert_eq!(update.nodes.len(), 1);
+        assert_eq!(update.focus, ROOT);
+        assert!(read(&update).is_empty());
     }
 }

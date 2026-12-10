@@ -12,11 +12,12 @@ use std::time::{Duration, Instant};
 
 use namplivi_core::about;
 use namplivi_core::announcements::{
-    Announcement, AnnouncementPolicy, Event, EventKey, Priority, SpeechGate, Verbosity, due,
+    Announcement, AnnouncementPolicy, Event, EventKey, Priority, QuietKey, SpeechGate, Verbosity,
+    due,
 };
 use namplivi_core::audio::{
-    AudioConfiguration, Outcome, Request, Say, State, Transport, Work, absent_driver_text,
-    driver_reset_text,
+    AudioConfiguration, ChordEffect, Outcome, Registration, Request, Say, State, Transport, Work,
+    absent_driver_text, driver_reset_text, system_chord_effect,
 };
 use namplivi_core::availability::{Hindrance, Situation};
 use namplivi_core::block_types::{addable, added_processor, proposed_name};
@@ -24,13 +25,14 @@ use namplivi_core::chain::{Chain, NameError, Processor};
 use namplivi_core::channel;
 use namplivi_core::chord::{Chord, Key};
 use namplivi_core::commands::{
-    Command, CommandId, Menu as MenuId, MenuEntry, MenuKind, Registry, Scope,
+    Command, CommandId, Menu as MenuId, MenuEntry, MenuKind, Registry, Role, Scope,
 };
 use namplivi_core::emergency::{EmergencyMute, Press};
 use namplivi_core::features::Features;
 use namplivi_core::help::{HelpPress, HelpPresses, block_help, help_text};
 use namplivi_core::impulse::{self, ImpulseResponseAsset};
 use namplivi_core::journal::{self, entry_text, technical_text};
+use namplivi_core::key_fate::{self, Fate, Focus, Place};
 use namplivi_core::log::LogKind;
 use namplivi_core::manual;
 use namplivi_core::meter::{Accepted, AudioStatus, Context, Meter, Notice};
@@ -40,6 +42,7 @@ use namplivi_core::model::{
 };
 use namplivi_core::palette::{self, Target};
 use namplivi_core::parameters;
+use namplivi_core::platform::Platform;
 use namplivi_core::preview::Choices;
 use namplivi_core::session::{ParameterAddress, Session};
 use namplivi_core::settings::{NotSaved, Settings};
@@ -47,10 +50,9 @@ use namplivi_core::state_package::InputMode;
 use namplivi_core::tabs::{InstanceId, TabKind, project_name, window_title};
 use namplivi_core::text::t;
 use namplivi_core::text::{
-    LanguageInfo, command_help, command_label, fill, language_name, languages, menu_label,
-    menu_title, plain, submenu_title,
+    LanguageInfo, command_help, command_label, fill, language_name, languages, menu_title, plain,
+    submenu_title,
 };
-use wx_utils::global_hotkeys::GlobalHotkeys;
 use wxdragon::prelude::*;
 use wxdragon::timer::Timer;
 
@@ -96,17 +98,6 @@ const SHUTDOWN_LIMIT: Duration = Duration::from_secs(3);
 const FIRST_COMMAND_ID: i32 = ID_HIGHEST + 1;
 /// The chain's height in pixels, whatever the settings pane below it takes.
 const TREE_MIN_HEIGHT: i32 = 150;
-/// The keys a text field moves its caret and selection with, alone or with Ctrl and Shift.
-const EDITING_KEYS: [Key; 8] = [
-    Key::Left,
-    Key::Right,
-    Key::Up,
-    Key::Down,
-    Key::Home,
-    Key::End,
-    Key::PageUp,
-    Key::PageDown,
-];
 
 pub struct MainWindow {
     frame: Frame,
@@ -184,7 +175,7 @@ pub struct MainWindow {
     /// The user's documents, where the user's folders are by default (`folders`).
     documents: PathBuf,
     /// The chords registered with the system; dropping them gives them back.
-    system_chords: RefCell<Option<GlobalHotkeys>>,
+    system_chords: RefCell<Option<platform::SystemChords>>,
     /// Runs the chords of the commands outside the menu bar, the tabs', from any control.
     key_watch: RefCell<Option<platform::KeyWatch>>,
     /// The presses of F1, to tell a second press from a first.
@@ -441,7 +432,7 @@ pub struct Startup {
 impl MainWindow {
     pub fn open(startup: Startup) -> Rc<MainWindow> {
         let languages = languages();
-        let registry = Registry::standard(languages.len());
+        let registry = Registry::standard(languages.len(), platform::current());
         let frame = Frame::builder()
             .with_title(&window_title(&project_name(None)))
             // The tab strip takes the height of one row of the tree: the window gives it back.
@@ -508,18 +499,24 @@ impl MainWindow {
         });
         let (remote_sender, remote_events) = std::sync::mpsc::channel();
         // The machine's, kept in the settings. A first launch takes the first ASIO driver the
-        // system lists. Only the registry is read: no driver is loaded, nothing opens here. F5
-        // opens the device, and says then whether it is absent.
-        let mut asio_drivers = None;
+        // system lists, or on macOS the first device that records and one that plays. Only the
+        // system's lists are read: no driver is loaded, nothing opens here. F5 opens the device,
+        // and says then whether it is absent.
+        let mut listed = None;
         let mut installed = || {
-            asio_drivers
-                .get_or_insert_with(platform::asio_drivers)
+            listed
+                .get_or_insert_with(|| (platform::asio_drivers(), platform::recording_devices()))
                 .clone()
         };
-        let audio = AudioConfiguration::from_settings(&startup.settings)
-            .unwrap_or_else(|| AudioConfiguration::first_launch(&installed()));
-        let absent_driver = (audio.has_driver() && !installed().contains(&audio.driver))
-            .then(|| audio.driver.clone());
+        let audio = AudioConfiguration::from_settings(&startup.settings, platform::current())
+            .unwrap_or_else(|| {
+                let (outputs, inputs) = installed();
+                AudioConfiguration::first_launch(&outputs, &inputs)
+            });
+        let absent_driver = {
+            let (outputs, inputs) = installed();
+            audio.absent_device(&outputs, &inputs).map(str::to_string)
+        };
         let window = Rc::new(MainWindow {
             frame,
             language: RefCell::new(startup.language),
@@ -586,45 +583,37 @@ impl MainWindow {
         let registry = window.registry.clone();
         let frame_root = frame.get_handle() as usize;
         *window.key_watch.borrow_mut() = platform::KeyWatch::install(move |chord, root| {
-            // F1 in the main window, or in one of the windows that has a help.
-            if chord == help::F1 {
-                if root != frame_root && !crate::help_keys::has(root) {
-                    return KeyFate::Pass;
-                }
-                let at = Instant::now();
-                call_after(Box::new(move || {
-                    crate::with_window(|w| w.help_key(root, at));
-                }));
-                wake_up_idle();
-                return KeyFate::Taken;
-            }
-            if root != frame_root {
-                return KeyFate::Pass;
-            }
-            // A chain chord made of a key a field edits with stays the field's.
-            if let Some(command) = registry.find_chord(chord)
-                && command.menu.is_some()
-                && EDITING_KEYS.contains(&chord.key)
-                && crate::with_window(|w| w.typing_takes(command.id)).unwrap_or(false)
-            {
-                return KeyFate::ToControl;
-            }
-            let Some(command) = registry
-                .unlisted_chord(chord)
-                .filter(|c| c.scope == Scope::Everywhere)
-            else {
-                return KeyFate::Pass;
+            let place = if root == frame_root {
+                Place::Main(crate::with_window(|w| w.key_focus()).unwrap_or(Focus::Elsewhere))
+            } else if crate::help_keys::has(root) {
+                Place::WithHelp
+            } else {
+                Place::Other
             };
-            // Run once the key's message is done with, as a menu accelerator's command is.
-            let id = command.id;
-            call_after(Box::new(move || {
-                crate::with_window(|w| w.run(id));
-            }));
-            wake_up_idle();
-            KeyFate::Taken
+            let fate = key_fate::fate(&registry, chord, place);
+            match fate {
+                Fate::Pass => KeyFate::Pass,
+                Fate::ToControl => KeyFate::ToControl,
+                Fate::Help => {
+                    let at = Instant::now();
+                    call_after(Box::new(move || {
+                        crate::with_window(|w| w.help_key(root, at));
+                    }));
+                    wake_up_idle();
+                    KeyFate::Taken
+                }
+                // Run once the key's message is done with, as a menu accelerator's command is.
+                Fate::Run(id) => {
+                    call_after(Box::new(move || {
+                        crate::with_window(|w| w.run(id));
+                    }));
+                    wake_up_idle();
+                    KeyFate::Taken
+                }
+            }
         });
         if let Some(name) = absent_driver {
-            window.journal(&absent_driver_text(&name));
+            window.journal(&absent_driver_text(&name, platform::current()));
         }
 
         let w = window.clone();
@@ -772,9 +761,7 @@ impl MainWindow {
         page.chain.tree.on_key_down(move |event| {
             if let WindowEventData::Keyboard(key) = &event {
                 let key = &key.event;
-                let chord = key.get_key_code().and_then(|code| {
-                    chord_of(code, key.control_down(), key.alt_down(), key.shift_down())
-                });
+                let chord = chord_of(key);
                 let command = chord
                     .and_then(|chord| w.registry.unlisted_chord(chord))
                     .filter(|c| c.scope == Scope::Chain)
@@ -782,6 +769,19 @@ impl MainWindow {
                 if let Some(id) = command {
                     event.skip(false);
                     w.run(id);
+                    return;
+                }
+                // On a Mac the tree is wxWidgets' own, which wants every key, Tab included, and
+                // never passes it on: Tab and Shift+Tab move the focus as anywhere else.
+                if cfg!(target_os = "macos")
+                    && let Some(chord) = chord.filter(|c| c.key == Key::Tab)
+                    && !chord.ctrl
+                    && !chord.mac_control
+                    && !chord.alt
+                {
+                    event.skip(false);
+                    let tree = w.page().chain.tree;
+                    tree.navigate(!chord.shift);
                 }
             }
         });
@@ -997,32 +997,36 @@ impl MainWindow {
     /// that could not be registered is said and logged.
     pub fn register_system_chords(&self, post: impl Fn(CommandId) + Send + 'static) {
         let chords: Vec<(Chord, CommandId)> = self.registry.system_chords().collect();
+        let platform = self.registry.platform();
+        if self.no_system_shortcut {
+            if let Some(&(chord, _)) = chords.first() {
+                self.follow_registration(chord, Registration::NotAsked, platform);
+            }
+            return;
+        }
         if chords.is_empty() {
             return;
         }
-        if self.no_system_shortcut {
-            self.journal(&fill(
-                &t("System mute shortcut: {0}."),
-                &["--no-system-shortcut"],
-            ));
-            return;
-        }
-        let bindings = chords
-            .iter()
-            .map(|&(chord, id)| (key_chord(chord), id))
-            .collect();
-        let (registered, failed) = GlobalHotkeys::register(bindings, post);
+        let (registered, failed) = platform::register_system_chords(chords.clone(), post);
         *self.system_chords.borrow_mut() = registered;
-        for &(chord, _) in &chords {
-            if failed.contains(&key_chord(chord)) {
+        for (chord, _) in chords {
+            let registration = if failed.contains(&chord) {
                 app_log::write(
                     LogKind::Error,
                     &format!("system chord {} not registered", chord.accelerator()),
                 );
-                self.say(Say::ShortcutUnavailable(chord.written()));
+                Registration::Failed
             } else {
-                self.journal(&fill(&t("System mute shortcut: {0}."), &[&chord.written()]));
-            }
+                Registration::Registered
+            };
+            self.follow_registration(chord, registration, platform);
+        }
+    }
+
+    fn follow_registration(&self, chord: Chord, registration: Registration, platform: Platform) {
+        match system_chord_effect(chord, registration, platform) {
+            ChordEffect::Journal(line) => self.journal(&line),
+            ChordEffect::Say(say) => self.say(say),
         }
     }
 
@@ -1147,7 +1151,11 @@ impl MainWindow {
         {
             app_log::write(LogKind::Error, &format!("audio: {error}"));
         }
-        self.announce(say.announcement(), &say.text(), say.priority());
+        self.announce(
+            say.announcement(),
+            &say.text(platform::current()),
+            say.priority(),
+        );
     }
 
     /// The engine, loaded with its worker on first use, on the worker's thread: JUCE takes it
@@ -1382,7 +1390,7 @@ impl MainWindow {
             if changed {
                 self.say(Say::DriverSettings { rate, frames });
             } else {
-                self.journal(&driver_reset_text());
+                self.journal(&driver_reset_text(platform::current()));
             }
             let outcome = self.transport.borrow_mut().device_restarted(restart.replan);
             self.follow(outcome);
@@ -1911,21 +1919,25 @@ impl MainWindow {
             && command
                 .chord
                 .into_iter()
-                .chain(command.alias)
+                .chain(command.aliases.iter().copied())
                 .any(platform::chord_held)
     }
 
     /// Whether a setting of the pane has the focus and keeps `id`'s chord from the chain: Ctrl+Z
     /// and Ctrl+Y still undo a parameter's step there while no text is typed.
     fn typing_takes(&self, id: CommandId) -> bool {
-        if !self.page().settings().setting_has_focus()
-            || self.registry.get(id).scope == Scope::Everywhere
-        {
-            return false;
+        key_fate::typing_takes(&self.registry, id, self.key_focus())
+    }
+
+    /// What has the focus in the window, as the fate of a key depends on it.
+    fn key_focus(&self) -> Focus {
+        if self.page().settings().setting_has_focus() {
+            Focus::Setting {
+                drafting: self.page().pane.drafting(),
+            }
+        } else {
+            Focus::Elsewhere
         }
-        let parameter_step =
-            matches!(id, CommandId::Undo | CommandId::Redo) && !self.page().pane.drafting();
-        !parameter_step
     }
 
     /// Accepts the text typed in the focused setting, if any: `false` when it is refused.
@@ -2397,7 +2409,7 @@ impl MainWindow {
         let opened = self
             .log_path
             .as_deref()
-            .is_some_and(platform::show_in_explorer);
+            .is_some_and(platform::show_in_file_manager);
         if !opened {
             app_log::write(
                 LogKind::Error,
@@ -2414,7 +2426,7 @@ impl MainWindow {
             None => Err(t("Namplivi has no data folder.")),
             Some(folder) => {
                 let path = folder.join(manual::file_name(&language));
-                std::fs::write(&path, manual::page(&language))
+                std::fs::write(&path, manual::page(&language, self.registry.platform()))
                     .map_err(|e| e.to_string())
                     .and_then(|()| {
                         if platform::open_in_browser(&path.display().to_string()) {
@@ -2437,7 +2449,7 @@ impl MainWindow {
 
     /// Help > About: a read-only text the reading keys work in, closed by Escape.
     fn show_about(&self) {
-        let body = about::about_text();
+        let body = about::about_text(platform::current());
         self.modal(|| {
             show_text(
                 &self.frame,
@@ -2600,7 +2612,10 @@ impl MainWindow {
         // `now` this pulse hands over with would be younger than zero, which the policy's
         // subtractions do not survive.
         let now = self.now();
-        let control_down = get_key_state(WXK_CONTROL);
+        let control_down = get_key_state(match SpeechGate::quiet_key(platform::current()) {
+            QuietKey::Ctrl => WXK_CONTROL,
+            QuietKey::MacControl => WXK_RAW_CONTROL,
+        });
         // The meter's and the Journal's windows leave the main one usable: what is said is heard
         // from them too.
         let available = (self.active.get() || self.meter_active.get() || self.journal_active.get())
@@ -2657,19 +2672,32 @@ impl MainWindow {
 
 /// Under which key a refusal is announced.
 /// The chord as wx-utils takes it: the modifiers and the key's English name.
-fn key_chord(chord: Chord) -> key_chord::KeyChord {
-    let accelerator = chord.accelerator();
-    let key = accelerator.rsplit('+').next().unwrap_or_default();
-    key_chord::KeyChord::new(chord.ctrl, chord.alt, chord.shift, key)
-}
+/// wxWidgets' `wxID_PREFERENCES`, which wxdragon does not name.
+const ID_PREFERENCES: i32 = 5022;
 
+/// The menu id of `id`: its place in the registry, or on a Mac the stock id of its role, by which
+/// wxWidgets moves the item to the application menu and sends it the system's own item.
 fn menu_id(registry: &Registry, id: CommandId) -> i32 {
-    FIRST_COMMAND_ID + i32::try_from(registry.index_of(id)).expect("few commands")
+    match registry.app_menu_role(id) {
+        Some(Role::About) => ID_ABOUT,
+        Some(Role::Preferences) => ID_PREFERENCES,
+        Some(Role::Quit) => ID_EXIT,
+        None => FIRST_COMMAND_ID + i32::try_from(registry.index_of(id)).expect("few commands"),
+    }
 }
 
 fn command_for_menu_id(registry: &Registry, menu_id: i32) -> Option<CommandId> {
+    let by_role = registry.commands().iter().find(|c| {
+        registry.app_menu_role(c.id).is_some() && self::menu_id(registry, c.id) == menu_id
+    });
+    if let Some(command) = by_role {
+        return Some(command.id);
+    }
     let index = usize::try_from(menu_id.checked_sub(FIRST_COMMAND_ID)?).ok()?;
-    registry.at(index).map(|c| c.id)
+    registry
+        .at(index)
+        .filter(|c| registry.app_menu_role(c.id).is_none())
+        .map(|c| c.id)
 }
 
 /// How a chosen block is added: in series or in parallel.
@@ -2785,8 +2813,8 @@ fn append_command(
     let id = menu_id(registry, command.id);
     menu.append(
         id,
-        &menu_text(&menu_label(command.id), command),
-        &command_help(command.id),
+        &menu_text(&registry.menu_label(command.id), command),
+        &command_help(command.id, registry.platform()),
         kind,
     );
     if let Some(situation) = situation {
@@ -2839,10 +2867,7 @@ pub fn answer_emergency_mute(dialog: &Dialog) {
         let mut handled = false;
         if let WindowEventData::Keyboard(key) = &event {
             let key = &key.event;
-            let chord = key.get_key_code().and_then(|code| {
-                chord_of(code, key.control_down(), key.alt_down(), key.shift_down())
-            });
-            if let Some(chord) = chord {
+            if let Some(chord) = chord_of(key) {
                 handled = answer_audio_chord(chord);
             }
         }
@@ -2857,22 +2882,33 @@ pub fn answer_audio_chord(chord: Chord) -> bool {
     crate::with_window(|w| w.answer_in_dialog(chord)).unwrap_or(false)
 }
 
-/// The chord of a key pressed with its modifiers, for Space, Delete, Enter, a letter, a digit
-/// or F1 to F24; `None` for any other key.
-pub(crate) fn chord_of(code: i32, ctrl: bool, alt: bool, shift: bool) -> Option<Chord> {
-    let key = match code {
+/// The chord of a key event, for Space, Delete, Backspace (the Mac's Delete), Enter, Tab, a
+/// letter, a digit, a printable sign or F1 to F24; `None` for any other key. On a Mac, Ctrl is
+/// Command and the Control key is read from the system's own flags.
+pub(crate) fn chord_of(key: &KeyEventData) -> Option<Chord> {
+    let code = key.get_key_code()?;
+    let key_of = match code {
         WXK_SPACE => Key::Space,
         WXK_DELETE => Key::Delete,
+        WXK_BACK => Key::Back,
         WXK_RETURN => Key::Enter,
+        WXK_TAB => Key::Tab,
         c @ (0x30..=0x39 | 0x41..=0x5A) => Key::Char(char::from_u32(c as u32)?),
         c if (WXK_F1..=WXK_F24).contains(&c) => Key::F(u8::try_from(c - WXK_F1 + 1).ok()?),
-        _ => return None,
+        c => {
+            let sign = char::from_u32(u32::try_from(c).ok()?)?;
+            if !sign.is_ascii_punctuation() || sign == '+' {
+                return None;
+            }
+            Key::Char(sign)
+        }
     };
     Some(Chord {
-        ctrl,
-        alt,
-        shift,
-        key,
+        ctrl: key.control_down(),
+        mac_control: platform::mac_control_down(key.get_raw_key_flags()),
+        alt: key.alt_down(),
+        shift: key.shift_down(),
+        key: key_of,
     })
 }
 
@@ -2932,6 +2968,7 @@ pub(crate) fn show_text(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use namplivi_core::text::menu_label;
 
     use namplivi_core::text::with_locale;
 
@@ -2965,7 +3002,7 @@ mod tests {
 
     #[test]
     fn alt_letters_are_unique_within_each_menu_in_every_language() {
-        let registry = Registry::standard(languages().len());
+        let registry = Registry::standard(languages().len(), Platform::Windows);
         for language in languages() {
             with_locale(&language.code, || {
                 for menu in MenuId::ALL {
@@ -3005,7 +3042,7 @@ mod tests {
 
     #[test]
     fn the_context_menus_submenus_have_unique_letters_in_every_language() {
-        let registry = Registry::standard(languages().len());
+        let registry = Registry::standard(languages().len(), Platform::Windows);
         for language in languages() {
             with_locale(&language.code, || {
                 let titles: Vec<String> = registry
@@ -3037,7 +3074,7 @@ mod tests {
 
     #[test]
     fn menu_ids_map_back_to_their_commands() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         for command in registry.commands() {
             assert_eq!(
                 command_for_menu_id(&registry, menu_id(&registry, command.id)),
@@ -3046,5 +3083,27 @@ mod tests {
         }
         assert_eq!(command_for_menu_id(&registry, ID_HIGHEST), None);
         assert_eq!(command_for_menu_id(&registry, FIRST_COMMAND_ID + 100), None);
+    }
+
+    #[test]
+    fn on_a_mac_about_settings_and_quit_take_the_stock_ids_of_the_application_menu() {
+        let registry = Registry::standard(2, Platform::Mac);
+        for (id, stock) in [
+            (CommandId::About, ID_ABOUT),
+            (CommandId::AudioSettings, ID_PREFERENCES),
+            (CommandId::Exit, ID_EXIT),
+        ] {
+            assert_eq!(menu_id(&registry, id), stock, "{id:?}");
+            assert_eq!(command_for_menu_id(&registry, stock), Some(id));
+        }
+        for command in registry.commands() {
+            assert_eq!(
+                command_for_menu_id(&registry, menu_id(&registry, command.id)),
+                Some(command.id)
+            );
+        }
+        let windows = Registry::standard(2, Platform::Windows);
+        assert_eq!(command_for_menu_id(&windows, ID_EXIT), None);
+        assert_ne!(menu_id(&windows, CommandId::Exit), ID_EXIT);
     }
 }

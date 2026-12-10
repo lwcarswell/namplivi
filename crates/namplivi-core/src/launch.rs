@@ -2,6 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::platform::Platform;
+
 /// The value that follows `name` in `args`, as in `--data-dir <folder>`; `None` when `name` is
 /// absent or last.
 fn option_value<'a, S: AsRef<str>>(args: &'a [S], name: &str) -> Option<&'a str> {
@@ -85,10 +87,15 @@ pub const QUIT_KEPT: i32 = 3;
 pub const REFUSED_WITHOUT_AVX2: i32 = 4;
 
 /// Whether this run is refused for want of AVX2, which every C++ part of the engine is compiled
-/// for: `detected`, the processor's own answer, or `--pretend-no-avx2` in `args`, with which a
-/// test stands in for a processor without it. Absent from the menus and the help.
-pub fn lacks_avx2<S: AsRef<str>>(args: &[S], detected: bool) -> bool {
-    !detected || args.iter().any(|a| a.as_ref() == "--pretend-no-avx2")
+/// for under Windows: `detected`, the processor's own answer, or `--pretend-no-avx2` in `args`,
+/// with which a test stands in for a processor without it, on either system. Absent from the
+/// menus and the help. The Mac's engine needs no AVX2: there, only the stand-in refuses.
+pub fn lacks_avx2<S: AsRef<str>>(platform: Platform, args: &[S], detected: bool) -> bool {
+    let pretended = args.iter().any(|a| a.as_ref() == "--pretend-no-avx2");
+    match platform {
+        Platform::Windows => !detected || pretended,
+        Platform::Mac => pretended,
+    }
 }
 
 /// The refusal of a processor without AVX2, the same in the installer's own texts.
@@ -205,6 +212,22 @@ pub fn refresh_name(session: &str) -> String {
 mod tests {
     use super::*;
     use std::path::Path;
+
+    #[test]
+    fn windows_refuses_a_processor_without_avx2_and_the_mac_does_not() {
+        let plain = ["namplivi"];
+        assert!(lacks_avx2(Platform::Windows, &plain, false));
+        assert!(!lacks_avx2(Platform::Windows, &plain, true));
+        assert!(!lacks_avx2(Platform::Mac, &plain, false));
+        assert!(!lacks_avx2(Platform::Mac, &plain, true));
+    }
+
+    #[test]
+    fn the_test_stand_in_for_a_processor_without_avx2_refuses_on_both_systems() {
+        let pretend = ["namplivi", "--pretend-no-avx2"];
+        assert!(lacks_avx2(Platform::Windows, &pretend, true));
+        assert!(lacks_avx2(Platform::Mac, &pretend, true));
+    }
 
     #[test]
     fn the_settings_and_the_log_are_in_the_users_data_folder_unless_the_run_names_another() {

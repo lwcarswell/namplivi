@@ -5,11 +5,20 @@
 
 use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
-use crate::commands::{Command, Menu, Registry};
+use crate::commands::{Command, CommandId, Menu, Registry};
+use crate::platform::Platform;
 use crate::text::{command_label, fill, languages, menu_title, plain, t};
 
-/// Where the table of the shortcuts goes in a manual's source.
+/// Where the table of the shortcuts goes in a manual's source: the keys of the page's system.
 const SHORTCUTS: &str = "<!-- shortcuts -->";
+
+/// Where the table of the Mac's shortcuts goes, on every page: the published manual names the keys
+/// of Windows everywhere else.
+const MAC_SHORTCUTS: &str = "<!-- shortcuts-mac -->";
+
+/// Where a sentence of the Mac's chapters names the chord of the audio configuration: written
+/// from the registry, as the application writes it on a Mac.
+const MAC_SETTINGS_CHORD: &str = "<!-- settings-chord-mac -->";
 
 /// Each language's source, by the code `text::languages` gives it.
 const SOURCES: [(&str, &str); 7] = [
@@ -63,7 +72,7 @@ pub fn index() -> String {
 
 /// The manual in the language `code`, a whole HTML page. Its shortcut table is read in the
 /// interface's language: the caller has switched the interface to `code` first.
-pub fn page(code: &str) -> String {
+pub fn page(code: &str, platform: Platform) -> String {
     let code = code_for(code);
     let source = SOURCES
         .iter()
@@ -85,14 +94,15 @@ pub fn page(code: &str) -> String {
          table{border-collapse:collapse}th,td{border:1px solid;padding:.25em .5em;text-align:left}</style>\n",
     );
     html.push_str("</head>\n<body>\n<main>\n");
-    body(source, &mut html);
+    body(source, platform, &mut html);
     html.push_str("</main>\n</body>\n</html>\n");
     html
 }
 
 /// The Markdown of `source` as HTML, written to `html`. Only what the manuals use: headings,
-/// paragraphs, lists, links, inline code, emphasis, and the shortcuts' place.
-fn body(source: &str, html: &mut String) {
+/// paragraphs, lists, links, inline code, emphasis, the shortcuts' places and the Mac's settings
+/// chord.
+fn body(source: &str, platform: Platform, html: &mut String) {
     for event in Parser::new_ext(source, Options::empty()) {
         match event {
             Event::Start(tag) => match tag {
@@ -127,7 +137,11 @@ fn body(source: &str, html: &mut String) {
             Event::Code(code) => html.push_str(&format!("<code>{}</code>", escape(&code))),
             Event::SoftBreak => html.push('\n'),
             Event::HardBreak => html.push_str("<br>\n"),
-            Event::Html(block) if block.trim() == SHORTCUTS => shortcuts(html),
+            Event::Html(block) if block.trim() == SHORTCUTS => shortcuts(platform, html),
+            Event::Html(block) if block.trim() == MAC_SHORTCUTS => shortcuts(Platform::Mac, html),
+            Event::InlineHtml(mark) if mark.trim() == MAC_SETTINGS_CHORD => {
+                html.push_str(&escape(&mac_settings_chord()));
+            }
             other => panic!("the manual uses {other:?}, which it does not write"),
         }
     }
@@ -146,8 +160,8 @@ fn heading(level: HeadingLevel) -> &'static str {
 
 /// The table of the shortcuts: one heading per menu of the menu bar, in its order, then the
 /// commands outside it; under each, every command that has a chord, with its chords.
-fn shortcuts(html: &mut String) {
-    let registry = Registry::standard(languages().len());
+fn shortcuts(platform: Platform, html: &mut String) {
+    let registry = Registry::standard(languages().len(), platform);
     let mut groups: Vec<(String, Vec<&Command>)> = Menu::ALL
         .iter()
         .map(|&menu| {
@@ -170,7 +184,12 @@ fn shortcuts(html: &mut String) {
     for (title, commands) in groups {
         let rows: Vec<(String, String)> = commands
             .into_iter()
-            .filter_map(|command| Some((label(&command_label(command.id)), chords(command)?)))
+            .filter_map(|command| {
+                Some((
+                    label(&command_label(command.id)),
+                    chords(command, platform)?,
+                ))
+            })
             .collect();
         if rows.is_empty() {
             continue;
@@ -192,21 +211,32 @@ fn shortcuts(html: &mut String) {
     }
 }
 
+/// The chord of the audio configuration on a Mac, in the interface's language.
+fn mac_settings_chord() -> String {
+    Registry::standard(languages().len(), Platform::Mac)
+        .get(CommandId::AudioSettings)
+        .chord
+        .expect("the audio configuration has a chord")
+        .written(Platform::Mac)
+}
+
 /// A command's chords as the table writes them, or `None` when it has none.
-fn chords(command: &Command) -> Option<String> {
-    let everywhere =
-        |chord: crate::chord::Chord| fill(&t("{0}, also outside the window"), &[&chord.written()]);
+fn chords(command: &Command, platform: Platform) -> Option<String> {
+    let everywhere = |chord: crate::chord::Chord| {
+        fill(
+            &t("{0}, also outside the window"),
+            &[&chord.written(platform)],
+        )
+    };
     let mut written: Vec<String> = Vec::new();
     if let Some(chord) = command.chord {
         written.push(if command.system == Some(chord) {
             everywhere(chord)
         } else {
-            chord.written()
+            chord.written(platform)
         });
     }
-    if let Some(alias) = command.alias {
-        written.push(alias.written());
-    }
+    written.extend(command.aliases.iter().map(|alias| alias.written(platform)));
     if let Some(system) = command.other_system_chord() {
         written.push(everywhere(system));
     }

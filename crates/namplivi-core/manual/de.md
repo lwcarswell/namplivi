@@ -331,6 +331,39 @@ Beim Start sucht Namplivi nach einer neueren Version und bietet sie Ihnen an, we
 
 Melden Sie ein Problem in den [Issues](https://github.com/thyhellcat/namplivi/issues) von Namplivi. Hängen Sie die Datei `namplivi.log` an: Hilfe, Protokollordner öffnen öffnet ihren Ordner, mit der Datei ausgewählt. Bevor Sie das Problem nachstellen, aktivieren Sie Hilfe, Detailliertes Protokoll: Die Datei sagt dann mehr.
 
+## Namplivi auf dem Mac
+
+Namplivi läuft auch unter macOS 11 oder neuer, auf einem Mac mit Apple-Silicon-Prozessor. Macs mit Intel-Prozessor werden nicht unterstützt. Der Ton läuft über Core Audio, die Sprache über VoiceOver.
+
+An anderen Stellen dieses Handbuchs sind die Tasten die von Windows. Auf dem Mac ersetzt Befehl die Strg-Taste und Wahl die Alt-Taste; wo Befehl eine Tastenkombination von macOS belegen würde, nimmt Namplivi die Taste Control. Das nächste Kapitel nennt die Tasten des Mac.
+
+### Die Audiokonfiguration auf dem Mac
+
+„Einstellungen…“ im Menü Namplivi öffnet die Audiokonfiguration, ebenso <!-- settings-chord-mac --> und F4:
+
+- Eingangsgerät: das Gerät, über das die Gitarre hereinkommt, zum Beispiel Ihr Audio-Interface. Die Liste zeigt nur die Geräte, die aufnehmen;
+- Ausgangsgerät: das Gerät, zu dem der Ton geht. Die Wahl des Eingangs stellt hier dasselbe Gerät ein, wenn es wiedergibt; Sie können danach ein anderes wählen;
+- Abtastrate in Hertz und Angeforderte Periode in Samples, wie unter Windows;
+- Eingangskanal, unter den Kanälen des Eingangsgeräts;
+- Linker Ausgangskanal und Rechter Ausgangskanal, unter den Kanälen des Ausgangsgeräts;
+- die Schaltflächen „Geräte aktualisieren“, „Übernehmen“ und „Abbrechen“.
+
+Ein anderes Ausgangsgerät als das Eingangsgerät fügt Latenz hinzu; Namplivi hält beide im Gleichschritt. Ein einziges Interface für Eingang und Ausgang gibt die kürzeste Latenz.
+
+Wenn Namplivi zum ersten Mal ein Eingangsgerät öffnet, fragt macOS nach dem Zugriff auf das Mikrofon. Erlauben Sie ihn: ohne diesen Zugriff kommt der Ton der Gitarre nicht an.
+
+### Die Funktionstasten
+
+Namplivi verwendet die Funktionstasten: F1 für die Hilfe, F2 zum Umbenennen, F4 für die Audiokonfiguration, F5 zum Starten des Tons. Auf den meisten Mac-Tastaturen stellen diese Tasten zuerst die Helligkeit, die Lautstärke oder die Wiedergabe ein. Halten Sie die Taste Fn, oder Globus, und drücken Sie F1, um F1 zu erhalten.
+
+Um Fn nicht mehr zu halten, öffnen Sie Systemeinstellungen, Tastatur, Tastaturkurzbefehle …, Funktionstasten, und schalten Sie „Die Tasten F1, F2 usw. als Standard-Funktionstasten verwenden“ ein. Fn gibt dann die Helligkeit und die Lautstärke.
+
+## Die Tastenkombinationen auf dem Mac
+
+Die Tasten des Mac, Menü für Menü:
+
+<!-- shortcuts-mac -->
+
 ## Die Tastenkombinationen
 
 <!-- shortcuts -->

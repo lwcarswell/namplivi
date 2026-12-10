@@ -6,8 +6,11 @@
 //! change of selection, chain or audio state is retired: its terminal result stays readable,
 //! marked historical, and never revives.
 
+use crate::audio::AudioConfiguration;
 use crate::chain::NodeId;
+use crate::dialog_keys::DialogKey;
 use crate::model::ModelAsset;
+use crate::platform::Platform;
 use crate::text::{fill, t};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +86,8 @@ pub enum SourceKind {
     /// The plugin's engine, in its host.
     Host,
     Asio,
+    /// The application's engine on macOS, which the engine reports as it reports ASIO.
+    CoreAudio,
 }
 
 impl SourceKind {
@@ -95,6 +100,14 @@ impl SourceKind {
         ]
         .get(usize::try_from(code).ok()?)
         .copied()
+    }
+
+    /// The source as `platform` has it: the engine's own device is Core Audio on macOS.
+    pub fn on(self, platform: Platform) -> SourceKind {
+        match (self, platform) {
+            (SourceKind::Asio, Platform::Mac) => SourceKind::CoreAudio,
+            (source, _) => source,
+        }
     }
 }
 
@@ -249,6 +262,7 @@ fn source_text(source: SourceKind) -> String {
         SourceKind::Offline => t("Offline rendering"),
         SourceKind::Host => t("Plugin host"),
         SourceKind::Asio => "ASIO".into(),
+        SourceKind::CoreAudio => "Core Audio".into(),
     }
 }
 
@@ -285,9 +299,13 @@ pub fn result_help() -> String {
     )
 }
 
-pub fn window_help() -> String {
-    t(
-        "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and Shift+Tab move through controls. F1 explains the values. The measurement never adjusts gain automatically.",
+/// The window's keys and what it does, the chords those of `platform`.
+pub fn window_help(platform: Platform) -> String {
+    fill(
+        &t(
+            "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and {0} move through controls. F1 explains the values. The measurement never adjusts gain automatically.",
+        ),
+        &[&DialogKey::PreviousControl.written(platform)],
     )
 }
 
@@ -637,8 +655,9 @@ impl Meter {
         Some(request.id)
     }
 
-    /// The window's text: what it says now, the result if there is one, then its keys.
-    pub fn text(&self) -> String {
+    /// The window's text: what it says now, the result if there is one, then its keys, those of
+    /// `platform`.
+    pub fn text(&self, platform: Platform) -> String {
         let mut parts = Vec::new();
         if let Some(notice) = &self.notice {
             parts.push(notice.text());
@@ -656,7 +675,7 @@ impl Meter {
                 parts.push(format(snapshot));
             }
         }
-        parts.push(window_help());
+        parts.push(window_help(platform));
         join(parts)
     }
 }
@@ -724,8 +743,16 @@ fn state_line(sounding: bool) -> String {
     )
 }
 
-fn driver_line(name: &str) -> String {
-    fill(&t("Driver: {0}, {1}."), &["ASIO", name])
+/// The devices configured: the ASIO driver on Windows, the input and output devices on macOS.
+fn driver_line(configured: &AudioConfiguration, platform: Platform) -> String {
+    match (platform, &configured.input_device) {
+        (Platform::Windows, _) => fill(&t("Driver: {0}, {1}."), &["ASIO", &configured.driver]),
+        (Platform::Mac, None) => fill(&t("Device: {0}."), &[&configured.driver]),
+        (Platform::Mac, Some(input)) => fill(
+            &t("Input device: {0}. Output device: {1}."),
+            &[input, &configured.driver],
+        ),
+    }
 }
 
 fn boundary_line(s: &AudioStatus) -> String {
@@ -744,12 +771,17 @@ fn boundary_line(s: &AudioStatus) -> String {
 
 /// The driver's latencies and the engine's whole delay, all in device samples, summed: the block
 /// adapter's own count is in chain samples and would mean another duration at another rate.
-fn total_latency_line(s: &AudioStatus) -> String {
+fn total_latency_line(s: &AudioStatus, platform: Platform) -> String {
     let total = s.input_latency + s.output_latency + s.total_latency;
     fill(
-        &t(
-            "Total reported latency: {0} ms, that is {1} samples: driver input {2}, driver output {3}, engine {4}. This is not a measured round trip.",
-        ),
+        &match platform {
+            Platform::Windows => t(
+                "Total reported latency: {0} ms, that is {1} samples: driver input {2}, driver output {3}, engine {4}. This is not a measured round trip.",
+            ),
+            Platform::Mac => t(
+                "Total reported latency: {0} ms, that is {1} samples: device input {2}, device output {3}, engine {4}. This is not a measured round trip.",
+            ),
+        },
         &[
             &number(milliseconds(total, s.device_rate), 2, true),
             &total.to_string(),
@@ -803,20 +835,22 @@ fn push_model(text: &mut String, model: Option<&ModelAsset>) {
     }
 }
 
-/// Ctrl+I: the audio counters, `None` before the engine is loaded, the ASIO driver configured,
-/// `None` when there is none, then the selected block's model. The latency is a sum of what is
-/// reported, never a measured round trip.
+/// Ctrl+I: the audio counters, `None` before the engine is loaded, the devices configured, `None`
+/// when there is none, then the selected block's model, in the words of `platform`. The latency is
+/// a sum of what is reported, never a measured round trip.
 pub fn audio_status_text(
     status: Option<&AudioStatus>,
-    driver: Option<&str>,
+    configured: Option<&AudioConfiguration>,
     model: Option<&ModelAsset>,
+    platform: Platform,
 ) -> String {
-    let mut text = match (status, driver) {
+    let line = |configured| driver_line(configured, platform);
+    let mut text = match (status, configured) {
         (None, None) => t("Audio not configured."),
-        (None, Some(driver)) => [state_line(false), driver_line(driver)].join("\n"),
-        (Some(s), driver) => {
+        (None, Some(configured)) => [state_line(false), line(configured)].join("\n"),
+        (Some(s), configured) => {
             let mut lines = vec![state_line(s.sounding)];
-            lines.extend(driver.map(driver_line));
+            lines.extend(configured.map(line));
             lines.extend([
                 fill(
                     &t("Device sample rate: {0} Hz. Chain sample rate: {1} Hz."),
@@ -830,7 +864,7 @@ pub fn audio_status_text(
                     &t("Effective period: {0} samples. Processing block: {1} samples."),
                     &[&s.effective_frames.to_string(), &s.block_frames.to_string()],
                 ),
-                total_latency_line(s),
+                total_latency_line(s, platform),
             ]);
             lines.extend(engine_lines(s));
             lines.join("\n")
@@ -893,6 +927,58 @@ pub fn instance_status_text(
 mod tests {
     use super::*;
     use crate::text::with_locale;
+
+    fn flexasio() -> AudioConfiguration {
+        AudioConfiguration {
+            driver: "FlexASIO".into(),
+            ..AudioConfiguration::default()
+        }
+    }
+
+    #[test]
+    fn on_the_mac_the_status_names_the_devices_and_never_a_driver() {
+        let built_in = AudioConfiguration {
+            driver: "MacBook Pro Speakers".into(),
+            input_device: Some("MacBook Pro Microphone".into()),
+            ..AudioConfiguration::default()
+        };
+        let text = with_locale("fr", || {
+            audio_status_text(
+                Some(&status_at_48_khz()),
+                Some(&built_in),
+                None,
+                Platform::Mac,
+            )
+        });
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(
+            lines[1],
+            "Périphérique d’entrée : MacBook Pro Microphone. Périphérique de sortie : MacBook Pro Speakers."
+        );
+        assert_eq!(
+            lines[5],
+            "Latence totale rapportée : 4,67 ms, soit 224 échantillons : entrée du périphérique 64, sortie du périphérique 96, moteur 64. Ce n’est pas un aller-retour mesuré."
+        );
+        let one = AudioConfiguration {
+            input_device: None,
+            ..built_in
+        };
+        let text = with_locale("fr", || {
+            audio_status_text(None, Some(&one), None, Platform::Mac)
+        });
+        assert_eq!(
+            text.lines().nth(1),
+            Some("Périphérique : MacBook Pro Speakers.")
+        );
+        // The meter's source: the engine's device is Core Audio.
+        assert_eq!(SourceKind::Asio.on(Platform::Mac), SourceKind::CoreAudio);
+        assert_eq!(SourceKind::Asio.on(Platform::Windows), SourceKind::Asio);
+        assert_eq!(SourceKind::Host.on(Platform::Mac), SourceKind::Host);
+        let mut report = snapshot(3, NodeId::new(), MeterState::Completed);
+        report.source = SourceKind::CoreAudio;
+        let text = with_locale("fr", || format(&report));
+        assert!(text.contains("Source : Core Audio."), "{text}");
+    }
 
     fn channel(count: u64, peak: f64, rms: f64) -> Channel {
         Channel {
@@ -1086,9 +1172,12 @@ mod tests {
             meter.accept(snapshot(7, node, MeterState::Completed)),
             Accepted::Ignored
         );
-        let text = with_locale("en", || meter.text());
+        let text = with_locale("en", || meter.text(Platform::Windows));
         assert!(text.starts_with("Measurement window completed."), "{text}");
-        assert!(text.ends_with(&with_locale("en", window_help)), "{text}");
+        assert!(
+            text.ends_with(&with_locale("en", || window_help(Platform::Windows))),
+            "{text}"
+        );
     }
 
     #[test]
@@ -1113,7 +1202,7 @@ mod tests {
             meter.begin(7, context(node));
             assert_eq!(meter.accept(mismatch), Accepted::Stale(Some(7)));
             assert_eq!(meter.measuring(), None);
-            let text = with_locale("en", || meter.text());
+            let text = with_locale("en", || meter.text(Platform::Windows));
             assert!(
                 text.starts_with("Engine data do not yet match the current request."),
                 "{text}"
@@ -1132,7 +1221,7 @@ mod tests {
         assert_eq!(meter.retire(Change::Chain), None);
         assert_eq!(meter.measuring(), None);
         assert_eq!(meter.to_poll(), Some(7));
-        let text = with_locale("en", || meter.text());
+        let text = with_locale("en", || meter.text(Platform::Windows));
         assert!(
             text.starts_with(
                 "Historical result. It does not describe the current context: the chain or its settings changed"
@@ -1149,7 +1238,7 @@ mod tests {
             meter.accept(snapshot(7, node, MeterState::Completed)),
             Accepted::Updated
         );
-        let text = with_locale("en", || meter.text());
+        let text = with_locale("en", || meter.text(Platform::Windows));
         assert!(text.contains("Measurement window completed."), "{text}");
         assert_eq!(meter.to_poll(), None);
     }
@@ -1161,7 +1250,7 @@ mod tests {
         meter.begin(7, context(node));
         meter.accept(snapshot(7, node, MeterState::Measuring));
         assert_eq!(meter.retire(Change::Audio), Some(7));
-        let text = with_locale("en", || meter.text());
+        let text = with_locale("en", || meter.text(Platform::Windows));
         assert!(
             text.starts_with(
                 "Historical result. It does not describe the current context: audio state or configuration changed"
@@ -1181,7 +1270,7 @@ mod tests {
         let mut cancelled = snapshot(7, node, MeterState::Cancelled);
         cancelled.reason = MeterReason::UserCancelled;
         assert_eq!(meter.accept(cancelled), Accepted::Updated);
-        let text = with_locale("en", || meter.text());
+        let text = with_locale("en", || meter.text(Platform::Windows));
         assert!(
             text.starts_with("Measurement cancelled; the full window is not valid."),
             "{text}"
@@ -1197,7 +1286,7 @@ mod tests {
         assert_eq!(meter.fail("Paramètres occupés.".into()), Some(7));
         assert_eq!(meter.to_poll(), None);
         assert_eq!(meter.measuring(), None);
-        let text = with_locale("fr", || meter.text());
+        let text = with_locale("fr", || meter.text(Platform::Windows));
         assert!(
             text.starts_with("Le relevé n’a pas pu être obtenu : Paramètres occupés."),
             "{text}"
@@ -1232,7 +1321,12 @@ mod tests {
     #[test]
     fn the_audio_status_names_the_driver_and_sums_what_is_reported_into_one_latency() {
         let text = with_locale("fr", || {
-            audio_status_text(Some(&status_at_48_khz()), Some("FlexASIO"), None)
+            audio_status_text(
+                Some(&status_at_48_khz()),
+                Some(&flexasio()),
+                None,
+                Platform::Windows,
+            )
         });
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(
@@ -1254,7 +1348,12 @@ mod tests {
             ]
         );
         let text = with_locale("en", || {
-            audio_status_text(Some(&status_at_48_khz()), Some("FlexASIO"), None)
+            audio_status_text(
+                Some(&status_at_48_khz()),
+                Some(&flexasio()),
+                None,
+                Platform::Windows,
+            )
         });
         assert_eq!(
             text.lines().nth(5),
@@ -1267,18 +1366,31 @@ mod tests {
     #[test]
     fn the_help_of_the_audio_status_says_the_driver_and_the_total_reported_latency() {
         let help = with_locale("fr", || {
-            crate::text::command_help(crate::commands::CommandId::AudioStatus)
+            crate::text::command_help(
+                crate::commands::CommandId::AudioStatus,
+                crate::platform::Platform::Windows,
+            )
         });
         assert_eq!(
             help,
             "Consulter le pilote, la fréquence et la période effectives, la latence totale rapportée, les niveaux, la charge et les erreurs, ainsi que le modèle sélectionné. Aucune lecture continue des mesures."
+        );
+        let mac = with_locale("fr", || {
+            crate::text::command_help(
+                crate::commands::CommandId::AudioStatus,
+                crate::platform::Platform::Mac,
+            )
+        });
+        assert_eq!(
+            mac,
+            "Consulter les périphériques audio, la fréquence et la période effectives, la latence totale rapportée, les niveaux, la charge et les erreurs, ainsi que le modèle sélectionné. Aucune lecture continue des mesures."
         );
     }
 
     #[test]
     fn no_driver_configured_names_none_and_a_driver_is_named_before_the_engine_is_loaded() {
         let text = with_locale("fr", || {
-            audio_status_text(Some(&status_at_48_khz()), None, None)
+            audio_status_text(Some(&status_at_48_khz()), None, None, Platform::Windows)
         });
         assert!(!text.contains("Pilote"), "{text}");
         assert_eq!(
@@ -1286,12 +1398,16 @@ mod tests {
             Some("Fréquence du périphérique : 48000 Hz. Fréquence de la chaîne : 48000 Hz.")
         );
         // Before any device opened, the driver F5 opens.
-        let text = with_locale("fr", || audio_status_text(None, Some("FlexASIO"), None));
+        let text = with_locale("fr", || {
+            audio_status_text(None, Some(&flexasio()), None, Platform::Windows)
+        });
         assert_eq!(
             text,
             "État : coupé ou arrêté.\nPilote : ASIO, FlexASIO.\n\nAucun modèle associé au bloc sélectionné."
         );
-        let text = with_locale("fr", || audio_status_text(None, None, None));
+        let text = with_locale("fr", || {
+            audio_status_text(None, None, None, Platform::Windows)
+        });
         assert_eq!(
             text,
             "Audio non configuré.\n\nAucun modèle associé au bloc sélectionné."
@@ -1311,7 +1427,7 @@ mod tests {
             ..status_at_48_khz()
         };
         let text = with_locale("fr", || {
-            audio_status_text(Some(&status), Some("FlexASIO"), None)
+            audio_status_text(Some(&status), Some(&flexasio()), None, Platform::Windows)
         });
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(
@@ -1325,7 +1441,7 @@ mod tests {
             ]
         );
         let text = with_locale("en", || {
-            audio_status_text(Some(&status), Some("FlexASIO"), None)
+            audio_status_text(Some(&status), Some(&flexasio()), None, Platform::Windows)
         });
         assert_eq!(
             text.lines().nth(3),
@@ -1401,7 +1517,9 @@ mod tests {
             assumed_sample_rate: Some(44_100),
             submodel: None,
         };
-        let text = with_locale("en", || audio_status_text(None, None, Some(&model)));
+        let text = with_locale("en", || {
+            audio_status_text(None, None, Some(&model), Platform::Windows)
+        });
         assert_eq!(
             text,
             format!(
@@ -1413,7 +1531,9 @@ mod tests {
             assumed_sample_rate: None,
             ..model
         };
-        let text = with_locale("en", || audio_status_text(None, None, Some(&declared)));
+        let text = with_locale("en", || {
+            audio_status_text(None, None, Some(&declared), Platform::Windows)
+        });
         assert!(
             text.ends_with("\nSample rate declared by the file."),
             "{text}"

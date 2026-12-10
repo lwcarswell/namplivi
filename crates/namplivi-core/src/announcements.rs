@@ -12,6 +12,7 @@
 use std::collections::VecDeque;
 
 use crate::log::{LocalTime, LogKind};
+use crate::platform::Platform;
 
 /// The announcement level: Minimal says only the announcements chosen for it, Normal says them all.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -869,8 +870,17 @@ pub fn due(available: bool, gate_open: bool) -> Option<Priority> {
     }
 }
 
+/// The modifier whose holding keeps speech quiet: the one that silences the screen reader.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QuietKey {
+    /// Ctrl on Windows, which silences JAWS and NVDA.
+    Ctrl,
+    /// The Mac's Control key, which silences VoiceOver; Command does not.
+    MacControl,
+}
+
 /// Keeps speech from talking over the screen reader: quiet for a moment after the focus moves,
-/// and while Ctrl is held (a JAWS reading key), until shortly after it is released.
+/// and while the [`QuietKey`] is held, until shortly after it is released.
 #[derive(Debug, Default)]
 pub struct SpeechGate {
     control_was_down: bool,
@@ -881,6 +891,13 @@ pub const FOCUS_QUIET_MS: u64 = 150;
 pub const CONTROL_RELEASE_QUIET_MS: u64 = 50;
 
 impl SpeechGate {
+    pub fn quiet_key(platform: Platform) -> QuietKey {
+        match platform {
+            Platform::Windows => QuietKey::Ctrl,
+            Platform::Mac => QuietKey::MacControl,
+        }
+    }
+
     pub fn focus_changed(&mut self, now: u64) {
         self.quiet_until = self.quiet_until.max(now + FOCUS_QUIET_MS);
     }
@@ -1435,6 +1452,12 @@ mod tests {
             policy.publish(Event::spoken(announcement, "x", Priority::Ordinary), 0, T0);
         }
         assert_eq!(queued(&mut policy), Announcement::ALL.len());
+    }
+
+    #[test]
+    fn the_gate_follows_the_key_that_silences_the_screen_reader_on_each_system() {
+        assert_eq!(SpeechGate::quiet_key(Platform::Windows), QuietKey::Ctrl);
+        assert_eq!(SpeechGate::quiet_key(Platform::Mac), QuietKey::MacControl);
     }
 
     #[test]

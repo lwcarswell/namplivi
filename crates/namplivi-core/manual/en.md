@@ -331,6 +331,39 @@ At startup, Namplivi looks for a newer version and offers it to you if it finds 
 
 Report a problem in Namplivi's [Issues](https://github.com/thyhellcat/namplivi/issues). Attach the `namplivi.log` file: Help, Open the log folder opens its folder, with the file selected. Before you reproduce the problem, check Help, Detailed journal: the file will say more.
 
+## Namplivi on a Mac
+
+Namplivi also runs on macOS 11 or later, on a Mac with an Apple Silicon processor. Macs with an Intel processor are not supported. The sound goes through Core Audio, the speech through VoiceOver.
+
+Elsewhere in this manual, the keys are those of Windows. On a Mac, Command replaces Ctrl and Option replaces Alt; where Command would take a macOS shortcut, Namplivi takes the Control key. The next chapter gives the Mac's keys.
+
+### Audio configuration on a Mac
+
+“Settings…”, in the Namplivi menu, opens the audio configuration, as do <!-- settings-chord-mac --> and F4:
+
+- Input device: the one the guitar comes in on, for example your audio interface. The list shows only the devices that record;
+- Output device: the one the sound goes to. Choosing the input sets it to the same device when that device plays; you can choose another one afterwards;
+- Sample rate in hertz and Requested period in samples, as on Windows;
+- Input channel, among the input device's channels;
+- Left output channel and Right output channel, among the output device's channels;
+- the “Refresh devices”, “Apply” and “Cancel” buttons.
+
+An output device other than the input one adds latency; Namplivi keeps the two in step. A single interface for input and output gives the shortest latency.
+
+The first time Namplivi opens an input device, macOS asks for access to the microphone. Allow it: without this access, the guitar's sound does not come in.
+
+### Function keys
+
+Namplivi uses the function keys: F1 for help, F2 to rename, F4 for the audio configuration, F5 to start the sound. On most Mac keyboards, these keys first set the brightness, the volume or the playback. Hold the Fn key, or globe, while pressing F1 to get F1.
+
+To stop holding Fn, open System Settings, Keyboard, Keyboard Shortcuts…, Function Keys, and turn on “Use F1, F2, etc. keys as standard function keys”. Fn then gives the brightness and the volume.
+
+## Shortcuts on a Mac
+
+The Mac's keys, menu by menu:
+
+<!-- shortcuts-mac -->
+
 ## Shortcuts
 
 <!-- shortcuts -->

@@ -60,6 +60,7 @@ pub fn addable(features: Option<Features>) -> Vec<Processor> {
 mod tests {
     use super::*;
     use crate::commands::{Menu, Registry};
+    use crate::platform::Platform;
     use crate::text::with_locale;
 
     #[test]
@@ -83,7 +84,7 @@ mod tests {
         }
         // Every command of the Chain menu that adds a block names a listed type, and every
         // listed type has its command in that menu.
-        let registry = Registry::standard(1);
+        let registry = Registry::standard(1, Platform::Windows);
         let in_menu: Vec<Processor> = registry
             .commands()
             .iter()

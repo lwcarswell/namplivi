@@ -1,13 +1,26 @@
 #include "allocation.h"
 #include <cstdlib>
+#ifdef _WIN32
 #include <malloc.h>
+#endif
 #include <new>
+// The CRT's aligned allocation on Windows; POSIX's elsewhere, whose blocks free() releases.
+#ifdef _WIN32
+static void* aligned(std::size_t n, std::size_t a) noexcept { return _aligned_malloc(n,a); }
+static void alignedFree(void* p) noexcept { _aligned_free(p); }
+#else
+static void* aligned(std::size_t n, std::size_t a) noexcept {
+    void* p=nullptr;
+    return posix_memalign(&p, a<sizeof(void*) ? sizeof(void*) : a, n)==0 ? p : nullptr;
+}
+static void alignedFree(void* p) noexcept { std::free(p); }
+#endif
 void* namplivi_malloc(std::size_t n) noexcept { if (namplivi::tracking) ++namplivi::allocations; return std::malloc(n); }
 void* namplivi_calloc(std::size_t n, std::size_t s) noexcept { if (namplivi::tracking) ++namplivi::allocations; return std::calloc(n,s); }
 void* namplivi_realloc(void* p, std::size_t n) noexcept { if (namplivi::tracking) ++namplivi::allocations; return std::realloc(p,n); }
 void namplivi_free(void* p) noexcept { if (namplivi::tracking && p) ++namplivi::deallocations; std::free(p); }
-void* namplivi_aligned_malloc(std::size_t n, std::size_t a) noexcept { if (namplivi::tracking) ++namplivi::allocations; return _aligned_malloc(n,a); }
-void namplivi_aligned_free(void* p) noexcept { if (namplivi::tracking && p) ++namplivi::deallocations; _aligned_free(p); }
+void* namplivi_aligned_malloc(std::size_t n, std::size_t a) noexcept { if (namplivi::tracking) ++namplivi::allocations; return aligned(n,a); }
+void namplivi_aligned_free(void* p) noexcept { if (namplivi::tracking && p) ++namplivi::deallocations; alignedFree(p); }
 void* operator new(std::size_t n) { if (auto p=namplivi_malloc(n ? n : 1)) return p; throw std::bad_alloc(); }
 void* operator new[](std::size_t n) { return ::operator new(n); }
 void* operator new(std::size_t n, const std::nothrow_t&) noexcept { return namplivi_malloc(n ? n : 1); }

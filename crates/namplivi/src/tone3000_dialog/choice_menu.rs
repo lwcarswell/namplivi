@@ -1,13 +1,16 @@
 //! The dialog's drop-down lists, the list, the type, the architecture and the search's order: each
 //! shows the value in force, and nothing the user does in the list changes it. An arrow, Page Up
-//! or Down, Home, End, Enter, Space, F4 or Alt+Up or Down opens a menu of every value, the one in
-//! force checked; its arrows move without changing anything, Enter chooses, Escape closes it.
+//! or Down, Home, End, Enter, Space, and on Windows F4 or Alt+Up or Down, opens a menu of every
+//! value, the one in force checked; its arrows move without changing anything, Enter chooses, Escape closes it.
 //! Each value chosen asks TONE3000 for its list: one key, one request, never one per arrow.
 
 use std::cell::Cell;
 use std::rc::Rc;
 
+use namplivi_core::chord::{Chord, Key};
+use namplivi_core::dialog_keys;
 use namplivi_core::log::LogKind;
+use namplivi_core::platform::Platform;
 use wxdragon::prelude::*;
 
 use crate::app_log;
@@ -34,9 +37,26 @@ pub(super) enum ListKey {
     Pass,
 }
 
-/// What `code` does on the list, with its modifiers. Every key that would change a list's value
-/// opens the menu instead, Alt+Down and F4 included, which open a list's own drop-down.
-pub(super) fn list_key(code: i32, ctrl: bool, alt: bool) -> ListKey {
+/// What `code` does on the list, with its modifiers, on `platform`. Every key that would change a
+/// list's value opens the menu instead, and so do the chords that open the system's own lists
+/// where Namplivi takes them (`dialog_keys::list_openers`).
+pub(super) fn list_key(code: i32, ctrl: bool, alt: bool, platform: Platform) -> ListKey {
+    let opener = match code {
+        WXK_F4 => Some(Key::F(4)),
+        WXK_UP | WXK_NUMPAD_UP => Some(Key::Up),
+        WXK_DOWN | WXK_NUMPAD_DOWN => Some(Key::Down),
+        _ => None,
+    }
+    .map(|key| Chord {
+        ctrl,
+        mac_control: false,
+        alt,
+        shift: false,
+        key,
+    });
+    if opener.is_some_and(|chord| dialog_keys::list_openers(platform).contains(&chord)) {
+        return ListKey::OpenMenu;
+    }
     let moves = matches!(
         code,
         WXK_UP
@@ -60,16 +80,12 @@ pub(super) fn list_key(code: i32, ctrl: bool, alt: bool) -> ListKey {
         return ListKey::Pass;
     }
     if alt {
-        return if matches!(code, WXK_UP | WXK_NUMPAD_UP | WXK_DOWN | WXK_NUMPAD_DOWN) {
-            ListKey::OpenMenu
-        } else {
-            ListKey::Pass
-        };
+        return ListKey::Pass;
     }
     if moves
         || matches!(
             code,
-            WXK_RETURN | WXK_NUMPAD_ENTER | WXK_SPACE | WXK_NUMPAD_SPACE | WXK_F4
+            WXK_RETURN | WXK_NUMPAD_ENTER | WXK_SPACE | WXK_NUMPAD_SPACE
         )
     {
         return ListKey::OpenMenu;
@@ -123,7 +139,7 @@ pub(super) fn bind(
                 return;
             };
             let (ctrl, alt) = (raw.control_down(), raw.alt_down());
-            match list_key(code, ctrl, alt) {
+            match list_key(code, ctrl, alt, platform::current()) {
                 ListKey::OpenMenu if is_enter(code) => {
                     // Opened on its release; its own press is this one.
                     enter_elsewhere.set(false);
@@ -160,8 +176,10 @@ pub(super) fn bind(
     // The character a key typed would pick a value by its first letter.
     list.on_char(|event| {
         let typed = matches!(&event, WindowEventData::Keyboard(key)
-            if !key.event.control_down() && !key.event.alt_down()
-                && key.get_key_code().is_some_and(|code| list_key(code, false, false) == ListKey::Swallow));
+        if !key.event.control_down() && !key.event.alt_down()
+            && key.get_key_code().is_some_and(|code| {
+                list_key(code, false, false, platform::current()) == ListKey::Swallow
+            }));
         event.skip(!typed);
     });
     list.on_mouse_left_down({
@@ -199,17 +217,26 @@ pub(super) fn open(list: &Choice, name: &str, values: &[String], in_force: usize
     menu.check_item(FIRST_ITEM + in_force as i32, true);
     let chosen = Rc::new(Cell::new(None));
     let took = chosen.clone();
+    let shown = *list;
+    let count = values.len();
     // Not skipped: no other menu handler sees these ids.
     let token = list.bind_internal(EventType::MENU, move |event| {
-        took.set(Some(event.get_id()));
+        let id = event.get_id();
+        took.set(Some(id));
+        // Outside Windows no hook sees the menu's Enter: the list shows the value chosen as the
+        // menu sends it, before the call that opened the menu returns and the reader reads it.
+        if cfg!(not(windows))
+            && let Ok(at) = u32::try_from(id - FIRST_ITEM)
+            && (at as usize) < count
+        {
+            shown.set_selection(at);
+        }
     });
     let below = list.client_to_screen(Point::new(0, list.get_size().height));
     app_log::write(
         LogKind::Event,
         &format!("TONE3000 menu {name} opened on {in_force}"),
     );
-    let count = values.len();
-    let shown = *list;
     // Inside the menu's own loop: Enter shows its value in the list before the menu closes, as
     // the reader reads the list then; the system chords run there, so that the emergency mute
     // stays within reach while the menu is open.
@@ -235,6 +262,8 @@ pub(super) fn open(list: &Choice, name: &str, values: &[String], in_force: usize
         }
     });
     list.popup_menu(&mut menu, Some(below));
+    // The watch ends with the menu. Where no menu is watched it has no Drop.
+    #[cfg_attr(not(any(windows, target_os = "macos")), allow(clippy::drop_non_drop))]
     drop(watch);
     list.unbind(token);
     menu.destroy_menu();
@@ -252,6 +281,7 @@ pub(super) fn open(list: &Choice, name: &str, values: &[String], in_force: usize
 #[cfg(test)]
 mod tests {
     use super::*;
+    use namplivi_core::platform::Platform::{Mac, Windows};
 
     #[test]
     fn every_key_that_moves_a_list_opens_the_menu() {
@@ -269,25 +299,43 @@ mod tests {
             WXK_RETURN,
             WXK_NUMPAD_ENTER,
             WXK_SPACE,
-            WXK_F4,
         ] {
-            assert_eq!(list_key(code, false, false), ListKey::OpenMenu, "{code}");
+            for platform in [Windows, Mac] {
+                assert_eq!(
+                    list_key(code, false, false, platform),
+                    ListKey::OpenMenu,
+                    "{code} {platform:?}"
+                );
+            }
         }
-        assert_eq!(list_key(WXK_DOWN, false, true), ListKey::OpenMenu);
-        assert_eq!(list_key(WXK_UP, false, true), ListKey::OpenMenu);
+    }
+
+    #[test]
+    fn f4_and_alt_up_or_down_open_the_menu_on_windows_and_stay_the_systems_on_a_mac() {
+        for (code, alt) in [(WXK_F4, false), (WXK_DOWN, true), (WXK_UP, true)] {
+            assert_eq!(
+                list_key(code, false, alt, Windows),
+                ListKey::OpenMenu,
+                "{code}"
+            );
+            assert_eq!(list_key(code, false, alt, Mac), ListKey::Pass, "{code}");
+        }
     }
 
     #[test]
     fn a_letter_changes_nothing_and_tab_escape_and_the_chords_go_on() {
-        assert_eq!(list_key(i32::from(b'A'), false, false), ListKey::Swallow);
-        assert_eq!(list_key(i32::from(b'4'), false, false), ListKey::Swallow);
-        assert_eq!(list_key(WXK_NUMPAD4, false, false), ListKey::Swallow);
-        for code in [WXK_TAB, WXK_ESCAPE, WXK_F1, WXK_F10] {
-            assert_eq!(list_key(code, false, false), ListKey::Pass, "{code}");
+        for platform in [Windows, Mac] {
+            let key = |code, ctrl, alt| list_key(code, ctrl, alt, platform);
+            assert_eq!(key(i32::from(b'A'), false, false), ListKey::Swallow);
+            assert_eq!(key(i32::from(b'4'), false, false), ListKey::Swallow);
+            assert_eq!(key(WXK_NUMPAD4, false, false), ListKey::Swallow);
+            for code in [WXK_TAB, WXK_ESCAPE, WXK_F1, WXK_F10] {
+                assert_eq!(key(code, false, false), ListKey::Pass, "{code}");
+            }
+            assert_eq!(key(i32::from(b'Z'), true, false), ListKey::Pass);
+            assert_eq!(key(i32::from(b'F'), false, true), ListKey::Pass);
+            assert_eq!(key(WXK_DOWN, true, false), ListKey::Pass);
         }
-        assert_eq!(list_key(i32::from(b'Z'), true, false), ListKey::Pass);
-        assert_eq!(list_key(i32::from(b'F'), false, true), ListKey::Pass);
-        assert_eq!(list_key(WXK_DOWN, true, false), ListKey::Pass);
     }
 
     #[test]

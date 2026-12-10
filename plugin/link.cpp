@@ -4,6 +4,9 @@
 #include <condition_variable>
 #include <deque>
 
+#if JUCE_MAC
+#include <CoreServices/CoreServices.h>
+#endif
 #if JUCE_WINDOWS
 extern "C" __declspec(dllimport) int __stdcall AllowSetForegroundWindow(unsigned long processId);
 #endif
@@ -57,10 +60,47 @@ juce::File dataFolder() {
     return base.getChildFile("Namplivi");
 }
 
+#if JUCE_MAC
+namespace {
+juce::String fromCF(CFStringRef text) {
+    if(text==nullptr)return {};
+    const auto length=CFStringGetMaximumSizeOfFileSystemRepresentation(text);
+    std::string bytes(static_cast<size_t>(length),'\0');
+    if(!CFStringGetFileSystemRepresentation(text,bytes.data(),length))return {};
+    return juce::String::fromUTF8(bytes.c_str());
+}
+}
+
+juce::File findApplication(const juce::String& recorded,const juce::String& identifier) {
+    if(juce::File::isAbsolutePath(recorded) && juce::File(recorded).isDirectory())return juce::File(recorded);
+    const auto id=CFStringCreateWithCString(nullptr,identifier.toRawUTF8(),kCFStringEncodingUTF8);
+    const auto urls=LSCopyApplicationURLsForBundleIdentifier(id,nullptr);
+    CFRelease(id);
+    juce::File found;
+    if(urls!=nullptr) {
+        if(CFArrayGetCount(urls)>0) {
+            const auto path=CFURLCopyFileSystemPath(static_cast<CFURLRef>(CFArrayGetValueAtIndex(urls,0)),kCFURLPOSIXPathStyle);
+            found=juce::File(fromCF(path));
+            if(path!=nullptr)CFRelease(path);
+        }
+        CFRelease(urls);
+    }
+    return found;
+}
+#endif
+
 juce::File registeredApplication() {
 #if JUCE_WINDOWS
     const auto path=juce::WindowsRegistry::getValue("HKEY_CURRENT_USER\\Software\\Namplivi\\ApplicationPath");
     return path.isEmpty() ? juce::File() : juce::File(path);
+#elif JUCE_MAC
+    const auto value=CFPreferencesCopyAppValue(CFSTR("ApplicationPath"),CFSTR("com.namplivi.app"));
+    juce::String recorded;
+    if(value!=nullptr) {
+        if(CFGetTypeID(value)==CFStringGetTypeID())recorded=fromCF(static_cast<CFStringRef>(value));
+        CFRelease(value);
+    }
+    return findApplication(recorded,"com.namplivi.app");
 #else
     return {};
 #endif
@@ -143,7 +183,13 @@ bool Link::connect(juce::StreamingSocket& socket,std::string& token,juce::String
     };
     if(attempt())return true;
     if(!launch) {failure=utf8(tr("The Namplivi application does not answer."));return false;}
-    if(app==juce::File() || !app.existsAsFile() || !app.startAsProcess()) {
+#if JUCE_MAC
+    // An application bundle, which Launch Services opens.
+    const bool present=app.isDirectory();
+#else
+    const bool present=app.existsAsFile();
+#endif
+    if(app==juce::File() || !present || !app.startAsProcess()) {
         failure=utf8(tr("Namplivi application not found: reinstall Namplivi."));return false;
     }
     const auto deadline=Clock::now()+LaunchWait;

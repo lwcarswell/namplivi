@@ -105,21 +105,20 @@ fn main() {
             args.join(" ")
         ),
     );
-    let system = platform::system_language();
+    let system = platform::system_languages();
     let spoken: Vec<String> = text::languages().into_iter().map(|l| l.code).collect();
     let language = {
         let spoken: Vec<&str> = spoken.iter().map(String::as_str).collect();
-        choose(
-            &[
-                command_line_language(&args),
-                settings.language.as_deref(),
-                system.as_deref(),
-            ],
-            &spoken,
-        )
+        let wanted: Vec<Option<&str>> =
+            [command_line_language(&args), settings.language.as_deref()]
+                .into_iter()
+                .chain(system.iter().map(|code| Some(code.as_str())))
+                .collect();
+        choose(&wanted, &spoken)
     };
-    // Before anything loads the engine, whose C++ is compiled for AVX2: this code is not.
-    if lacks_avx2(&args, avx2_detected()) {
+    // Before anything loads the engine, whose C++ is compiled for AVX2 under Windows: this code
+    // is not.
+    if lacks_avx2(platform::current(), &args, avx2_detected()) {
         app_log::write(
             LogKind::Error,
             "refused: this processor does not support AVX2, which the engine needs",
@@ -169,7 +168,11 @@ fn main() {
             LogKind::Event,
             &format!(
                 "language {language} (system {}, spoken {})",
-                system.as_deref().unwrap_or("unknown"),
+                if system.is_empty() {
+                    "unknown".to_string()
+                } else {
+                    system.join(" ")
+                },
                 spoken.join(" ")
             ),
         );
@@ -216,6 +219,8 @@ fn main() {
             call_after(Box::new(run_waiting_system_chords));
             wake_up_idle();
         });
+        // A menu's tracking would otherwise hold the emergency mute until the menu closes.
+        platform::answer_system_chords_in_menus(run_waiting_system_chords);
         // Listed once every start event is in, the system chord's too: the newest is selected.
         // A later sync keeps the selection where it is, on an older one.
         window.sync_journal();

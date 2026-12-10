@@ -1,0 +1,5 @@
+#!/bin/sh
+# The Audio Unit appears in hosts once the user's AudioComponentRegistrar has read the Components
+# folder again: copying the component is not enough until it restarts, which it does on demand.
+killall -9 AudioComponentRegistrar 2>/dev/null
+exit 0

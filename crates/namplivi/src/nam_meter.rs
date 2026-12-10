@@ -77,7 +77,7 @@ pub struct MeterWindow {
 fn help() -> String {
     use namplivi_core::meter::{self, Tap};
     [
-        meter::window_help(),
+        meter::window_help(crate::platform::current()),
         [Tap::EngineInput, Tap::NamInput, Tap::BlockOutput]
             .map(meter::tap_text)
             .join(" "),
@@ -167,14 +167,7 @@ impl MeterWindow {
                 if let WindowEventData::Keyboard(key) = &event {
                     let raw = &key.event;
                     let plain = !raw.control_down() && !raw.alt_down() && !raw.shift_down();
-                    let chord = raw.get_key_code().and_then(|code| {
-                        crate::window::chord_of(
-                            code,
-                            raw.control_down(),
-                            raw.alt_down(),
-                            raw.shift_down(),
-                        )
-                    });
+                    let chord = crate::window::chord_of(raw);
                     if chord.is_some() && chord == back {
                         event.skip(false);
                         act(Action::MainWindow);

@@ -84,14 +84,27 @@ fn relabel_menu_bar(bar: &MenuBar, registry: &Registry) {
     }
 }
 
+/// The accelerator after a relabelled item's tab: on Windows the chord as the interface writes it,
+/// which wxWidgets reads in the language in use; on a Mac in English, which wxWidgets turns into
+/// the system's own symbols.
+fn relabelled_accelerator(registry: &Registry, chord: Chord) -> String {
+    match registry.platform() {
+        Platform::Windows => chord.written(Platform::Windows),
+        Platform::Mac => chord.accelerator(),
+    }
+}
+
 /// wxWidgets writes an item's accelerator with its own key names only as it inserts the item: a
 /// label set later is shown as given. It reads that accelerator in English or in the language in
 /// use, so the chord is given as the interface writes it, which is wxWidgets' own form.
 fn relabel_item(menu: &Menu, item: &MenuItem, registry: &Registry, command: &Command) {
-    let label = menu_label(command.id);
+    let label = registry.menu_label(command.id);
     item.set_label(&match command.chord {
-        Some(chord) => format!("{label}\t{}", chord.written()),
+        Some(chord) => format!("{label}\t{}", relabelled_accelerator(registry, chord)),
         None => label,
     });
-    menu.set_help_string(menu_id(registry, command.id), &command_help(command.id));
+    menu.set_help_string(
+        menu_id(registry, command.id),
+        &command_help(command.id, crate::platform::current()),
+    );
 }

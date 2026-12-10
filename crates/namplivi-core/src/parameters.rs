@@ -7,10 +7,11 @@
 use std::collections::BTreeMap;
 
 use crate::chain::{Node, NodeKind, Processor};
-use crate::chord::Chord;
-use crate::commands::{CENTRE_PAN_CHORD, PAN_LEFT_CHORD, PAN_RIGHT_CHORD};
+use crate::commands::{CommandId, standard_chord};
+use crate::dialog_keys::{self, DialogKey};
 use crate::impulse::ImpulseResponseAsset;
 use crate::model::decimal;
+use crate::platform::Platform;
 use crate::text::{fill, t};
 
 pub const GAIN: &str = "gain.db";
@@ -697,8 +698,9 @@ impl Descriptor {
         }
     }
 
-    /// What the setting is for, in one sentence: the start of its help.
-    pub fn purpose(&self) -> String {
+    /// What the setting is for, in one sentence: the start of its help, with the chords of
+    /// `platform`.
+    pub fn purpose(&self, platform: Platform) -> String {
         match (self.id, self.holder) {
             (GAIN, Holder::Lane) => t("Sets the lane's level in the mix of its parallel section."),
             (GAIN, Holder::Boost) => {
@@ -802,16 +804,19 @@ impl Descriptor {
                 "Sets the balance between the original sound and the impulse response: at the minimum the original alone, at the maximum the response alone.",
             ),
             (PAN, _) => {
-                let written =
-                    |chord: &str| Chord::parse(chord).expect("a registry chord").written();
+                let written = |id: CommandId| {
+                    standard_chord(id, platform)
+                        .expect("a pan chord")
+                        .written(platform)
+                };
                 fill(
                     &t(
                         "At the centre, both sides play at full volume. Towards one side, the other side gets quieter, down to silence at 100%. The lane's stereo sound is kept. {0} and {1} move it from the chain, {2} brings it back to the centre.",
                     ),
                     &[
-                        &written(PAN_LEFT_CHORD),
-                        &written(PAN_RIGHT_CHORD),
-                        &written(CENTRE_PAN_CHORD),
+                        &written(CommandId::PanLeft),
+                        &written(CommandId::PanRight),
+                        &written(CommandId::CentrePan),
                     ],
                 )
             }
@@ -1109,18 +1114,19 @@ pub fn pan_result_text(lane: &str, value: f64, changed: bool) -> String {
 }
 
 /// What F1 says of the setting `descriptor` in the parameters pane: what it is for, its name,
-/// then its keys, steps and limits.
-pub fn setting_help(descriptor: &Descriptor) -> String {
+/// then its keys, steps and limits, with the keys of `platform`.
+pub fn setting_help(descriptor: &Descriptor, platform: Platform) -> String {
     format!(
         "{} {}. {}",
-        descriptor.purpose(),
+        descriptor.purpose(platform),
         descriptor.label(),
-        help_text(descriptor)
+        help_text(descriptor, platform)
     )
 }
 
-/// The keys, steps and limits of the setting `descriptor`, in the parameters pane.
-pub fn help_text(descriptor: &Descriptor) -> String {
+/// The keys, steps and limits of the setting `descriptor`, in the parameters pane, with the keys
+/// of `platform`.
+pub fn help_text(descriptor: &Descriptor, platform: Platform) -> String {
     let step = |value: f64| step_text(descriptor, value);
     let keys = match descriptor.kind {
         Kind::Continuous | Kind::Whole => fill(
@@ -1135,17 +1141,32 @@ pub fn help_text(descriptor: &Descriptor) -> String {
             ],
         ),
         Kind::Boolean => t("Space turns this setting on or off."),
-        Kind::Choice(_) => t("Up and Down choose a value; Alt+Down opens the list."),
+        Kind::Choice(_) => match dialog_keys::open_list_sentence(platform) {
+            Some(list) => format!("{} {list}", t("Up and Down choose a value.")),
+            None => t("Up and Down choose a value."),
+        },
     };
-    let around = t(
-        "Each change can be undone: Ctrl+Z and Ctrl+Y undo and redo it when no typed text waits. Tab and Shift+Tab: the other settings, then the journal or the chain. Escape goes back to the block.",
+    let written = |id: CommandId| {
+        standard_chord(id, platform)
+            .expect("an undo chord")
+            .written(platform)
+    };
+    let around = fill(
+        &t(
+            "Each change can be undone: {0} and {1} undo and redo it when no typed text waits. Tab and {2}: the other settings, then the journal or the chain. Escape goes back to the block.",
+        ),
+        &[
+            &written(CommandId::Undo),
+            &written(CommandId::Redo),
+            &DialogKey::PreviousControl.written(platform),
+        ],
     );
     format!("{keys} {around}")
 }
 
 /// What F1 says of the setting `descriptor` in the compact row: what it is for, its
-/// name, then its keys, steps and limits.
-pub fn compact_help(descriptor: &Descriptor) -> String {
+/// name, then its keys, steps and limits; the chords those of `platform`.
+pub fn compact_help(descriptor: &Descriptor, platform: Platform) -> String {
     let name = descriptor.name();
     let keys = match descriptor.kind {
         Kind::Continuous | Kind::Whole => fill(
@@ -1170,7 +1191,7 @@ pub fn compact_help(descriptor: &Descriptor) -> String {
     };
     format!(
         "{} {keys} {}",
-        descriptor.purpose(),
+        descriptor.purpose(platform),
         t("Left and Right: the other settings. Escape goes back to the block.")
     )
 }
@@ -1372,7 +1393,7 @@ mod tests {
     #[test]
     fn the_pans_help_says_what_is_heard_then_its_steps_and_limits_with_their_side() {
         with_locale("fr", || {
-            let help = setting_help(pan());
+            let help = setting_help(pan(), Platform::Windows);
             assert!(
                 help.starts_with(
                     "Au centre, les deux côtés jouent à plein volume. Vers un côté, l’autre côté baisse, jusqu’au silence à 100 %. \
@@ -1923,7 +1944,7 @@ mod tests {
     #[test]
     fn the_help_of_a_setting_gives_its_steps_and_limits_from_its_descriptor() {
         with_locale("fr", || {
-            let help = setting_help(nam(OUTPUT_GAIN));
+            let help = setting_help(nam(OUTPUT_GAIN), Platform::Windows);
             assert!(
                 help.contains(
                     ". Volume de sortie, décibels. Haut et Bas changent la valeur de 0,1 dB ; Page précédente et Page suivante de 1 dB. \
@@ -1934,7 +1955,7 @@ mod tests {
             assert!(help.ends_with("Échap revient au bloc."), "{help}");
             assert!(!help.contains("F6"), "{help}");
             let mute = find(&Node::lane("A", vec![]), MUTE).unwrap();
-            assert!(help_text(mute).starts_with("Espace"));
+            assert!(help_text(mute, Platform::Windows).starts_with("Espace"));
         });
     }
 
@@ -1943,7 +1964,7 @@ mod tests {
         for language in std::iter::once("en").chain(crate::lexicon::LANGUAGES) {
             with_locale(language, || {
                 for descriptor in every_setting() {
-                    let help = setting_help(descriptor);
+                    let help = setting_help(descriptor, Platform::Windows);
                     assert!(!help.contains("F6"), "{language} {}: {help}", descriptor.id);
                 }
             });
@@ -1973,24 +1994,27 @@ mod tests {
         for language in ["en", "fr"] {
             with_locale(language, || {
                 for descriptor in every_setting() {
-                    let purpose = descriptor.purpose();
+                    let purpose = descriptor.purpose(Platform::Windows);
                     assert!(
                         purpose.len() > 1 && purpose.ends_with('.'),
                         "{language} {}: {purpose:?}",
                         descriptor.id
                     );
-                    let help = setting_help(descriptor);
+                    let help = setting_help(descriptor, Platform::Windows);
                     assert!(
                         help.starts_with(&format!("{purpose} {}. ", descriptor.label())),
                         "{language}: {help}"
                     );
-                    assert!(help.ends_with(&help_text(descriptor)), "{help}");
+                    assert!(
+                        help.ends_with(&help_text(descriptor, Platform::Windows)),
+                        "{help}"
+                    );
                 }
             });
         }
         for descriptor in every_setting() {
-            let english = with_locale("en", || descriptor.purpose());
-            let french = with_locale("fr", || descriptor.purpose());
+            let english = with_locale("en", || descriptor.purpose(Platform::Windows));
+            let french = with_locale("fr", || descriptor.purpose(Platform::Windows));
             assert_ne!(english, french, "{} untranslated", descriptor.id);
         }
     }
@@ -1999,9 +2023,9 @@ mod tests {
     #[test]
     fn a_boosts_gain_a_nam_blocks_input_gain_and_a_lanes_volume_each_say_their_own_purpose() {
         with_locale("en", || {
-            let boost = BOOST[1].purpose();
-            let input = nam(GAIN).purpose();
-            let lane = LANE[0].purpose();
+            let boost = BOOST[1].purpose(Platform::Windows);
+            let input = nam(GAIN).purpose(Platform::Windows);
+            let lane = LANE[0].purpose(Platform::Windows);
             assert_ne!(boost, input);
             assert_ne!(lane, input);
             assert_ne!(lane, boost);
@@ -2014,25 +2038,25 @@ mod tests {
     fn the_compact_help_of_a_setting_gives_its_purpose_then_its_keys_by_its_kind() {
         with_locale("fr", || {
             assert_eq!(
-                compact_help(nam(OUTPUT_GAIN)),
+                compact_help(nam(OUTPUT_GAIN), Platform::Windows),
                 "Règle le niveau du bloc après le modèle et sa réponse impulsionnelle, pour l’accorder aux autres blocs. \
                  Volume de sortie, de -40 dB à 40 dB. Haut et Bas le changent de 0,1 dB, Page précédente et Page suivante de 1 dB ; \
                  Origine et Fin le mettent à ses limites. Gauche et Droite : les autres réglages. Échap ramène au bloc."
             );
             let mute = LANE.iter().find(|d| d.id == MUTE).unwrap();
             assert!(
-                compact_help(mute).ends_with(
+                compact_help(mute, Platform::Windows).ends_with(
                     "Couper cette voie. Haut le coche, Bas le décoche. Gauche et Droite : les autres réglages. Échap ramène au bloc."
                 ),
                 "{}",
-                compact_help(mute)
+                compact_help(mute, Platform::Windows)
             );
             assert!(
-                compact_help(nam(OUTPUT_MODE)).contains(
+                compact_help(nam(OUTPUT_MODE), Platform::Windows).contains(
                     "Mode de sortie NAM. Haut et Bas parcourent ses valeurs ; Origine et Fin vont à la première et à la dernière."
                 ),
                 "{}",
-                compact_help(nam(OUTPUT_MODE))
+                compact_help(nam(OUTPUT_MODE), Platform::Windows)
             );
         });
     }
@@ -2046,5 +2070,39 @@ mod tests {
             Normalization::Available { correction: 2.0 }
         );
         assert_eq!(normalization(Some(Some(50.0))), Normalization::OutOfRange);
+    }
+
+    #[test]
+    fn a_lists_help_names_f4_and_alt_down_on_windows_and_no_key_to_open_it_on_a_mac() {
+        let mode = nam(OUTPUT_MODE);
+        with_locale("en", || {
+            let windows = help_text(mode, Platform::Windows);
+            let mac = help_text(mode, Platform::Mac);
+            assert!(
+                windows.starts_with("Up and Down choose a value. F4 or Alt+Down opens the list. "),
+                "{windows}"
+            );
+            assert!(
+                windows.contains("Ctrl+Z and Ctrl+Y undo and redo it"),
+                "{windows}"
+            );
+            assert!(
+                mac.starts_with("Up and Down choose a value. Each change"),
+                "{mac}"
+            );
+            assert!(
+                mac.contains("Command-Z and Shift-Command-Z undo and redo it"),
+                "{mac}"
+            );
+            assert!(
+                mac.contains("Tab and Shift-Tab: the other settings"),
+                "{mac}"
+            );
+            let pan = setting_help(LANE.iter().find(|d| d.id == PAN).unwrap(), Platform::Mac);
+            assert!(
+                pan.contains("Shift-Command-Left Arrow and Shift-Command-Right Arrow move it"),
+                "{pan}"
+            );
+        });
     }
 }

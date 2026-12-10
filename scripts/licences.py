@@ -1,17 +1,22 @@
 #!/usr/bin/env python
-"""Writes THIRD-PARTY-LICENSES.txt, the licence texts and copyright notices of what Namplivi for
-Windows is built with: its executable, its engine (NampliviEngine.dll) and its VST3 plugin, from
-the components' own sources on this machine.
+"""Writes the licence texts and copyright notices of what Namplivi is built with on this machine's
+system, from the components' own sources on this machine: THIRD-PARTY-LICENSES.txt for Windows,
+its executable, its engine (NampliviEngine.dll) and its VST3 plugin; THIRD-PARTY-LICENSES-macOS.txt
+for the Mac, its application, its engine (libNampliviEngine.dylib) and its VST3 and Audio Unit
+plugins, which the Mac's release ships under the name THIRD-PARTY-LICENSES.txt.
 
   python -I -X utf8 scripts/licences.py          writes the file
   python -I -X utf8 scripts/licences.py check    says whether the tracked file is still the one it writes
   python -I -X utf8 scripts/licences.py write --output <file>
                                                writes that file instead, for the tool's own tests
 
-The components are those of the About window, read in `crates/namplivi-core/src/about.rs`, in its
-order, under the same name and the same licence. The tool refuses to write when the crates the list
-names are not those Cargo links for Windows, or when the C++ components it names are not those the
-engine's build compiles.
+Each system's file is written on that system, from its own build: the engine's build and Rust's
+library are the machine's.
+
+The components are those of the About window for that system, read in
+`crates/namplivi-core/src/about.rs`, in its order, under the same name and the same licence. The
+tool refuses to write when the crates the list names are not those Cargo links for that system, or
+when the C++ components it names are not those the engine's build compiles.
 
 What the engine's build compiles is read in the dependency log of its last Release build
 (`build/cmake/Release/.ninja_deps`): every file the compiler read for an object of the engine or
@@ -32,7 +37,10 @@ Where each text comes from:
   environment or else in `.cargo/config.toml`;
 - Prism and the code built into it: the sources `prism-sys` ships;
 - Rust's standard library: the copyright file of the installed toolchain, its part on the library's
-  own files and the notices of the crates built into the library for Windows;
+  own files and the notices of the crates built into the library for the system's target. A crate
+  built into it that the file leaves out (on the Mac, those of its backtraces) takes the files kept
+  in `scripts/licences/<name>-<version>/`, at the version of the library's own `Cargo.lock`, which
+  the toolchain's `rust-src` component carries;
 - the C++ components: the files `NOT_CRATES` names under `third_party/`, the first comment of a
   source file that carries its notice, or a file kept in `scripts/licences/`: the GNU GPL 3.0 the
   ASIO SDK is taken under, and the MIT text JSON for Modern C++ declares in its header by SPDX lines
@@ -74,11 +82,9 @@ import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ABOUT = os.path.join(ROOT, "crates", "namplivi-core", "src", "about.rs")
-OUTPUT = os.path.join(ROOT, "THIRD-PARTY-LICENSES.txt")
 KEPT = os.path.join(ROOT, "scripts", "licences")
 CARGO_CONFIG = os.path.join(ROOT, ".cargo", "config.toml")
 FETCH_DEPS = os.path.join(ROOT, "scripts", "fetch_deps.sh")
-TARGET = "x86_64-pc-windows-msvc"
 # Seconds a command of Cargo's or the compiler's may take: none asks a network.
 CEILING = 120
 OURS = ("namplivi", "namplivi-core")
@@ -88,16 +94,19 @@ TEXT = "=== Text "
 COMPONENT = "=== Component: "
 COVERS = "--- Covers: "
 NOTICE = "--- Notice: "
-HEADINGS = ("=== ", "--- ")
+# A text may hold a line of dashes or equal signs of its own, as LLVM's exception does: only these
+# four starts are refused.
+HEADINGS = (TEXT, COMPONENT, COVERS, NOTICE)
 
 # What a licence file of a package is named after, whatever its case and its extension.
 LICENCE_NAMES = ("LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "UNLICENSE", "NOTICE", "AUTHORS")
 # Of those, the files that are not a licence but a notice the component's own: given in full.
 NOTICE_NAMES = ("NOTICE", "AUTHORS", "COPYRIGHT", "PATENTS")
 
-# The engine's build, under a checkout, and the objects of what is shipped: the engine's DLL and
-# the plugin, by the folder of their CMake targets.
+# The engine's build, under a checkout.
 BUILD = os.path.join("build", "cmake", "Release")
+# The objects of what is shipped, by the folder of their CMake targets: the engine's library and
+# the plugin.
 SHIPPED = {
     "NampliviEngine": "engine",
     "NampliviNam": "plugin",
@@ -105,13 +114,62 @@ SHIPPED = {
     "NampliviPluginEngine": "plugin",
     "NampliviPlugin_VST3": "plugin",
 }
-WHERE = {
-    ("engine",): "In the engine, NampliviEngine.dll.",
-    ("plugin",): "In the plugin, Namplivi.vst3.",
-    ("engine", "plugin"): "In the engine, NampliviEngine.dll, and in the plugin, Namplivi.vst3.",
+
+HEAD_WINDOWS = """Third-party licences of Namplivi
+
+Namplivi for Windows, its executable, its engine (NampliviEngine.dll) and its
+VST3 plugin, is built with the components listed below. Each keeps its own
+licence, as its authors publish it.
+"""
+
+HEAD_MAC = """Third-party licences of Namplivi
+
+Namplivi for macOS, its application, its engine (libNampliviEngine.dylib) and
+its VST3 and Audio Unit plugins, is built with the components listed below.
+Each keeps its own licence, as its authors publish it.
+"""
+
+# What differs between the systems: the list's name for the system in about.rs, Cargo's target,
+# the tracked file, the compiler's objects, the plugin's targets and what the file says.
+SYSTEMS = {
+    "windows": {
+        "about": "WINDOWS",
+        "target": "x86_64-pc-windows-msvc",
+        "output": os.path.join(ROOT, "THIRD-PARTY-LICENSES.txt"),
+        "object": ".obj",
+        "shipped": SHIPPED,
+        "where": {
+            ("engine",): "In the engine, NampliviEngine.dll.",
+            ("plugin",): "In the plugin, Namplivi.vst3.",
+            ("engine", "plugin"): "In the engine, NampliviEngine.dll, and in the plugin, Namplivi.vst3.",
+        },
+        "head": HEAD_WINDOWS,
+    },
+    "macos": {
+        "about": "MAC",
+        "target": "aarch64-apple-darwin",
+        "output": os.path.join(ROOT, "THIRD-PARTY-LICENSES-macOS.txt"),
+        "object": ".o",
+        "shipped": {**SHIPPED, "NampliviPlugin_AU": "plugin"},
+        "where": {
+            ("engine",): "In the engine, libNampliviEngine.dylib.",
+            ("plugin",): "In the plugins, Namplivi.vst3 and Namplivi.component.",
+            ("engine", "plugin"): "In the engine, libNampliviEngine.dylib, and in the plugins, "
+                                  "Namplivi.vst3 and Namplivi.component.",
+        },
+        "head": HEAD_MAC,
+    },
 }
+
+
+def host_system():
+    """The system whose file this machine writes: its build and Rust's library are this system's."""
+    return "macos" if sys.platform == "darwin" else "windows"
 # The component of a library JUCE's bill of materials names, when the list calls it otherwise.
-JUCE_NAMES = {"pslextensions": "PreSonus Plug-In Extensions", "jpeglib": "IJG JPEG library"}
+JUCE_NAMES = {
+    "pslextensions": "PreSonus Plug-In Extensions", "jpeglib": "IJG JPEG library",
+    "AudioUnitSDK": "Audio Unit SDK",
+}
 # The files of Namplivi's `engine/` and `plugin/` that carry another's notice: the component they
 # come from.
 BORROWED = {
@@ -125,7 +183,7 @@ BORROWED = {
 # source is (root, path): under wxWidgets' sources ("wx"), Prism's ("prism"), `third_party/`
 # ("tp"), this repository ("repo") or `scripts/licences/` ("kept"); "header" takes the first comments
 # of a source file of the repository or of `third_party/` ("repo-header", "tp-header"), "header1"
-# its first block comment only; "notice"
+# its first block comment only, "header-notice" the same given as a notice; "notice"
 # marks a file given whole as a notice whatever its name. Rust's library ("rust") is read apart.
 # `native` marks the components of the engine and the plugin, which the build is checked against.
 NOT_CRATES = {
@@ -134,6 +192,11 @@ NOT_CRATES = {
         "sources": [("wx", "src/zlib/LICENSE"), ("tp", "JUCE/modules/juce_core/zip/zlib/LICENSE")],
         "notes": ["Built into wxWidgets, and into JUCE."],
         "native": True,
+        # wxWidgets' build for the Mac takes the system's zlib.
+        "macos": {
+            "sources": [("tp", "JUCE/modules/juce_core/zip/zlib/LICENSE")],
+            "notes": ["Built into JUCE."],
+        },
     },
     "libpng": {
         "sources": [
@@ -198,6 +261,14 @@ NOT_CRATES = {
             "JUCE/modules/juce_audio_processors_headless/format_types/pslextensions/ipslcontextinfo.h",
         )],
         "notes": ["Built into JUCE."],
+        "native": True,
+    },
+    "Audio Unit SDK": {
+        "sources": [
+            ("tp", "JUCE/modules/juce_audio_plugin_client/AU/AudioUnitSDK/LICENSE.txt"),
+            ("tp-header-notice", "JUCE/modules/juce_audio_plugin_client/AU/AudioUnitSDK/AUBase.cpp"),
+        ],
+        "notes": ["Built into JUCE's Audio Unit plugin."],
         "native": True,
     },
     "HarfBuzz": {
@@ -326,12 +397,7 @@ LIBRARY_NOT_LINKED = {
     "test",
 }
 
-HEAD = """Third-party licences of Namplivi
-
-Namplivi for Windows, its executable, its engine (NampliviEngine.dll) and its
-VST3 plugin, is built with the components listed below. Each keeps its own
-licence, as its authors publish it.
-
+HEAD_REST = """
 Namplivi itself is under the GNU Affero General Public License, version 3 or
 later: the file LICENSE, beside this one.
 
@@ -351,26 +417,29 @@ class Refused(Exception):
     """What the tool cannot write a true file from."""
 
 
-def components(source):
-    """The list of the About box: each component's name, its licence, and its crates, None when
-    it is not a crate."""
-    start = re.search(r"pub const COMPONENTS: \[\(&str, &str, Origin\); (\d+)\] = \[\n", source)
+def components(source, system):
+    """The list of the About box for `system`: each component's name, its licence, and its crates,
+    None when it is not a crate."""
+    start = re.search(r"pub const COMPONENTS: \[\(&str, &str, Origin, &\[Platform\]\); (\d+)\] = \[\n", source)
     if not start:
         raise Refused("the list COMPONENTS is not in about.rs as the tool reads it")
     body = source[start.end():source.index("\n];", start.end())]
     entry = re.compile(
-        r'\(\s*"([^"]+)",\s*"([^"]+)",\s*(Crate|NotACrate|Crates\(&\[(.*?)\]\)),?\s*\)', re.S
+        r'\(\s*"([^"]+)",\s*"([^"]+)",\s*(Crate|NotACrate|Crates\(&\[(.*?)\]\)),\s*(BOTH|WINDOWS|MAC),?\s*\)', re.S
     )
     found = []
-    for name, licence, origin, crates in entry.findall(body):
+    read = entry.findall(body)
+    if len(read) != int(start.group(1)):
+        raise Refused(f"the list COMPONENTS has {start.group(1)} entries, and {len(read)} were read")
+    for name, licence, origin, crates, on in read:
+        if on not in ("BOTH", SYSTEMS[system]["about"]):
+            continue
         if origin == "Crate":
             found.append((name, licence, [name]))
         elif origin == "NotACrate":
             found.append((name, licence, None))
         else:
             found.append((name, licence, re.findall(r'"([^"]+)"', crates)))
-    if len(found) != int(start.group(1)):
-        raise Refused(f"the list COMPONENTS has {start.group(1)} entries, and {len(found)} were read")
     return found
 
 
@@ -623,10 +692,17 @@ def library_crate(title, crate):
     return said, files
 
 
-def library_notices(page, rlibs):
+def library_versions(lock):
+    """The version of each crate of Rust's library, from the library's own `Cargo.lock`."""
+    return dict(re.findall(r'(?m)^name = "([^"]+)"\nversion = "([^"]+)"$', lock))
+
+
+def library_notices(page, rlibs, versions=None):
     """Of Rust's copyright page for the library: its part on the library's own files, then, for
     each crate built into the library for the target, under every version the page gives of it,
-    what the page says of it and its licence files. Returns the notices and the licence files."""
+    what the page says of it and its licence files. A crate the page leaves out takes the files
+    kept for it in `scripts/licences/<name>-<version>/`, at the version `versions` gives, the
+    library's `Cargo.lock`. Returns the notices and the licence files."""
     own, crates = library_parts(page)
     notices = [("COPYRIGHT-library.html, the library's own files", page_text(own))]
     files = []
@@ -643,10 +719,20 @@ def library_notices(page, rlibs):
                 files.extend(texts)
                 found = True
         if not found:
-            raise Refused(
-                f"Rust's library holds the crate {rlib}, and its copyright page has no notice for "
-                "it: say in scripts/licences.py whether it is the library's own or not linked"
-            )
+            version = next((versions[name] for name in sorted(names) if name in (versions or {})), None)
+            kept = os.path.join(KEPT, f"{rlib}-{version}") if version else None
+            if not kept or not licence_files(kept):
+                raise Refused(
+                    f"Rust's library holds the crate {rlib}, and its copyright page has no notice for "
+                    "it: say in scripts/licences.py whether it is the library's own or not linked, or "
+                    "keep its licence files in scripts/licences/<name>-<version>/, at the version "
+                    "the library's Cargo.lock names (`rustup component add rust-src` installs it)"
+                )
+            title = f"{rlib}-{version}"
+            notices.append((f"Rust's library, {title}",
+                            f"Built into Rust's library, which its copyright page does not say; "
+                            f"the licence files of {title}."))
+            files.extend((f"{title}, {one}", read_text(os.path.join(kept, one))) for one in licence_files(kept))
     return notices, files
 
 
@@ -781,10 +867,10 @@ def name_runs_within(body):
 REPEAT_MIN_CHARS = 200
 
 
-def render(sections):
-    """The file's text. A section: name, licence, crates (name and version), notes, files and
-    notices (name and text)."""
-    out = [HEAD]
+def render(sections, system="windows"):
+    """The file's text for `system`. A section: name, licence, crates (name and version), notes,
+    files and notices (name and text)."""
+    out = [SYSTEMS[system]["head"] + HEAD_REST]
     for section in sections:
         out.append(f"{section['name']}: {section['licence']}\n")
     found = texts(sections)
@@ -877,23 +963,29 @@ def licences_then_notices(files):
     return [one for one in files if not is_notice(one[0])], [one for one in files if is_notice(one[0])]
 
 
-def rust_library():
-    """The notes, the licence texts and the notices of Rust's standard library, from the installed
-    toolchain."""
+def rust_library(target):
+    """The notes, the licence texts and the notices of Rust's standard library for `target`, from
+    the installed toolchain."""
     sysroot = run("rustc", "--print", "sysroot").strip()
     version = run("rustc", "--version").split(" ")[1]
     documents = os.path.join(sysroot, "share", "doc", "rust")
     page = os.path.join(documents, "COPYRIGHT-library.html")
-    libraries = os.path.join(sysroot, "lib", "rustlib", TARGET, "lib")
+    libraries = os.path.join(sysroot, "lib", "rustlib", target, "lib")
     if not os.path.isfile(page) or not os.path.isdir(libraries):
-        raise Refused(f"the Rust toolchain lacks its copyright page or its libraries for {TARGET}")
+        raise Refused(f"the Rust toolchain lacks its copyright page or its libraries for {target}")
     rlibs = {
         re.sub(r"^lib(.+)-[0-9a-f]+\.rlib$", r"\1", name)
         for name in os.listdir(libraries) if name.endswith(".rlib")
     }
     with open(page, encoding="utf-8") as f:
         page = f.read()
-    notices, files = library_notices(page, rlibs)
+    # The versions of the library's crates, which the rust-src component carries.
+    lock = os.path.join(sysroot, "lib", "rustlib", "src", "rust", "library", "Cargo.lock")
+    versions = {}
+    if os.path.isfile(lock):
+        with open(lock, encoding="utf-8") as f:
+            versions = library_versions(f.read())
+    notices, files = library_notices(page, rlibs, versions)
     relatives = [f"licenses/{name}.txt" for name in library_licences(page)]
     files += files_under(documents, relatives, "Rust standard library")
     return [f"Version {version}."], files, notices
@@ -1026,11 +1118,12 @@ def ninja_deps(data):
     }
 
 
-def current_objects(build_ninja):
-    """The objects the build makes today, and the CMake target of each."""
+def current_objects(build_ninja, suffix=".obj"):
+    """The objects the build makes today, their names ending in `suffix`, and the CMake target of
+    each."""
     objects = {}
     for line in build_ninja.split("\n"):
-        found = re.match(r"build (CMakeFiles[\\/]([^\\/]+)\.dir[^:]*?\.obj):", line)
+        found = re.match(rf"build (CMakeFiles[\\/]([^\\/]+)\.dir[^:]*?{re.escape(suffix)}):", line)
         if found:
             objects[found.group(1).replace("\\", "/")] = found.group(2)
     return objects
@@ -1083,24 +1176,25 @@ def component_of(path, checkout, vendored):
     return None
 
 
-def compiled(checkout, vendored):
+def compiled(checkout, vendored, system="windows"):
     """Each component the engine's build compiles into what is shipped, with where: the engine,
     the plugin or both."""
+    shipped = SYSTEMS[system]["shipped"]
     build = os.path.join(checkout, BUILD)
     with open(os.path.join(build, ".ninja_deps"), "rb") as f:
         deps = ninja_deps(f.read())
     with open(os.path.join(build, "build.ninja"), encoding="utf-8") as f:
-        objects = current_objects(f.read())
+        objects = current_objects(f.read(), SYSTEMS[system]["object"])
     parts = {}
     for output, target in objects.items():
-        if target not in SHIPPED:
+        if target not in shipped:
             continue
         if output not in deps:
             raise Refused(f"the engine's build has not compiled {output}: build it again")
         for path in deps[output]:
             name = component_of(path, checkout, vendored)
             if name:
-                parts.setdefault(name, set()).add(SHIPPED[target])
+                parts.setdefault(name, set()).add(shipped[target])
     return parts
 
 
@@ -1126,20 +1220,28 @@ def native_version(name, pinned, vendored, juce):
     }.get(name)
 
 
-def sources_of(name, roots, nam):
+def not_a_crate(name, system):
+    """What `NOT_CRATES` says of a component on `system`: its entry, with what differs there."""
+    entry = dict(NOT_CRATES[name])
+    entry.update(entry.pop("macos", {}) if system == "macos" else {})
+    entry.pop("macos", None)
+    return entry
+
+
+def sources_of(name, roots, nam, system="windows"):
     """The licence texts and the notices of a component that is not a crate."""
     files = []
-    for kind, relative in NOT_CRATES[name]["sources"]:
+    for kind, relative in not_a_crate(name, system)["sources"]:
         relative = relative.replace("{nam}", nam)
         root = roots[kind.split("-")[0]]
         path = os.path.join(root, *relative.split("/"))
         if not os.path.isfile(path):
             raise Refused(f"{name}: {relative} is not in its sources")
         shown = os.path.basename(relative) if kind.startswith(("tp", "repo")) else relative
-        if kind.endswith(("-header", "-header1")):
+        if kind.endswith(("-header", "-header1", "-header-notice")):
             with open(path, encoding="utf-8", errors="replace") as f:
                 text = first_comment(f.read(), kind.endswith("-header1"))
-            files.append((f"{shown}, its first comment", text, False))
+            files.append((f"{shown}, its first comment", text, kind.endswith("-notice")))
         elif kind == "repo" and relative == "LICENSE":
             files.append(("LICENSE, the GNU AGPL 3.0", read_text(path), False))
         else:
@@ -1147,12 +1249,14 @@ def sources_of(name, roots, nam):
     return [(n, t) for n, t, notice in files if not notice], [(n, t) for n, t, notice in files if notice]
 
 
-def gather_sections():
-    """What `render` lays out, from this machine's sources."""
+def gather_sections(system=None):
+    """What `render` lays out for `system`, this machine's by default, from this machine's
+    sources."""
+    system = system or host_system()
     with open(ABOUT, encoding="utf-8") as f:
-        listed = components(f.read())
+        listed = components(f.read(), system)
     versions = linked(run(
-        "cargo", "tree", "--package", "namplivi", "--target", TARGET, "--edges", "normal",
+        "cargo", "tree", "--package", "namplivi", "--target", SYSTEMS[system]["target"], "--edges", "normal",
         "--offline", "--locked", "--prefix", "depth", "--no-dedupe", "--format", "{p}",
     ))
     compare(listed, versions)
@@ -1161,7 +1265,7 @@ def gather_sections():
     tp = os.path.join(tp_checkout, "third_party")
     check_pins(tp, pinned)
     vendored, juce = juce_vendored(tp)
-    built = compiled(checkout_with(os.path.join(BUILD, ".ninja_deps")), vendored)
+    built = compiled(checkout_with(os.path.join(BUILD, ".ninja_deps")), vendored, system)
     compare_native(listed, built)
     metadata = json.loads(run("cargo", "metadata", "--format-version", "1", "--offline", "--locked"))
     packages = {(package["name"], package["version"]): package for package in metadata["packages"]}
@@ -1177,18 +1281,18 @@ def gather_sections():
             continue
         if name not in NOT_CRATES:
             raise Refused(f"{name} is not a crate, and scripts/licences.py does not know where its texts are")
-        entry = NOT_CRATES[name]
+        entry = not_a_crate(name, system)
         notes = list(entry.get("notes", []))
         if entry["sources"][0][0] == "rust":
-            notes, files, notices = rust_library()
+            notes, files, notices = rust_library(SYSTEMS[system]["target"])
         else:
-            files, notices = sources_of(name, roots, nam)
+            files, notices = sources_of(name, roots, nam, system)
         if entry.get("native"):
             version = native_version(name, pinned, vendored, juce)
             if version:
                 inside = " in JUCE" if any(kind == "wx" for kind, _ in entry["sources"]) else ""
                 notes.insert(0, f"Version {version}{inside}.")
-            notes.append(WHERE[tuple(sorted(built[name]))])
+            notes.append(SYSTEMS[system]["where"][tuple(sorted(built[name]))])
         sections.append({
             "name": name, "licence": licence, "crates": [], "notes": notes, "files": files,
             "notices": notices,
@@ -1196,12 +1300,13 @@ def gather_sections():
     return sections
 
 
-def gather():
-    return render(gather_sections())
+def gather(system=None):
+    system = system or host_system()
+    return render(gather_sections(system), system)
 
 
 def main(argv):
-    output = OUTPUT
+    output = SYSTEMS[host_system()]["output"]
     if "--output" in argv:
         at = argv.index("--output")
         if at + 1 >= len(argv):
@@ -1225,7 +1330,7 @@ def main(argv):
                 current = f.read()
         if current != text:
             print(
-                "licences: THIRD-PARTY-LICENSES.txt is not what the sources give today: "
+                f"licences: {os.path.basename(output)} is not what the sources give today: "
                 "run python -I -X utf8 scripts/licences.py",
                 file=sys.stderr,
             )

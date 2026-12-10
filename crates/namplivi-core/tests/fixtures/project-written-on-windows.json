@@ -1,0 +1,75 @@
+{
+  "version": 6,
+  "board": {
+    "roots": [
+      {
+        "id": "4b0f3c1e-6a2d-4e8f-9b1a-2c3d4e5f6a70",
+        "kind": "block",
+        "name": "clean",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "nam",
+        "parameters": {},
+        "model": {
+          "path": "models/Clean amp.nam",
+          "sha256": "ae92a8f3a2f243debfa070f38dc9651677b2694839be50747bc16174f3e97678",
+          "assumedSampleRate": null,
+          "submodel": null
+        },
+        "impulseResponse": null
+      },
+      {
+        "id": "5c1a4d2f-7b3e-4f90-8c2b-3d4e5f6a7b81",
+        "kind": "block",
+        "name": "lead",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "nam",
+        "parameters": {},
+        "model": {
+          "path": "tones/live/Lead.nam",
+          "sha256": "c8577f07335f3db0d42011a02d395f40d487163b1f2d44f91b27a303de561d31",
+          "assumedSampleRate": null,
+          "submodel": null
+        },
+        "impulseResponse": null
+      },
+      {
+        "id": "6d2b5e3a-8c4f-4a01-9d3c-4e5f6a7b8c92",
+        "kind": "block",
+        "name": "crunch",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "nam",
+        "parameters": {},
+        "model": {
+          "path": "../shared/Crunch.nam",
+          "sha256": "0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c",
+          "assumedSampleRate": null,
+          "submodel": null
+        },
+        "impulseResponse": null
+      },
+      {
+        "id": "7e3c6f4b-9d5a-4b12-8e4d-5f6a7b8c9da3",
+        "kind": "block",
+        "name": "other drive",
+        "bypassed": false,
+        "rawOutputChosen": false,
+        "children": [],
+        "processor": "nam",
+        "parameters": {},
+        "model": {
+          "path": "D:\\Tones\\Solo.nam",
+          "sha256": "1f2e3d4c5b6a79880716a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+          "assumedSampleRate": null,
+          "submodel": null
+        },
+        "impulseResponse": null
+      }
+    ]
+  }
+}

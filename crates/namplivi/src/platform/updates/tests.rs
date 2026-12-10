@@ -49,7 +49,7 @@ fn download(
     key: &str,
     name: &str,
 ) -> Result<PathBuf, ship_shape::UpdateError> {
-    let config = configuration("someone/thing", Path::new(r"C:\nowhere"), key);
+    let config = configuration("someone/thing", None, Path::new(r"C:\nowhere"), key);
     let file = format!("namplivi_test_{name}_{}.exe", std::process::id());
     let installed = std::env::temp_dir().join(&file);
     let _ = std::fs::remove_file(&installed);
@@ -141,10 +141,12 @@ fn what_ship_shape_answers_is_read_for_the_core() {
 
 /// What ship-shape is handed: the installer's name, said to be an installer, this version, the
 /// compiled key, and the three arguments of a silent update.
+/// Windows only: the arguments are Inno Setup's, and the log path joins with Windows' separator.
+#[cfg(windows)]
 #[test]
 fn ship_shape_is_told_of_an_installer_run_silently() {
     let folder = Path::new(r"D:\Profiles\some one\AppData\Local\Namplivi");
-    let config = configuration("someone/thing", folder, PUBLIC_KEY);
+    let config = configuration("someone/thing", None, folder, PUBLIC_KEY);
     assert_eq!(config.github_repo, "someone/thing");
     assert_eq!(config.app_name, "namplivi");
     assert_eq!(config.current_version, env!("CARGO_PKG_VERSION"));
@@ -158,6 +160,24 @@ fn ship_shape_is_told_of_an_installer_run_silently() {
             r#"/LOG="D:\Profiles\some one\AppData\Local\Namplivi\setup.log""#
         ]
     );
+}
+
+/// On the Mac ship-shape starts the new version through `open`, which hands it none of this
+/// run's environment: the repository the setting names is handed to it, so that a trial keeps
+/// asking the trial's releases after the update. With no setting, nothing is handed.
+#[test]
+fn the_repository_the_setting_names_is_handed_to_the_version_started_after_an_update() {
+    let folder = Path::new("/nowhere");
+    let trial = configuration("someone/trial", Some("someone/trial"), folder, PUBLIC_KEY);
+    assert_eq!(
+        trial.macos_relaunch_env,
+        [(
+            REPOSITORY_SETTING.to_string(),
+            std::ffi::OsString::from("someone/trial")
+        )]
+    );
+    let own = configuration("someone/thing", None, folder, PUBLIC_KEY);
+    assert!(own.macos_relaunch_env.is_empty());
 }
 
 /// A failed installation copies the end of the installer's log, not all of it.

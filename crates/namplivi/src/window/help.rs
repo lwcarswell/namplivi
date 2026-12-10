@@ -6,16 +6,11 @@
 use namplivi_core::block_types::type_label;
 use namplivi_core::chain::NodeKind;
 
+use namplivi_core::dialog_keys::{self, DialogKey};
+use namplivi_core::tabs::NUMBERED_TABS;
+
 use super::*;
 use crate::help_keys;
-
-/// F1 alone, the help's key in every window.
-pub(super) const F1: Chord = Chord {
-    ctrl: false,
-    alt: false,
-    shift: false,
-    key: Key::F(1),
-};
 
 impl MainWindow {
     /// F1, pressed at `at` in the top-level window `root`: the main window, or one that has a help.
@@ -102,26 +97,38 @@ impl MainWindow {
                 parameters::find(node, address.id)
             });
         if let Some(descriptor) = setting {
-            return parameters::setting_help(descriptor);
+            return parameters::setting_help(descriptor, self.registry.platform());
         }
         if page.compact.has_focus()
             && let Some(descriptor) = page.compact.current_descriptor()
         {
             return if page.compact.typing() {
-                parameters::setting_help(descriptor)
+                parameters::setting_help(descriptor, self.registry.platform())
             } else {
-                parameters::compact_help(descriptor)
+                parameters::compact_help(descriptor, self.registry.platform())
             };
         }
         if self.help_button.has_focus() {
-            return command_help(CommandId::Help);
+            return command_help(CommandId::Help, crate::platform::current());
         }
         if page.input_mode_has_focus() {
             return t("Input mode of the plugin's instance: what it plays. Up and Down choose it.");
         }
         if self.notebook.has_focus() {
-            return t(
-                "Tabs: Left and Right go from one tab to the other. Ctrl+Tab, and Ctrl+1 to Ctrl+9, reach them from anywhere in the window.",
+            let written = |id| {
+                let chord = self.registry.get(id).chord.expect("a tab chord");
+                chord.written(self.registry.platform())
+            };
+            let last = u8::try_from(NUMBERED_TABS).expect("nine tabs");
+            return fill(
+                &t(
+                    "Tabs: Left and Right go from one tab to the other. {0}, and {1} to {2}, reach them from anywhere in the window.",
+                ),
+                &[
+                    &written(CommandId::NextTab),
+                    &written(CommandId::GoToTab(1)),
+                    &written(CommandId::GoToTab(last)),
+                ],
             );
         }
         let session = self.session.borrow();
@@ -138,18 +145,28 @@ impl MainWindow {
                     block_help(&self.registry, &name, &kind, |id| situation.available(id))
                 })
             }
-            None => format!(
-                "{} {}",
-                t("Empty chain."),
-                fill(
-                    &t(
-                        "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} Alt: the menu bar."
+            None => {
+                let platform = self.registry.platform();
+                let tab = fill(
+                    &t("Tab and {0}: the chain, the Keyboard help button, then the tabs."),
+                    &[&DialogKey::PreviousControl.written(platform)],
+                );
+                let keys = match dialog_keys::menu_bar(platform) {
+                    Some(menu_bar) => fill(
+                        &t(
+                            "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} {1}: the menu bar.",
+                        ),
+                        &[&tab, &menu_bar],
                     ),
-                    &[&t(
-                        "Tab and Shift+Tab: the chain, the Keyboard help button, then the tabs."
-                    )],
-                )
-            ),
+                    None => fill(
+                        &t(
+                            "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0}",
+                        ),
+                        &[&tab],
+                    ),
+                };
+                format!("{} {keys}", t("Empty chain."))
+            }
         }
     }
 }
@@ -178,7 +195,10 @@ pub(crate) enum TextHelp {
 
 /// What F1 says in a read-only text window.
 pub(crate) fn text_window_help() -> String {
-    t(
-        "A read-only text: the arrows read it, Shift with the arrows selects, Ctrl+C copies. Escape closes the window.",
+    fill(
+        &t(
+            "A read-only text: the arrows read it, Shift with the arrows selects, {0} copies. Escape closes the window.",
+        ),
+        &[&DialogKey::Copy.written(crate::platform::current())],
     )
 }

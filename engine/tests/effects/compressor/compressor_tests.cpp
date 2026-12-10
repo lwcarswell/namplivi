@@ -12,7 +12,7 @@
 #include <new>
 #include <stdexcept>
 #include <vector>
-#include <immintrin.h>
+#include "tests/float_csr.h"
 
 namespace {
 using namespace namplivi;

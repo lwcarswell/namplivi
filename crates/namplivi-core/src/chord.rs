@@ -1,14 +1,16 @@
 //! Keyboard chords: what a command is bound to, parsed from the written form the menu bar uses
-//! (`"Ctrl+Shift+P"`), and which keys belong to the screen reader.
+//! (`"Ctrl+Shift+P"`), written for the user the way their system names keys, and which keys
+//! belong to the screen reader.
 
 use std::fmt;
 
-use crate::text::t;
+use crate::platform::Platform;
+use crate::text::{fill, t};
 
 /// A key that can end a chord.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Key {
-    /// `'A'` to `'Z'` or `'0'` to `'9'`, upper case.
+    /// `'A'` to `'Z'` or `'0'` to `'9'`, upper case, or a printable ASCII sign other than `+`.
     Char(char),
     /// F1 to F24.
     F(u8),
@@ -20,7 +22,10 @@ pub enum Key {
     Enter,
     Escape,
     Tab,
+    /// The key that deletes forward: Delete on Windows, Forward Delete on a Mac.
     Delete,
+    /// The key that deletes backward: Backspace on Windows, the Mac's Delete key.
+    Back,
     Home,
     End,
     PageUp,
@@ -32,9 +37,14 @@ pub enum Key {
 }
 
 /// One chord: modifiers plus a key. `Ctrl` alone is not a chord, so it cannot be written.
+///
+/// `ctrl` is the modifier wxWidgets calls Ctrl: Ctrl on Windows, Command on a Mac. `mac_control`
+/// is the Mac's physical Control key, which wxWidgets calls RawCtrl; Windows has no such
+/// separate key, and its registry refuses it. `alt` is Alt on Windows, Option on a Mac.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Chord {
     pub ctrl: bool,
+    pub mac_control: bool,
     pub alt: bool,
     pub shift: bool,
     pub key: Key,
@@ -49,7 +59,8 @@ pub enum ChordError {
 }
 
 impl Chord {
-    /// Parses `"Ctrl+Alt+Shift+Key"`; the modifiers may come in any order, case does not matter.
+    /// Parses `"RawCtrl+Ctrl+Alt+Shift+Key"`; the modifiers may come in any order, case does not
+    /// matter.
     pub fn parse(text: &str) -> Result<Self, ChordError> {
         let text = text.trim();
         if text.is_empty() {
@@ -59,6 +70,7 @@ impl Chord {
         let (last, modifiers) = parts.split_last().expect("split yields at least one part");
         let mut chord = Chord {
             ctrl: false,
+            mac_control: false,
             alt: false,
             shift: false,
             key: Key::Space,
@@ -66,6 +78,7 @@ impl Chord {
         for modifier in modifiers {
             let flag = match modifier.to_ascii_uppercase().as_str() {
                 "CTRL" => &mut chord.ctrl,
+                "RAWCTRL" => &mut chord.mac_control,
                 "ALT" => &mut chord.alt,
                 "SHIFT" => &mut chord.shift,
                 _ => return Err(ChordError::UnknownKey((*modifier).to_string())),
@@ -76,7 +89,7 @@ impl Chord {
             *flag = true;
         }
         chord.key = parse_key(last).ok_or_else(|| match last.to_ascii_uppercase().as_str() {
-            "CTRL" | "ALT" | "SHIFT" => ChordError::NoKey(text.to_string()),
+            "CTRL" | "RAWCTRL" | "ALT" | "SHIFT" => ChordError::NoKey(text.to_string()),
             _ => ChordError::UnknownKey((*last).to_string()),
         })?;
         Ok(chord)
@@ -89,18 +102,43 @@ impl Chord {
 
     /// The written form wxWidgets parses after the tab of a menu label, always in English.
     pub fn accelerator(&self) -> String {
-        self.compose(english_name)
+        self.accelerator_with_raw_control()
     }
 
-    /// The form spoken and shown to the user, with the key names of the interface's language.
-    pub fn written(&self) -> String {
-        self.compose(spoken_name)
+    /// The form spoken and shown to the user on `platform`, with the key names of the interface's
+    /// language: `Ctrl+Shift+Z` on Windows; on a Mac, Apple's names in Apple's order (Control,
+    /// Option, Shift, Command), joined as the language joins them: `Shift-Command-Z`.
+    pub fn written(&self, platform: Platform) -> String {
+        match platform {
+            Platform::Windows => self.compose(spoken_name),
+            Platform::Mac => self.mac_written(),
+        }
+    }
+
+    fn mac_written(&self) -> String {
+        let mut parts: Vec<String> = [
+            (self.mac_control, "Control"),
+            (self.alt, "Option"),
+            (self.shift, "Shift"),
+            (self.ctrl, "Command"),
+        ]
+        .into_iter()
+        .filter(|(held, _)| *held)
+        .map(|(_, modifier)| mac_modifier_name(modifier))
+        .collect();
+        parts.push(mac_key_name(self.key));
+        // TRANSLATORS: Joins the keys of a Mac shortcut, as Apple writes them in this language:
+        // "Shift-Command-Z" in English, "Maj + Commande + Z" in French.
+        let join = t("{0}-{1}");
+        let mut parts = parts.into_iter();
+        let first = parts.next().expect("a chord has a key");
+        parts.fold(first, |text, part| fill(&join, &[&text, &part]))
     }
 
     fn compose(&self, name: impl Fn(Part) -> String) -> String {
         let mut text = String::new();
         for (held, modifier) in [
-            (self.ctrl, Part::Ctrl),
+            (self.ctrl || self.mac_control, Part::Ctrl),
             (self.alt, Part::Alt),
             (self.shift, Part::Shift),
         ] {
@@ -116,6 +154,53 @@ impl Chord {
         }
         text
     }
+
+    /// The written form wxWidgets parses after the tab of a menu label, the Mac's Control key
+    /// included, which a Windows chord never holds.
+    fn accelerator_with_raw_control(&self) -> String {
+        if self.mac_control {
+            let rest = Chord {
+                mac_control: false,
+                ..*self
+            };
+            format!("RawCtrl+{}", rest.compose(english_name))
+        } else {
+            self.compose(english_name)
+        }
+    }
+}
+
+/// The name Apple gives a modifier, `"Control"`, `"Option"`, `"Shift"` or `"Command"`, in the
+/// interface's language.
+fn mac_modifier_name(modifier: &str) -> String {
+    match modifier {
+        "Control" => t("Control"),
+        "Option" => t("Option"),
+        "Shift" => t("Shift"),
+        _ => t("Command"),
+    }
+}
+
+/// The name Apple gives a key, in the interface's language. Where Apple's English name is the
+/// one Windows uses, the string is shared.
+fn mac_key_name(key: Key) -> String {
+    match key {
+        Key::Char(',') => t("Comma"),
+        Key::Char('[') => t("Left Bracket"),
+        Key::Char(']') => t("Right Bracket"),
+        Key::Char(c) => c.to_string(),
+        Key::F(n) => format!("F{n}"),
+        Key::Up => t("Up Arrow"),
+        Key::Down => t("Down Arrow"),
+        Key::Left => t("Left Arrow"),
+        Key::Right => t("Right Arrow"),
+        Key::Space => t("Space bar"),
+        Key::Enter => t("Return"),
+        Key::Delete => t("Forward Delete"),
+        // The key Windows calls Backspace is labelled Delete on a Mac.
+        Key::Back => t("Delete"),
+        key => spoken_name(Part::Key(key)),
+    }
 }
 
 impl fmt::Display for Chord {
@@ -128,7 +213,7 @@ fn parse_key(text: &str) -> Option<Key> {
     let upper = text.to_ascii_uppercase();
     let mut chars = upper.chars();
     if let (Some(c), None) = (chars.next(), chars.next())
-        && c.is_ascii_alphanumeric()
+        && (c.is_ascii_alphanumeric() || (c.is_ascii_punctuation() && c != '+'))
     {
         return Some(Key::Char(c));
     }
@@ -147,6 +232,7 @@ fn parse_key(text: &str) -> Option<Key> {
         "ESCAPE" | "ESC" => Key::Escape,
         "TAB" => Key::Tab,
         "DELETE" | "DEL" => Key::Delete,
+        "BACK" | "BACKSPACE" => Key::Back,
         "HOME" => Key::Home,
         "END" => Key::End,
         "PAGEUP" | "PGUP" => Key::PageUp,
@@ -184,6 +270,7 @@ fn english_name(part: Part) -> String {
         Part::Key(Key::Escape) => "Escape",
         Part::Key(Key::Tab) => "Tab",
         Part::Key(Key::Delete) => "Delete",
+        Part::Key(Key::Back) => "Back",
         Part::Key(Key::Home) => "Home",
         Part::Key(Key::End) => "End",
         Part::Key(Key::PageUp) => "PageUp",
@@ -212,8 +299,8 @@ macro_rules! named_keys {
 }
 
 named_keys!(
-    Up, Down, Left, Right, Space, Enter, Escape, Tab, Delete, Home, End, PageUp, PageDown, Insert,
-    CapsLock, Numpad,
+    Up, Down, Left, Right, Space, Enter, Escape, Tab, Delete, Back, Home, End, PageUp, PageDown,
+    Insert, CapsLock, Numpad,
 );
 
 /// Each name wxWidgets writes in a menu item's accelerator text, as the msgid it translates under
@@ -252,6 +339,7 @@ fn wx_name(part: Part) -> Option<&'static str> {
         Part::Key(Key::Escape) => "Esc",
         Part::Key(Key::Tab) => "Tab",
         Part::Key(Key::Delete) => "Delete",
+        Part::Key(Key::Back) => "Back",
         Part::Key(Key::Home) => "Home",
         Part::Key(Key::End) => "End",
         Part::Key(Key::PageUp) => "Page Up",
@@ -276,6 +364,7 @@ fn spoken_name(part: Part) -> String {
         Part::Key(Key::Escape) => t("Escape"),
         Part::Key(Key::Tab) => t("Tab"),
         Part::Key(Key::Delete) => t("Delete"),
+        Part::Key(Key::Back) => t("Backspace"),
         Part::Key(Key::Home) => t("Home"),
         Part::Key(Key::End) => t("End"),
         Part::Key(Key::PageUp) => t("Page Up"),
@@ -302,6 +391,7 @@ mod tests {
             chord("Ctrl+Shift+P"),
             Chord {
                 ctrl: true,
+                mac_control: false,
                 alt: false,
                 shift: true,
                 key: Key::Char('P')
@@ -348,12 +438,101 @@ mod tests {
     fn the_accelerator_is_english_and_the_written_form_follows_the_language() {
         crate::text::with_locale("fr", || {
             assert_eq!(chord("shift+ctrl+p").accelerator(), "Ctrl+Shift+P");
-            assert_eq!(chord("Ctrl+Shift+P").written(), "Ctrl+Maj+P");
-            assert_eq!(chord("Alt+Up").written(), "Alt+haut");
+            assert_eq!(
+                chord("Ctrl+Shift+P").written(Platform::Windows),
+                "Ctrl+Maj+P"
+            );
+            assert_eq!(chord("Alt+Up").written(Platform::Windows), "Alt+haut");
             assert_eq!(chord("F12").accelerator(), "F12");
         });
         crate::text::with_locale("en", || {
-            assert_eq!(chord("Ctrl+Shift+P").written(), "Ctrl+Shift+P")
+            assert_eq!(
+                chord("Ctrl+Shift+P").written(Platform::Windows),
+                "Ctrl+Shift+P"
+            )
         });
+    }
+
+    #[test]
+    fn the_macs_control_key_is_a_modifier_of_its_own() {
+        let control_m = chord("RawCtrl+M");
+        assert!(control_m.mac_control && !control_m.ctrl);
+        assert_ne!(control_m, chord("Ctrl+M"));
+        assert_eq!(control_m.accelerator(), "RawCtrl+M");
+        assert_eq!(
+            chord("rawctrl+shift+space").accelerator(),
+            "RawCtrl+Shift+Space"
+        );
+        assert_eq!(
+            Chord::parse("RawCtrl"),
+            Err(ChordError::NoKey("RawCtrl".into()))
+        );
+    }
+
+    #[test]
+    fn the_macs_keys_and_signs_can_end_a_chord() {
+        assert_eq!(chord("Ctrl+Back").key, Key::Back);
+        assert_eq!(chord("Ctrl+,").key, Key::Char(','));
+        assert_eq!(chord("Ctrl+Shift+]").key, Key::Char(']'));
+        assert_eq!(chord("Ctrl+Shift+[").accelerator(), "Ctrl+Shift+[");
+        assert_eq!(chord("Back").accelerator(), "Back");
+    }
+
+    #[test]
+    fn on_a_mac_a_chord_is_written_as_apple_writes_it() {
+        let cases = [
+            ("Ctrl+Shift+Z", "Shift-Command-Z", "Maj + Commande + Z"),
+            ("RawCtrl+M", "Control-M", "Contrôle + M"),
+            (
+                "RawCtrl+Shift+Space",
+                "Control-Shift-Space bar",
+                "Contrôle + Maj + Barre d’espace",
+            ),
+            ("Alt+Up", "Option-Up Arrow", "Option + Flèche vers le haut"),
+            ("Ctrl+,", "Command-Comma", "Commande + Virgule"),
+            (
+                "Ctrl+Shift+]",
+                "Shift-Command-Right Bracket",
+                "Maj + Commande + Crochet droit",
+            ),
+            ("Back", "Delete", "Suppr"),
+            ("Ctrl+Back", "Command-Delete", "Commande + Suppr"),
+            ("Delete", "Forward Delete", "Suppression avant"),
+            (
+                "RawCtrl+Shift+Tab",
+                "Control-Shift-Tab",
+                "Contrôle + Maj + Tab",
+            ),
+            (
+                "Ctrl+Shift+Home",
+                "Shift-Command-Home",
+                "Maj + Commande + Origine",
+            ),
+            ("F5", "F5", "F5"),
+            ("Enter", "Return", "Retour"),
+        ];
+        for (text, english, french) in cases {
+            let chord = chord(text);
+            crate::text::with_locale("en", || {
+                assert_eq!(chord.written(Platform::Mac), english, "{text}")
+            });
+            crate::text::with_locale("fr", || {
+                assert_eq!(chord.written(Platform::Mac), french, "{text}")
+            });
+        }
+    }
+
+    #[test]
+    fn a_mac_chord_never_says_ctrl_nor_alt() {
+        for text in ["Ctrl+Alt+Shift+A", "RawCtrl+Alt+F2", "Ctrl+Tab"] {
+            for locale in ["en", "fr"] {
+                let written =
+                    crate::text::with_locale(locale, || chord(text).written(Platform::Mac));
+                assert!(
+                    !written.contains("Ctrl") && !written.contains("Alt"),
+                    "{written}"
+                );
+            }
+        }
     }
 }

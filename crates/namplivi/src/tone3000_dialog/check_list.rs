@@ -50,6 +50,8 @@ impl CheckList {
     /// or the last row if there are fewer, otherwise the first.
     pub(super) fn set_rows(&self, rows: &[(String, bool)]) {
         let focused = self.focused();
+        // The rows' data, which holds their state outside Windows, goes with them.
+        self.list.cleanup_custom_data();
         self.list.delete_all_items();
         for (i, (text, checked)) in rows.iter().enumerate() {
             self.list.insert_item(i as i64, text, None);
@@ -68,12 +70,29 @@ impl CheckList {
             .collect()
     }
 
+    #[cfg(windows)]
     pub(super) fn is_checked(&self, item: usize) -> bool {
         crate::platform::list_check(self.list.get_handle(), item)
     }
 
+    #[cfg(windows)]
     pub(super) fn check(&self, item: usize, checked: bool) {
         crate::platform::set_list_check(self.list.get_handle(), item, checked);
+    }
+
+    /// macOS: the list has no check boxes; each row keeps its state as its data, and neither
+    /// shows nor says it.
+    #[cfg(not(windows))]
+    pub(super) fn is_checked(&self, item: usize) -> bool {
+        self.list
+            .get_custom_data(item as u64)
+            .and_then(|data| data.downcast_ref::<bool>().copied())
+            .unwrap_or(false)
+    }
+
+    #[cfg(not(windows))]
+    pub(super) fn check(&self, item: usize, checked: bool) {
+        self.list.set_custom_data(item as u64, checked);
     }
 
     /// The row the focus is on, if any.
@@ -155,6 +174,16 @@ impl CheckList {
             move |event| {
                 elsewhere.set(get_key_state(WXK_RETURN));
                 event.skip(true);
+            }
+        });
+        let entered = Rc::new(entered);
+        #[cfg(not(windows))]
+        super::answer_enter_press(&ListWindow(self.list), {
+            let elsewhere = elsewhere.clone();
+            let entered = entered.clone();
+            move || {
+                elsewhere.set(true);
+                entered();
             }
         });
         ListWindow(self.list).on_key_up(move |event| {

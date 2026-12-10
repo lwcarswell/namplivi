@@ -140,6 +140,7 @@ mod tests {
     use crate::commands::Registry;
     use crate::impulse::ImpulseResponseAsset;
     use crate::model::ModelAsset;
+    use crate::platform::Platform;
     use crate::session::Session;
     use crate::tabs::InstanceId;
     use crate::text::{command_label, plain, with_locale};
@@ -516,7 +517,7 @@ mod tests {
         ];
         let session = Session::new(Chain::empty());
         let tabs = local(session.clone());
-        for command in Registry::standard(1).commands() {
+        for command in Registry::standard(1, Platform::Windows).commands() {
             let id = command.id;
             if conditional.contains(&id) || matches!(id, CommandId::GoToTab(n) if n > 1) {
                 continue;

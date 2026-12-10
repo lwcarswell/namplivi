@@ -3,7 +3,8 @@
 #ifdef _WIN32
 #define NAMPLIVI_API extern "C" __declspec(dllexport)
 #else
-#define NAMPLIVI_API extern "C"
+// JUCE builds with hidden symbols: the engine's API is made visible explicitly.
+#define NAMPLIVI_API extern "C" __attribute__((visibility("default")))
 #endif
 // Control calls may block: run off UI/audio. cancel/mute stay concurrent.
 // Handles never repeat. Strong references held outside audio delay destruction
@@ -11,7 +12,7 @@
 // Error text is valid UTF-8, bounded to 4095 bytes at a complete code point.
 // needed includes NUL; null/0 queries size; undersized output stays untouched.
 enum { NAMPLIVI_OK=0, NAMPLIVI_ERROR=1, NAMPLIVI_BUFFER=2, NAMPLIVI_CANCELLED=3, NAMPLIVI_BUSY=4 };
-enum { NAMPLIVI_FEATURE_PARALLEL=2u, NAMPLIVI_FEATURE_NAM_TONE_STACK=4u, NAMPLIVI_FEATURE_NAM_IR=8u, NAMPLIVI_FEATURE_NAM_OUTPUT=16u, NAMPLIVI_FEATURE_NAM_METER=32u, NAMPLIVI_FEATURE_DELAY=64u, NAMPLIVI_FEATURE_REVERB=128u, NAMPLIVI_FEATURE_COMPRESSOR=256u, NAMPLIVI_FEATURE_ASIO=512u, NAMPLIVI_FEATURE_NOISE_GATE=1024u, NAMPLIVI_FEATURE_PEDAL_COMPRESSOR=2048u, NAMPLIVI_FEATURE_CONVOLUTION=4096u };
+enum { NAMPLIVI_FEATURE_PARALLEL=2u, NAMPLIVI_FEATURE_NAM_TONE_STACK=4u, NAMPLIVI_FEATURE_NAM_IR=8u, NAMPLIVI_FEATURE_NAM_OUTPUT=16u, NAMPLIVI_FEATURE_NAM_METER=32u, NAMPLIVI_FEATURE_DELAY=64u, NAMPLIVI_FEATURE_REVERB=128u, NAMPLIVI_FEATURE_COMPRESSOR=256u, NAMPLIVI_FEATURE_ASIO=512u, NAMPLIVI_FEATURE_NOISE_GATE=1024u, NAMPLIVI_FEATURE_PEDAL_COMPRESSOR=2048u, NAMPLIVI_FEATURE_CONVOLUTION=4096u, NAMPLIVI_FEATURE_COREAUDIO=8192u };
 struct NampliviTelemetry {
     uint32_t size, abi;
     uint64_t callbacks, renderedBlocks, appliedRevision, faults, overloads, rtAllocations;
@@ -43,15 +44,18 @@ NAMPLIVI_API int32_t namplivi_error(char* out, uint32_t capacity, uint32_t* need
 // this DLL, with {0}, {1}… where namplivi_error has the values, which are given apart for the
 // application to translate the sentence and fill it. Additive ABI-1 extension.
 NAMPLIVI_API int32_t namplivi_error_reason(char* out, uint32_t capacity, uint32_t* needed);
-// The ASIO drivers installed, feature ASIO, as JSON {"drivers":[{"name","inputs":[name],
-// "outputs":[name],"sampleRates":[hz],"bufferSizes":[frames],"currentRate","preferredFrames",
-// "error"}]}, each driver loaded to be read unless it is the one this handle has open; a driver that
-// fails to load is listed with its error and empty lists. Loads and closes drivers: call it on the
-// thread that opens and closes them.
+// The ASIO drivers installed, feature ASIO, or on macOS the Core Audio devices, as JSON
+// {"drivers":[{"name","inputs":[name],"outputs":[name],"sampleRates":[hz],"bufferSizes":[frames],
+// "currentRate","preferredFrames","error"}]}, each driver loaded to be read unless it is the one
+// this handle has open; a driver that fails to load is listed with its error and empty lists. The
+// devices that play come first, then those that only record, which list no output. Loads and
+// closes drivers: call it on the thread that opens and closes them.
 NAMPLIVI_API int32_t namplivi_asio_drivers(uint64_t handle, char* out, uint32_t capacity, uint32_t* needed);
 // {"driver","sampleRate","requestedFrames","inputChannel","outputLeft","outputRight"}; channels
 // count from 0. driver names the ASIO driver, the input and the output; one without inputs plays
-// with silence in. A sampleRate of 0 is the driver's current rate and requestedFrames of 0 its
+// with silence in. An optional "inputDevice", on macOS, names another device the input comes from:
+// JUCE joins the two in a private aggregate, clocked by the output, the input's drift corrected.
+// An ASIO driver is refused any input device but itself. A sampleRate of 0 is the driver's current rate and requestedFrames of 0 its
 // preferred size. An optional "output", the name of a WASAPI render endpoint, sends the sound to
 // that endpoint, opened in shared mode, instead of the driver's outputs, which stay silent: the
 // driver's callback stays the clock master, and a buffer with a variable-ratio resampler steered

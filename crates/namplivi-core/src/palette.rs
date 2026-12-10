@@ -100,7 +100,7 @@ fn candidates(context: &Context, mode: Mode) -> Vec<Entry> {
                 let mut label = plain(&command_label(command.id));
                 if let Some(chord) = command.chord {
                     label.push_str(" — ");
-                    label.push_str(&chord.written());
+                    label.push_str(&chord.written(context.registry.platform()));
                 }
                 if (context.checked)(command.id) {
                     label.push_str(" — ");
@@ -118,7 +118,7 @@ fn candidates(context: &Context, mode: Mode) -> Vec<Entry> {
                         Target::Command(command.id)
                     },
                     label,
-                    detail: command_entry(command, available),
+                    detail: command_entry(command, available, context.registry.platform()),
                     enabled: help || available,
                 }
             })
@@ -158,7 +158,7 @@ fn candidates(context: &Context, mode: Mode) -> Vec<Entry> {
                         descriptor.label(),
                         value_text(descriptor, node.parameters.value(descriptor))
                     ),
-                    detail: parameters::help_text(descriptor),
+                    detail: parameters::help_text(descriptor, context.registry.platform()),
                     // An inactive setting is greyed in the pane, where its entry would lead.
                     enabled: parameters::is_active(node, descriptor),
                 })
@@ -203,6 +203,7 @@ mod tests {
     use super::*;
     use crate::chain::Node;
     use crate::commands::{Command, Menu, Scope};
+    use crate::platform::Platform;
     use crate::text::with_locale;
 
     fn labels(entries: &[Entry]) -> Vec<&str> {
@@ -218,7 +219,7 @@ mod tests {
         checked: &[CommandId],
         query: &str,
     ) -> Vec<Entry> {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let available = |id: CommandId| !unavailable.contains(&id);
         let checked = |id: CommandId| checked.contains(&id);
         let context = Context {
@@ -245,7 +246,7 @@ mod tests {
     fn every_command_of_the_registry_is_found_with_nothing_typed() {
         let chain = Chain::empty();
         let found = search_fr(&chain, None, &[], &[], INITIAL);
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         assert_eq!(found.len(), registry.commands().len());
         let targets: Vec<Target> = found.iter().map(|e| e.target).collect();
         let expected: Vec<Target> = registry
@@ -278,7 +279,7 @@ mod tests {
         assert_eq!(
             labels(&found),
             [
-                "Parcourir TONE3000… — Ctrl+T",
+                "Parcourir TONE3000… — Ctrl+Maj+T",
                 "Se déconnecter de TONE3000",
                 "Ouvrir le dossier des modèles",
                 "Ouvrir le dossier des réponses impulsionnelles"
@@ -306,7 +307,7 @@ mod tests {
                 update: crate::updates::UpdateState::Idle,
                 features: None,
             };
-            let registry = Registry::standard(2);
+            let registry = Registry::standard(2, Platform::Windows);
             let available = |id: CommandId| situation.available(id);
             let context = Context {
                 registry: &registry,
@@ -351,10 +352,13 @@ mod tests {
 
     #[test]
     fn a_command_added_to_a_registry_is_found_without_a_palette_change() {
-        let registry = Registry::new(vec![
-            Command::new(CommandId::Exit, Menu::File, Scope::Everywhere),
-            Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).chord("F1"),
-        ])
+        let registry = Registry::new(
+            vec![
+                Command::new(CommandId::Exit, Menu::File, Scope::Everywhere),
+                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere).chord("F1"),
+            ],
+            Platform::Windows,
+        )
         .unwrap();
         let chain = Chain::empty();
         let context = Context {
@@ -387,9 +391,13 @@ mod tests {
         let chain = Chain::empty();
         let found = search_fr(&chain, None, &[], &[], "sans fondu");
         assert_eq!(labels(&found), ["Coupure d’urgence — Ctrl+Maj+Espace"]);
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let expected = with_locale("fr", || {
-            command_entry(registry.get(CommandId::EmergencyMute), true)
+            command_entry(
+                registry.get(CommandId::EmergencyMute),
+                true,
+                Platform::Windows,
+            )
         });
         assert_eq!(found[0].detail, expected);
         assert!(
@@ -549,5 +557,34 @@ mod tests {
             );
             assert_eq!(count_text("@", 3), "Résultats : 3.");
         });
+    }
+
+    #[test]
+    fn on_a_mac_the_palette_writes_the_chords_as_apple_does() {
+        let registry = Registry::standard(2, Platform::Mac);
+        let chain = Chain::new(Vec::new()).unwrap();
+        let context = Context {
+            registry: &registry,
+            chain: &chain,
+            selection: None,
+            available: &|_| true,
+            checked: &|_| false,
+        };
+        let entries = with_locale("en", || search(&context, ""));
+        let load = entries
+            .iter()
+            .find(|e| e.target == Target::Command(CommandId::LoadModel))
+            .expect("the model browser's entry");
+        assert!(load.label.ends_with(" — Control-M"), "{}", load.label);
+        for entry in &entries {
+            for text in [&entry.label, &entry.detail] {
+                assert!(
+                    !text
+                        .split(|c: char| !c.is_alphanumeric())
+                        .any(|word| word == "Ctrl" || word == "Alt"),
+                    "{text}"
+                );
+            }
+        }
     }
 }

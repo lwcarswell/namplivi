@@ -139,16 +139,34 @@ mod tests {
     /// A chain with a section, its lanes, settings and assets in another folder than the data
     /// folder.
     fn chain() -> Project {
-        project::parse(PROJECT, Path::new(r"D:\Guitar\Chains")).unwrap()
+        project::parse(PROJECT, &chains()).unwrap()
+    }
+
+    /// The project's folder, on this system.
+    fn chains() -> PathBuf {
+        std::env::temp_dir().join("Guitar").join("Chains")
     }
 
     #[test]
     fn a_rescue_reads_back_as_written_with_its_origin_and_its_identifiers() {
         let dir = scratch("round-trip");
         let path = dir.join(FILE_NAME);
-        let origin = PathBuf::from(r"D:\Guitar\Chains\Soirée.namplivi");
+        let origin = chains().join("Soirée.namplivi");
+        // On macOS a backslash is a character of the model's name, which must come back as it is.
+        let model_path = chains().join(r"models\Clean amp.nam");
+        let project = project::parse(
+            &String::from_utf8_lossy(PROJECT)
+                .replacen(
+                    "\"models/Clean amp.nam\"",
+                    &serde_json::to_string(&model_path.display().to_string()).unwrap(),
+                    1,
+                )
+                .into_bytes(),
+            &chains(),
+        )
+        .unwrap();
         let written = Rescue {
-            project: chain(),
+            project,
             origin: Some(origin.clone()),
         };
         write(&path, &written).unwrap();
@@ -167,7 +185,7 @@ mod tests {
             ]
         );
         let model = read.project.chain.roots()[0].model.as_ref().unwrap();
-        assert_eq!(model.path, r"D:\Guitar\Chains\models\Clean amp.nam");
+        assert_eq!(model.path, model_path.display().to_string());
         // Nothing but the rescue in the data folder: no temporary file left.
         let files: Vec<_> = std::fs::read_dir(&dir).unwrap().collect();
         assert_eq!(files.len(), 1);

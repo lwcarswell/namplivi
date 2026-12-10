@@ -31,8 +31,113 @@ msgstr "Namplivi、そのエンジンとプラグインに組み込まれてい�
 msgid "About Namplivi"
 msgstr "Namplivi について"
 
+msgid "ASIO dri&ver"
+msgstr "ASIO ドライバー(&V)"
+
+msgid "Driver control pa&nel…"
+msgstr "ドライバーのコントロールパネル(&N)…"
+
+msgid "&Input device"
+msgstr "入力デバイス(&I)"
+
+msgid "&Output device"
+msgstr "出力デバイス(&O)"
+
+msgid "Sample &rate in hertz"
+msgstr "サンプルレート（ヘルツ）(&R)"
+
+msgid "Requested &period in samples"
+msgstr "要求する周期（サンプル）(&P)"
+
+msgid "Input &channel"
+msgstr "入力チャンネル(&C)"
+
+msgid "&Left output channel"
+msgstr "左出力チャンネル(&L)"
+
+msgid "Ri&ght output channel"
+msgstr "右出力チャンネル(&G)"
+
+msgid "The ASIO driver of the audio interface Namplivi plays through: its input, and its outputs unless the output device is a Windows one. The lists after it show what this driver offers."
+msgstr "Namplivi が音を出すオーディオインターフェイスの ASIO ドライバーです。その入力と、出力デバイスが Windows のものでない限りその出力を使います。後に続くリストに、このドライバーが提供するものが表示されます。"
+
+msgid "Opens the driver's own control panel, which sets the driver itself. The lists are read again once it closes."
+msgstr "ドライバー自身を設定する、ドライバーのコントロールパネルを開きます。閉じるとリストを読み直します。"
+
+msgid "The device the guitar comes in on, such as an audio interface. Choosing it sets the output device to the same one when that device plays."
+msgstr "ギターが入ってくるデバイスです（オーディオインターフェイスなど）。選ぶと、そのデバイスが再生できる場合は出力デバイスも同じものになります。"
+
+msgid "The device the sound goes to. A device other than the input one adds latency; Namplivi keeps the two devices in step."
+msgstr "音の出力先のデバイスです。入力とは別のデバイスにするとレイテンシーが増えます。Namplivi は 2 つのデバイスの歩調を合わせます。"
+
+msgid "The sample rate the output device runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
+msgstr "出力デバイスが動作するサンプルレートです。チェーンは常に 48 kHz で動作し、ほかのレートは入力時と出力時に変換されます。"
+
+msgid "The sample rate the driver runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
+msgstr "ドライバーが動作するサンプルレートです。チェーンは常に 48 kHz で動作し、ほかのレートは入力時と出力時に変換されます。"
+
+msgid "How many samples the device passes at a time: fewer give less latency, but more risk of dropouts. The device may not take the size asked for."
+msgstr "デバイスが一度に渡すサンプル数です。少ないほどレイテンシーは減りますが、音切れの危険が増えます。デバイスが要求したサイズを受け入れないこともあります。"
+
+msgid "How many samples the driver passes at a time: fewer give less latency, but more risk of dropouts. The driver may not take the size asked for."
+msgstr "ドライバーが一度に渡すサンプル数です。少ないほどレイテンシーは減りますが、音切れの危険が増えます。ドライバーが要求したサイズを受け入れないこともあります。"
+
+msgid "The input device's channel the guitar comes in on."
+msgstr "ギターが入ってくる入力デバイスのチャンネルです。"
+
+msgid "The driver's channel the guitar comes in on."
+msgstr "ギターが入ってくるドライバーのチャンネルです。"
+
+msgid "Where the sound goes: the ASIO driver's outputs, chosen in the two lists after this one, or a Windows output device such as a headset. A Windows output device adds latency; Namplivi keeps the two devices in step."
+msgstr "音の出力先です。ASIO ドライバーの出力（この後の 2 つのリストで選択）か、ヘッドセットなどの Windows の出力デバイスです。Windows の出力デバイスはレイテンシーが増えます。Namplivi は 2 つのデバイスの歩調を合わせます。"
+
+msgid "The output device's channel that plays the left side of the sound."
+msgstr "音の左側を再生する出力デバイスのチャンネルです。"
+
+msgid "The driver's channel that plays the left side of the sound."
+msgstr "音の左側を再生するドライバーのチャンネルです。"
+
+msgid "The output device's channel that plays the right side of the sound."
+msgstr "音の右側を再生する出力デバイスのチャンネルです。"
+
+msgid "The driver's channel that plays the right side of the sound."
+msgstr "音の右側を再生するドライバーのチャンネルです。"
+
+msgid "The ASIO driver, then its sample rate, the requested period, the input channel, the output device and the output channels."
+msgstr "ASIO ドライバー、次にそのサンプルレート、要求する周期、入力チャンネル、出力デバイス、出力チャンネル。"
+
+msgid "The driver's control panel sets the driver itself. Apply uses these choices; Cancel closes the window."
+msgstr "ドライバーのコントロールパネルではドライバー自体を設定します。「適用」でこれらの設定を使い、「キャンセル」でウィンドウを閉じます。"
+
+msgid "The input device, then the output device, the sample rate, the requested period, the input channel and the output channels. Apply uses these choices; Cancel closes the window."
+msgstr "入力デバイス、次に出力デバイス、サンプルレート、要求する周期、入力チャンネル、出力チャンネル。「適用」でこれらの設定を使い、「キャンセル」でウィンドウを閉じます。"
+
+msgid "Lists the ASIO drivers again, for an interface plugged in or a driver installed since the window opened."
+msgstr "ASIO ドライバーを一覧し直します。ウィンドウを開いた後に接続したインターフェイスやインストールしたドライバーのためです。"
+
+msgid "Lists the audio devices again, for an interface plugged in since the window opened."
+msgstr "オーディオデバイスを一覧し直します。ウィンドウを開いた後に接続したインターフェイスのためです。"
+
+msgid "The ASIO driver is the input and names its channels; the sound goes to its outputs or to a Windows output device. Capabilities are checked again when starting."
+msgstr "ASIO ドライバーは入力で、チャンネルに名前を付けます。音はその出力か Windows の出力デバイスに送られます。機能は開始時に再確認されます。"
+
+msgid "The input device names the input channels, the output device the output channels. Capabilities are checked again when starting."
+msgstr "入力デバイスが入力チャンネルに、出力デバイスが出力チャンネルに名前を付けます。機能は開始時に再確認されます。"
+
+msgid "This driver did not load: {0}"
+msgstr "このドライバーは読み込まれませんでした：{0}"
+
+msgid "This device did not load: {0}"
+msgstr "このデバイスは読み込まれませんでした：{0}"
+
 msgid "Configured ASIO driver absent: {0}. Choose another one in Audio configuration."
 msgstr "構成した ASIO ドライバーが見つかりません：{0}。オーディオ構成で別のドライバーを選んでください。"
+
+msgid "Configured audio device absent: {0}. Choose another one in Audio configuration."
+msgstr "構成したオーディオデバイスが見つかりません：{0}。オーディオ構成で別のデバイスを選んでください。"
+
+msgid "No audio device plays on this Mac. Connect your audio interface, then choose it in Audio configuration."
+msgstr "この Mac には再生できるオーディオデバイスがありません。オーディオインターフェイスを接続してから、オーディオ構成で選んでください。"
 
 msgid "No ASIO driver installed. Install your audio interface's driver, or failing that FlexASIO or ASIO4ALL, then choose it in Audio configuration."
 msgstr "ASIO ドライバーがインストールされていません。オーディオインターフェイスのドライバー、それがなければ FlexASIO または ASIO4ALL をインストールしてから、オーディオ構成で選んでください。"
@@ -73,8 +178,17 @@ msgstr "オーディオエンジンを使用できません：{0}"
 msgid "Audio devices unavailable: {0}"
 msgstr "オーディオデバイスを使用できません：{0}"
 
+msgid "Audio device interrupted: {0} The sound will come back by itself."
+msgstr "オーディオデバイスが中断しました: {0} 音は自動的に戻ります。"
+
 msgid "Audio driver interrupted: {0} The sound will come back by itself."
 msgstr "オーディオドライバーが中断しました: {0} 音は自動的に戻ります。"
+
+msgid "Audio device back; the sound resumes."
+msgstr "オーディオデバイスが戻りました。音を再開します。"
+
+msgid "Audio device back; output still muted."
+msgstr "オーディオデバイスが戻りました。出力はミュートのままです。"
 
 msgid "Audio driver back; the sound resumes."
 msgstr "オーディオドライバーが戻りました。音を再開します。"
@@ -82,14 +196,23 @@ msgstr "オーディオドライバーが戻りました。音を再開します
 msgid "Audio driver back; output still muted."
 msgstr "オーディオドライバーが戻りました。出力はミュートのままです。"
 
+msgid "Audio device settings changed: {0} Hz, {1} samples."
+msgstr "オーディオデバイスの設定が変わりました: {0} Hz、{1} サンプル。"
+
 msgid "Audio driver settings changed: {0} Hz, {1} samples."
 msgstr "オーディオドライバーの設定が変わりました: {0} Hz、{1} サンプル。"
+
+msgid "Waiting for the audio device to come back."
+msgstr "オーディオデバイスが戻るのを待っています。"
 
 msgid "Waiting for the audio driver to come back."
 msgstr "オーディオドライバーが戻るのを待っています。"
 
 msgid "Audio driver reset; settings unchanged."
 msgstr "オーディオドライバーがリセットされました。設定は変わっていません。"
+
+msgid "Audio device reset; settings unchanged."
+msgstr "オーディオデバイスがリセットされました。設定は変わっていません。"
 
 msgid "Select a block of the chain."
 msgstr "チェーンのブロックを選択してください。"
@@ -142,14 +265,61 @@ msgstr "インスタンスは前のチェーンを保持します。"
 msgid "The instance's chain could not be read: its tab does not open."
 msgstr "インスタンスのチェーンを読み取れません。タブは開きません。"
 
+#. TRANSLATORS: Joins the keys of a Mac shortcut, as Apple writes them in this language:
+#. "Shift-Command-Z" in English, "Maj + Commande + Z" in French.
+msgid "{0}-{1}"
+msgstr "{0} + {1}"
+
+msgid "Control"
+msgstr "Control"
+
+msgid "Option"
+msgstr "Option"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Command"
+msgstr "コマンド"
+
+msgid "Comma"
+msgstr "カンマ"
+
+msgid "Left Bracket"
+msgstr "左角括弧"
+
+msgid "Right Bracket"
+msgstr "右角括弧"
+
+msgid "Up Arrow"
+msgstr "上矢印"
+
+msgid "Down Arrow"
+msgstr "下矢印"
+
+msgid "Left Arrow"
+msgstr "左矢印"
+
+msgid "Right Arrow"
+msgstr "右矢印"
+
+msgid "Space bar"
+msgstr "スペースバー"
+
+msgid "Return"
+msgstr "Return"
+
+msgid "Forward Delete"
+msgstr "前方削除"
+
+msgid "Delete"
+msgstr "Delete"
+
 msgid "Ctrl"
 msgstr "Ctrl"
 
 msgid "Alt"
 msgstr "Alt"
-
-msgid "Shift"
-msgstr "Shift"
 
 msgid "Up"
 msgstr "上方向"
@@ -175,8 +345,8 @@ msgstr "Esc"
 msgid "Tab"
 msgstr "Tab"
 
-msgid "Delete"
-msgstr "Delete"
+msgid "Backspace"
+msgstr "BackSpace"
 
 msgid "Home"
 msgstr "Home"
@@ -199,11 +369,20 @@ msgstr "Caps Lock"
 msgid "numeric keypad"
 msgstr "テンキー"
 
+msgid "Settings…"
+msgstr "設定…"
+
 msgid "Compact settings on."
 msgstr "コンパクト設定をオンにしました。"
 
 msgid "Compact settings off."
 msgstr "コンパクト設定をオフにしました。"
+
+msgid "{0} or {1}"
+msgstr "{0} または {1}"
+
+msgid "{0} opens the list."
+msgstr "{0}でリストを開きます。"
 
 msgid "Block {0}, of type {1}."
 msgstr "ブロック {0}、種類 {1}。"
@@ -246,9 +425,6 @@ msgstr "このプロセッサーは、Namplivi に必要な AVX2 命令に対応
 
 msgid "Outside the menus"
 msgstr "メニュー外"
-
-msgid "Command"
-msgstr "コマンド"
 
 msgid "Shortcut"
 msgstr "ショートカット"
@@ -360,8 +536,8 @@ msgstr "測定は、進行中の切り替えを含め、実際に処理された
 msgid "Each channel is described separately. Peak is the largest observed magnitude; RMS is the square root of the mean square. dBFS equals 20 × log10(amplitude), with 1 representing 0 dBFS. Zero with observed samples means digital silence; no samples means unknown level. Non-finite values outside the common prefix were actually observed but provide no value for an unreached channel. A count of values ≥ 1 is not evidence of analog clipping. These data do not calibrate the interface or propose a target or automatic gain."
 msgstr "各チャンネルは個別に記述されます。ピークは観測された最大の絶対値です。RMS は二乗平均の平方根です。dBFS は 20 × log10(振幅) で、1 が 0 dBFS に相当します。サンプルが観測されてゼロの場合はデジタル無音、サンプルがない場合はレベル不明を意味します。共通プレフィックスの外にある有限でない値は実際に観測されたものですが、到達していないチャンネルの値にはなりません。1 以上の値の数は、アナログのクリッピングの証拠ではありません。これらのデータはインターフェイスを校正するものではなく、目標値や自動ゲインを提案するものでもありません。"
 
-msgid "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and Shift+Tab move through controls. F1 explains the values. The measurement never adjusts gain automatically."
-msgstr "エンジンが既に開いている場合、「2 秒間測定」は選択したブロックで 2 秒間の測定を要求します。チェーンをまだエンジンに送信中の場合は、待ってからもう一度「2 秒間測定」を選んでください。「測定をキャンセル」は要求を中止し、その状態を確認できるように残します。「閉じる」または Esc キーでこのウィンドウを閉じ、要求を取り消します。Tab キーと Shift+Tab キーでコントロール間を移動します。F1 キーで値の説明を表示します。測定によってゲインが自動調整されることはありません。"
+msgid "With the engine already open, Measure requests two seconds of measurement on the selected block. If the chain is still being sent to the engine, wait and choose Measure again. Cancel stops the request and leaves its state available for review. Close or Escape closes this window and cancels its request. Tab and {0} move through controls. F1 explains the values. The measurement never adjusts gain automatically."
+msgstr "エンジンが既に開いている場合、「2 秒間測定」は選択したブロックで 2 秒間の測定を要求します。チェーンをまだエンジンに送信中の場合は、待ってからもう一度「2 秒間測定」を選んでください。「測定をキャンセル」は要求を中止し、その状態を確認できるように残します。「閉じる」または Esc キーでこのウィンドウを閉じ、要求を取り消します。Tab キーと {0} キーでコントロール間を移動します。F1 キーで値の説明を表示します。測定によってゲインが自動調整されることはありません。"
 
 msgid "Source: {0}. Effective sample rate: {1} Hz."
 msgstr "ソース：{0}。実効サンプルレート：{1} Hz。"
@@ -441,6 +617,12 @@ msgstr "ミュートまたは停止中"
 msgid "Driver: {0}, {1}."
 msgstr "ドライバー：{0}、{1}。"
 
+msgid "Device: {0}."
+msgstr "デバイス：{0}。"
+
+msgid "Input device: {0}. Output device: {1}."
+msgstr "入力デバイス：{0}。出力デバイス：{1}。"
+
 msgid "Resampling boundary: active. Added delay: {0} samples, {1} ms."
 msgstr "リサンプリング境界：有効。追加される遅延：{0} サンプル、{1} ms。"
 
@@ -449,6 +631,9 @@ msgstr "リサンプリング境界：無効。追加される遅延：{0} サ�
 
 msgid "Total reported latency: {0} ms, that is {1} samples: driver input {2}, driver output {3}, engine {4}. This is not a measured round trip."
 msgstr "報告された合計レイテンシー：{0} ms、{1} サンプル（ドライバーの入力 {2}、ドライバーの出力 {3}、エンジン {4}）。測定した往復の遅延ではありません。"
+
+msgid "Total reported latency: {0} ms, that is {1} samples: device input {2}, device output {3}, engine {4}. This is not a measured round trip."
+msgstr "報告された合計レイテンシー：{0} ms、{1} サンプル（デバイスの入力 {2}、デバイスの出力 {3}、エンジン {4}）。測定した往復の遅延ではありません。"
 
 msgid "Input peak: {0}; output: {1}."
 msgstr "入力ピーク：{0}、出力：{1}。"
@@ -934,11 +1119,11 @@ msgstr "上方向キーと下方向キーで値を {0} ずつ、Page Up キー�
 msgid "Space turns this setting on or off."
 msgstr "スペースキーでこの設定のオンとオフを切り替えます。"
 
-msgid "Up and Down choose a value; Alt+Down opens the list."
-msgstr "上方向キーと下方向キーで値を選びます。Alt+下方向キーでリストを開きます。"
+msgid "Up and Down choose a value."
+msgstr "上方向キーと下方向キーで値を選びます。"
 
-msgid "Each change can be undone: Ctrl+Z and Ctrl+Y undo and redo it when no typed text waits. Tab and Shift+Tab: the other settings, then the journal or the chain. Escape goes back to the block."
-msgstr "変更はすべて元に戻せます。入力中のテキストがないときは、Ctrl+Z キーで元に戻し、Ctrl+Y キーでやり直します。Tab キーと Shift+Tab キー：ほかの設定、次にジャーナルまたはチェーンへ。Esc キーでブロックに戻ります。"
+msgid "Each change can be undone: {0} and {1} undo and redo it when no typed text waits. Tab and {2}: the other settings, then the journal or the chain. Escape goes back to the block."
+msgstr "変更はすべて元に戻せます。入力中のテキストがないときは、{0} キーで元に戻し、{1} キーでやり直します。Tab キーと {2} キー：ほかの設定、次にジャーナルまたはチェーンへ。Esc キーでブロックに戻ります。"
 
 msgid "{0}, from {1} to {2}. Up and Down change it by {3}, Page Up and Page Down by {4}; Home and End go to its limits."
 msgstr "{0}、{1} から {2} まで。上方向キーと下方向キーで {3}、Page Up キーと Page Down キーで {4} ずつ変更し、Home キーと End キーで限界値にします。"
@@ -1261,6 +1446,33 @@ msgstr "最小(&M)"
 msgid "&Normal"
 msgstr "標準(&N)"
 
+msgid "&File"
+msgstr "ファイル(&F)"
+
+msgid "&Edit"
+msgstr "編集(&E)"
+
+msgid "Chai&n"
+msgstr "チェーン(&N)"
+
+msgid "&Block"
+msgstr "ブロック(&B)"
+
+msgid "&Audio"
+msgstr "オーディオ(&A)"
+
+msgid "&TONE3000"
+msgstr "TONE3000(&T)"
+
+msgid "&View"
+msgstr "表示(&V)"
+
+msgid "&Options"
+msgstr "オプション(&O)"
+
+msgid "&Help"
+msgstr "ヘルプ(&H)"
+
 msgid "&Language"
 msgstr "言語(&L)"
 
@@ -1288,8 +1500,14 @@ msgstr "このコンピューターに保存された TONE3000 のセッショ�
 msgid "Open the models folder in the Explorer: the tones of models downloaded from TONE3000 are there, one folder per tone."
 msgstr "モデルフォルダーをエクスプローラーで開きます。TONE3000 からダウンロードしたモデルのトーンが、トーンごとに 1 つのフォルダーに入っています。"
 
+msgid "Open the models folder in the Finder: the tones of models downloaded from TONE3000 are there, one folder per tone."
+msgstr "モデルフォルダーを Finder で開きます。TONE3000 からダウンロードしたモデルのトーンが、トーンごとに 1 つのフォルダーに入っています。"
+
 msgid "Open the impulse responses folder in the Explorer: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone."
 msgstr "インパルスレスポンスのフォルダーをエクスプローラーで開きます。TONE3000 からダウンロードしたインパルスレスポンスのトーンが、トーンごとに 1 つのフォルダーに入っています。"
+
+msgid "Open the impulse responses folder in the Finder: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone."
+msgstr "インパルスレスポンスのフォルダーを Finder で開きます。TONE3000 からダウンロードしたインパルスレスポンスのトーンが、トーンごとに 1 つのフォルダーに入っています。"
 
 msgid "Choose the models folder and the impulse responses folder: the next downloads go there, and choosing a model or an impulse response starts there when nothing closer is known. Nothing already there is moved."
 msgstr "モデルフォルダーとインパルスレスポンスのフォルダーを選びます。次回からのダウンロードはそこに入り、より近いフォルダーがわからないときは、モデルやインパルスレスポンスの選択がそこから始まります。すでにあるものは移動しません。"
@@ -1393,6 +1611,9 @@ msgstr "選択した要素の設定を、設定ごとのフィールドではな
 msgid "View the driver, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously."
 msgstr "ドライバー、実効サンプルレートと周期、報告された合計レイテンシー、レベル、負荷、障害を、選択したモデルとともに表示します。測定値は継続的には読み上げられません。"
 
+msgid "View the audio devices, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously."
+msgstr "オーディオデバイス、実効サンプルレートと周期、報告された合計レイテンシー、レベル、負荷、障害を、選択したモデルとともに表示します。測定値は継続的には読み上げられません。"
+
 msgid "Mute at once, with no fade, the local tab and every instance of the plugin linked to Namplivi, from Namplivi or from any application. Used again within a second and a half of the last time, it can only mute. After that, it brings the sound back. For three tenths of a second after the sound comes back, it does nothing. Holding it down counts as using it again and again. F5 also brings the sound back, to the local tab and to every linked instance."
 msgstr "ローカルタブと、Namplivi にリンクされたプラグインの各インスタンスを、フェードなしで即座にミュートします。Namplivi からでも、ほかのどのアプリケーションからでも使えます。前回から 1.5 秒以内にもう一度使うと、ミュートしかできません。それを過ぎると音声を戻します。音声が戻ってから 0.3 秒間は何もしません。押し続けると、何度も使ったことになります。F5 でも、ローカルタブとリンクされた各インスタンスの音声を戻せます。"
 
@@ -1422,6 +1643,9 @@ msgstr "バージョン、ライセンス、ソースコードの場所、Nampli
 
 msgid "Open the folder of the diagnostic log in the Explorer, the log selected, to send it with a bug report."
 msgstr "診断ログのフォルダーをエクスプローラーで開き、ログを選択した状態にします。不具合の報告に添えて送るためです。"
+
+msgid "Open the folder of the diagnostic log in the Finder, the log selected, to send it with a bug report."
+msgstr "診断ログのフォルダーを Finder で開き、ログを選択した状態にします。不具合の報告に添えて送るためです。"
 
 msgid "Go to the next tab, the first after the last. Only its name is announced, and the focus returns where it was in that tab."
 msgstr "次のタブに移動します。最後のタブの次は最初のタブです。タブの名前だけが読み上げられ、フォーカスはそのタブで最後にあった場所に戻ります。"
@@ -1925,65 +2149,11 @@ msgstr "1～120 文字で改行を含まず、チェーンのこのレベルに�
 msgid "Audio configuration"
 msgstr "オーディオ構成"
 
-msgid "ASIO dri&ver"
-msgstr "ASIO ドライバー(&V)"
-
-msgid "Driver control pa&nel…"
-msgstr "ドライバーのコントロールパネル(&N)…"
-
-msgid "Sample &rate in hertz"
-msgstr "サンプルレート（ヘルツ）(&R)"
-
-msgid "Requested &period in samples"
-msgstr "要求する周期（サンプル）(&P)"
-
-msgid "Input &channel"
-msgstr "入力チャンネル(&C)"
-
-msgid "&Output device"
-msgstr "出力デバイス(&O)"
-
-msgid "&Left output channel"
-msgstr "左出力チャンネル(&L)"
-
-msgid "Ri&ght output channel"
-msgstr "右出力チャンネル(&G)"
-
 msgid "Re&fresh devices"
 msgstr "デバイスを更新(&F)"
 
 msgid "&Apply"
 msgstr "適用(&A)"
-
-msgid "The ASIO driver, then its sample rate, the requested period, the input channel, the output device and the output channels; F4 or Alt+Down opens a list. The driver's control panel sets the driver itself. Apply uses these choices; Cancel closes the window."
-msgstr "ASIO ドライバー、次にそのサンプルレート、要求する周期、入力チャンネル、出力デバイス、出力チャンネル。F4 キーまたは Alt+下方向キーでリストを開きます。ドライバーのコントロールパネルではドライバー自体を設定します。「適用」でこれらの設定を使い、「キャンセル」でウィンドウを閉じます。"
-
-msgid "The ASIO driver of the audio interface Namplivi plays through: its input, and its outputs unless the output device is a Windows one. The lists after it show what this driver offers; F4 or Alt+Down opens the list."
-msgstr "Namplivi が音を出すオーディオインターフェイスの ASIO ドライバーです。その入力と、出力デバイスが Windows のものでない限りその出力を使います。後に続くリストに、このドライバーが提供するものが表示されます。F4 キーまたは Alt+下方向キーでリストを開きます。"
-
-msgid "Opens the driver's own control panel, which sets the driver itself. The lists are read again once it closes."
-msgstr "ドライバー自身を設定する、ドライバーのコントロールパネルを開きます。閉じるとリストを読み直します。"
-
-msgid "The sample rate the driver runs at. The chain always runs at 48 kHz: another rate is converted on the way in and out."
-msgstr "ドライバーが動作するサンプルレートです。チェーンは常に 48 kHz で動作し、ほかのレートは入力時と出力時に変換されます。"
-
-msgid "How many samples the driver passes at a time: fewer give less latency, but more risk of dropouts. The driver may not take the size asked for."
-msgstr "ドライバーが一度に渡すサンプル数です。少ないほどレイテンシーは減りますが、音切れの危険が増えます。ドライバーが要求したサイズを受け入れないこともあります。"
-
-msgid "The driver's channel the guitar comes in on."
-msgstr "ギターが入ってくるドライバーのチャンネルです。"
-
-msgid "Where the sound goes: the ASIO driver's outputs, chosen in the two lists after this one, or a Windows output device such as a headset. A Windows output device adds latency; Namplivi keeps the two devices in step."
-msgstr "音の出力先です。ASIO ドライバーの出力（この後の 2 つのリストで選択）か、ヘッドセットなどの Windows の出力デバイスです。Windows の出力デバイスはレイテンシーが増えます。Namplivi は 2 つのデバイスの歩調を合わせます。"
-
-msgid "The driver's channel that plays the left side of the sound."
-msgstr "音の左側を再生するドライバーのチャンネルです。"
-
-msgid "The driver's channel that plays the right side of the sound."
-msgstr "音の右側を再生するドライバーのチャンネルです。"
-
-msgid "Lists the ASIO drivers again, for an interface plugged in or a driver installed since the window opened."
-msgstr "ASIO ドライバーを一覧し直します。ウィンドウを開いた後に接続したインターフェイスやインストールしたドライバーのためです。"
 
 msgid "Uses these choices and closes the window."
 msgstr "これらの選択を適用してウィンドウを閉じます。"
@@ -1993,12 +2163,6 @@ msgstr "ASIO ドライバーの出力"
 
 msgid "{0} (WASAPI)"
 msgstr "{0} (WASAPI)"
-
-msgid "The ASIO driver is the input and names its channels; the sound goes to its outputs or to a Windows output device. Capabilities are checked again when starting."
-msgstr "ASIO ドライバーは入力で、チャンネルに名前を付けます。音はその出力か Windows の出力デバイスに送られます。機能は開始時に再確認されます。"
-
-msgid "This driver did not load: {0}"
-msgstr "このドライバーは読み込まれませんでした：{0}"
 
 msgid "Cancel"
 msgstr "キャンセル"
@@ -2027,14 +2191,14 @@ msgstr "NAM モデルを開く"
 msgid "NAM model (*.nam)|*.nam|All files (*.*)|*.*"
 msgstr "NAM モデル (*.nam)|*.nam|すべてのファイル (*.*)|*.*"
 
-msgid "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
-msgstr "NAM ファイルとそのサブフォルダーの NAM ファイルを一覧するフォルダーです。入力して Enter キーを押すと読み取ります。Ctrl+L キーでウィンドウのどこからでもここに戻ります。"
+msgid "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. {0} comes back here from anywhere in the window."
+msgstr "NAM ファイルとそのサブフォルダーの NAM ファイルを一覧するフォルダーです。入力して Enter キーを押すと読み取ります。{0} キーでウィンドウのどこからでもここに戻ります。"
 
 msgid "Chooses the models folder in a folder picker, then reads it."
 msgstr "フォルダー選択ダイアログでモデルのフォルダーを選び、読み取ります。"
 
-msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. Ctrl+F comes back here."
-msgstr "入力に合わせてリストを絞り込みます。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。下方向キーでリストに移動し、Enter キーで選択したモデルを読み込みます。Ctrl+F キーでここに戻ります。"
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. {0} comes back here."
+msgstr "入力に合わせてリストを絞り込みます。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。下方向キーでリストに移動し、Enter キーで選択したモデルを読み込みます。{0} キーでここに戻ります。"
 
 msgid "The models found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected model."
 msgstr "見つかったモデルです。方向キーで、読み込まずに移動でき、詳細は選択に合わせて変わります。Enter キーで選択したモデルを読み込みます。"
@@ -2048,8 +2212,8 @@ msgstr "ファイルダイアログで選んだ NAM ファイルを、リスト�
 msgid "Loads the selected model and closes the window."
 msgstr "選択したモデルを読み込んでウィンドウを閉じます。"
 
-msgid "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
-msgstr "フォルダーを入力して Enter キーを押すか、フォルダーを選択してください。そのフォルダーとサブフォルダーにある NAM ファイルが読み取られます。Ctrl+L キーでフォルダーへ、Ctrl+F キーで検索へ移動し、Ctrl+R キーでフォルダーを再度読み取ります。F5 キーは、どこでも同じように音を開始または停止します。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。検索から下方向キーを押すとリストに移動します。リストでは方向キーで、モデルを読み込まずに移動できます。Tab キーで詳細に移動します。リストまたは検索で Enter キーを押すと、選択したモデルを読み込みます。Esc キーで取り消します。メタデータにない項目は不明のままです。メタデータを読み取れても、エンジンがそのモデルを再生できるとは限りません。"
+msgid "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. {0} goes to the folder, {1} to the search, {2} reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model."
+msgstr "フォルダーを入力して Enter キーを押すか、フォルダーを選択してください。そのフォルダーとサブフォルダーにある NAM ファイルが読み取られます。{0} キーでフォルダーへ、{1} キーで検索へ移動し、{2} キーでフォルダーを再度読み取ります。F5 キーは、どこでも同じように音を開始または停止します。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。検索から下方向キーを押すとリストに移動します。リストでは方向キーで、モデルを読み込まずに移動できます。Tab キーで詳細に移動します。リストまたは検索で Enter キーを押すと、選択したモデルを読み込みます。Esc キーで取り消します。メタデータにない項目は不明のままです。メタデータを読み取れても、エンジンがそのモデルを再生できるとは限りません。"
 
 msgid "Impulse response browser"
 msgstr "インパルスレスポンスブラウザー"
@@ -2069,14 +2233,14 @@ msgstr "インパルスレスポンスのフォルダー"
 msgid "Impulse response WAV (*.wav)|*.wav|All files (*.*)|*.*"
 msgstr "インパルスレスポンス WAV (*.wav)|*.wav|すべてのファイル (*.*)|*.*"
 
-msgid "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window."
-msgstr "WAV ファイルとそのサブフォルダーの WAV ファイルを一覧するフォルダーです。入力して Enter キーを押すと読み取ります。Ctrl+L キーでウィンドウのどこからでもここに戻ります。"
+msgid "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. {0} comes back here from anywhere in the window."
+msgstr "WAV ファイルとそのサブフォルダーの WAV ファイルを一覧するフォルダーです。入力して Enter キーを押すと読み取ります。{0} キーでウィンドウのどこからでもここに戻ります。"
 
 msgid "Chooses the impulse responses folder in a folder picker, then reads it."
 msgstr "フォルダー選択ダイアログでインパルスレスポンスのフォルダーを選び、読み取ります。"
 
-msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. Ctrl+F comes back here."
-msgstr "入力に合わせてリストを絞り込みます。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。下方向キーでリストに移動し、Enter キーで選択したインパルスレスポンスを読み込みます。Ctrl+F キーでここに戻ります。"
+msgid "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. {0} comes back here."
+msgstr "入力に合わせてリストを絞り込みます。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。下方向キーでリストに移動し、Enter キーで選択したインパルスレスポンスを読み込みます。{0} キーでここに戻ります。"
 
 msgid "The impulse responses found: the arrows move through them without loading them, and the details follow the selection. Enter loads the selected impulse response."
 msgstr "見つかったインパルスレスポンスです。方向キーで、読み込まずに移動でき、詳細は選択に合わせて変わります。Enter キーで選択したインパルスレスポンスを読み込みます。"
@@ -2093,8 +2257,8 @@ msgstr "ファイルダイアログで選んだ WAV ファイルを、リスト�
 msgid "Loads the selected impulse response and closes the window."
 msgstr "選択したインパルスレスポンスを読み込んでウィンドウを閉じます。"
 
-msgid "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels."
-msgstr "フォルダーを入力して Enter キーを押すか、フォルダーを選択してください。そのフォルダーとサブフォルダーにある WAV ファイルが読み取られます。Ctrl+L キーでフォルダーへ、Ctrl+F キーで検索へ移動し、Ctrl+R キーでフォルダーを再度読み取ります。F5 キーは、どこでも同じように音を開始または停止します。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。検索から下方向キーを押すとリストに移動します。リストでは方向キーで、インパルスレスポンスを読み込まずに移動できます。Tab キーで詳細に移動します。リストまたは検索で Enter キーを押すと、選択したインパルスレスポンスを読み込みます。Esc キーで取り消します。"
+msgid "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. {0} goes to the folder, {1} to the search, {2} reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels."
+msgstr "フォルダーを入力して Enter キーを押すか、フォルダーを選択してください。そのフォルダーとサブフォルダーにある WAV ファイルが読み取られます。{0} キーでフォルダーへ、{1} キーで検索へ移動し、{2} キーでフォルダーを再度読み取ります。F5 キーは、どこでも同じように音を開始または停止します。検索ではアクセントと大文字・小文字を区別せず、すべての語を含むものを探し、フォルダーの名前も対象にします。検索から下方向キーを押すとリストに移動します。リストでは方向キーで、インパルスレスポンスを読み込まずに移動できます。Tab キーで詳細に移動します。リストまたは検索で Enter キーを押すと、選択したインパルスレスポンスを読み込みます。Esc キーで取り消します。"
 
 msgid "C&hoose a folder…"
 msgstr "フォルダーを選択(&H)…"
@@ -2114,8 +2278,8 @@ msgstr "読み込み(&L)"
 msgid "&Model size to load"
 msgstr "読み込むモデルのサイズ(&M)"
 
-msgid "Reads the folder again, as Ctrl+R does."
-msgstr "Ctrl+R キーと同じく、フォルダーを読み直します。"
+msgid "Reads the folder again, as {0} does."
+msgstr "{0} キーと同じく、フォルダーを読み直します。"
 
 msgid "A model published in the recent format holds several sizes: the list “Model size to load” offers them, the largest chosen by default. A reduced size costs less computation and sounds slightly less close. The size is fixed at load time: the engine never changes it while the sound plays."
 msgstr "新しい形式で公開されたモデルには、複数のサイズが含まれます。リスト「読み込むモデルのサイズ」で選ぶことができ、既定では最大のサイズが選ばれます。縮小サイズは計算量が少なく、音は元の機材からわずかに遠くなります。サイズは読み込み時に決まり、音の再生中にエンジンが変更することはありません。"
@@ -2288,8 +2452,8 @@ msgstr "並べ替え(&O)"
 msgid "&Models"
 msgstr "モデル(&M)"
 
-msgid "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; Ctrl+D adds it to the favorites or removes it. Escape goes back, then closes the window."
-msgstr "TONE3000 アカウントにサインインし、そのトーンを参照します。リスト、種類、機材、アーキテクチャ、フィルター、並び順で表示する内容を選びます。トーンで Enter キーを押すと開き、そのモデルをダウンロードできます。Ctrl+D キーでお気に入りに追加または削除します。Esc キーで前に戻り、次にウィンドウを閉じます。"
+msgid "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; {0} adds it to the favorites or removes it. Escape goes back, then closes the window."
+msgstr "TONE3000 アカウントにサインインし、そのトーンを参照します。リスト、種類、機材、アーキテクチャ、フィルター、並び順で表示する内容を選びます。トーンで Enter キーを押すと開き、そのモデルをダウンロードできます。{0} キーでお気に入りに追加または削除します。Esc キーで前に戻り、次にウィンドウを閉じます。"
 
 msgid "Opens TONE3000's sign-in page in the browser; once signed in there, the browser comes back to Namplivi."
 msgstr "ブラウザーで TONE3000 のサインインページを開きます。そこでサインインすると、ブラウザーから Namplivi に戻ります。"
@@ -2324,8 +2488,8 @@ msgstr "リストを絞り込むテキストです。検索では、探す語を
 msgid "The order of a search's results."
 msgstr "検索結果の並び順です。"
 
-msgid "The tones of the list: Enter opens one, to download its models; Ctrl+D adds it to the favorites or removes it."
-msgstr "リストのトーンです。Enter キーで開いてモデルをダウンロードできます。Ctrl+D キーでお気に入りに追加または削除します。"
+msgid "The tones of the list: Enter opens one, to download its models; {0} adds it to the favorites or removes it."
+msgstr "リストのトーンです。Enter キーで開いてモデルをダウンロードできます。{0} キーでお気に入りに追加または削除します。"
 
 msgid "The models of the opened tone: Space checks the ones to download. Escape goes back to the tones."
 msgstr "開いているトーンのモデルです。スペースキーでダウンロードするものにチェックを付けます。Esc キーでトーンに戻ります。"
@@ -2387,8 +2551,8 @@ msgstr "インパルスレスポンスのフォルダー: {0}。"
 msgid "Input mode of the plugin's instance: what it plays. Up and Down choose it."
 msgstr "プラグインのインスタンスの入力モード：何を再生するか。上方向キーと下方向キーで選びます。"
 
-msgid "Tabs: Left and Right go from one tab to the other. Ctrl+Tab, and Ctrl+1 to Ctrl+9, reach them from anywhere in the window."
-msgstr "タブ：左方向キーと右方向キーでタブを切り替えます。Ctrl+Tab キー、および Ctrl+1 キーから Ctrl+9 キーで、ウィンドウのどこからでも移動できます。"
+msgid "Tabs: Left and Right go from one tab to the other. {0}, and {1} to {2}, reach them from anywhere in the window."
+msgstr "タブ：左方向キーと右方向キーでタブを切り替えます。{0} キー、および {1} キーから {2} キーで、ウィンドウのどこからでも移動できます。"
 
 msgid "Parallel"
 msgstr "並列"
@@ -2396,20 +2560,23 @@ msgstr "並列"
 msgid "Lane"
 msgstr "レーン"
 
+msgid "Tab and {0}: the chain, the Keyboard help button, then the tabs."
+msgstr "Tab キーと {0} キー：チェーン、「キーボードヘルプ」ボタン、次にタブ。"
+
+msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} {1}: the menu bar."
+msgstr "方向キー：チェーン内を移動します。右方向キーと左方向キーで枝を開閉します。チェックされたブロックは有効、チェックされていないブロックはバイパスされます。{0} {1} キー：メニューバー。"
+
+msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0}"
+msgstr "方向キー：チェーン内を移動します。右方向キーと左方向キーで枝を開閉します。チェックされたブロックは有効、チェックされていないブロックはバイパスされます。{0}"
+
 msgid "Empty chain."
 msgstr "チェーンは空です。"
-
-msgid "Arrows: move through the chain; Right and Left open and close a branch. A checked block is active, an unchecked one is bypassed. {0} Alt: the menu bar."
-msgstr "方向キー：チェーン内を移動します。右方向キーと左方向キーで枝を開閉します。チェックされたブロックは有効、チェックされていないブロックはバイパスされます。{0} Alt キー：メニューバー。"
-
-msgid "Tab and Shift+Tab: the chain, the Keyboard help button, then the tabs."
-msgstr "Tab キーと Shift+Tab キー：チェーン、「キーボードヘルプ」ボタン、次にタブ。"
 
 msgid "&Help text"
 msgstr "ヘルプテキスト(&H)"
 
-msgid "A read-only text: the arrows read it, Shift with the arrows selects, Ctrl+C copies. Escape closes the window."
-msgstr "読み取り専用のテキスト：方向キーで読み、Shift キーと方向キーで範囲を指定し、Ctrl+C キーでコピーします。Esc キーでウィンドウを閉じます。"
+msgid "A read-only text: the arrows read it, Shift with the arrows selects, {0} copies. Escape closes the window."
+msgstr "読み取り専用のテキスト：方向キーで読み、Shift キーと方向キーで範囲を指定し、{0} キーでコピーします。Esc キーでウィンドウを閉じます。"
 
 msgid "Language: {0}."
 msgstr "言語：{0}。"
@@ -2491,33 +2658,6 @@ msgstr "{0}（{1} 回発生）"
 
 msgid "Announcement not delivered: {0}"
 msgstr "アナウンスを配信できませんでした：{0}"
-
-msgid "&File"
-msgstr "ファイル(&F)"
-
-msgid "&Edit"
-msgstr "編集(&E)"
-
-msgid "Chai&n"
-msgstr "チェーン(&N)"
-
-msgid "&Block"
-msgstr "ブロック(&B)"
-
-msgid "&Audio"
-msgstr "オーディオ(&A)"
-
-msgid "&TONE3000"
-msgstr "TONE3000(&T)"
-
-msgid "&View"
-msgstr "表示(&V)"
-
-msgid "&Options"
-msgstr "オプション(&O)"
-
-msgid "&Help"
-msgstr "ヘルプ(&H)"
 
 msgid "Tabs"
 msgstr "タブ"
@@ -2693,6 +2833,36 @@ msgstr "NAMトーンスタックのファクトリーがありません。"
 msgid "The NAM tone stack must keep zero latency."
 msgstr "NAMトーンスタックはレイテンシー0を保つ必要があります。"
 
+msgid "Audio device missing."
+msgstr "オーディオデバイスがありません。"
+
+msgid "Audio device not loaded."
+msgstr "オーディオデバイスが読み込まれていません。"
+
+msgid "The device has no output."
+msgstr "デバイスに出力がありません。"
+
+msgid "Device error, without a message."
+msgstr "デバイスのエラーです（メッセージなし）。"
+
+msgid "The device did not reopen."
+msgstr "デバイスが再び開きませんでした。"
+
+msgid "ASIO driver missing."
+msgstr "ASIOドライバーがありません。"
+
+msgid "ASIO driver not loaded."
+msgstr "ASIOドライバーが読み込まれていません。"
+
+msgid "The driver has no output."
+msgstr "ドライバーに出力がありません。"
+
+msgid "Driver error, without a message."
+msgstr "ドライバーのエラーです（メッセージなし）。"
+
+msgid "The driver did not reopen."
+msgstr "ドライバーが再び開きませんでした。"
+
 msgid "Measurement being published."
 msgstr "測定を公開中です。"
 
@@ -2705,23 +2875,11 @@ msgstr "構成のリビジョンを使い切りました。"
 msgid "The device stopped."
 msgstr "デバイスが停止しました。"
 
-msgid "Driver error, without a message."
-msgstr "ドライバーのエラーです（メッセージなし）。"
-
-msgid "The driver did not reopen."
-msgstr "ドライバーが再び開きませんでした。"
-
 msgid "Engine handle invalid or stale."
 msgstr "エンジンのハンドルが無効か古くなっています。"
 
 msgid "ASIO unavailable in this engine."
 msgstr "このエンジンではASIOを使用できません。"
-
-msgid "ASIO driver not loaded."
-msgstr "ASIOドライバーが読み込まれていません。"
-
-msgid "The driver has no output."
-msgstr "ドライバーに出力がありません。"
 
 msgid "The device could not be created."
 msgstr "デバイスを作成できませんでした。"
@@ -2900,9 +3058,6 @@ msgstr "古いハンドルです。"
 msgid "Invalid ASIO driver."
 msgstr "ASIOドライバーが無効です。"
 
-msgid "ASIO driver missing."
-msgstr "ASIOドライバーがありません。"
-
 msgid "Invalid mute state."
 msgstr "ミュートの状態が無効です。"
 
@@ -2914,6 +3069,9 @@ msgstr "ベンチのモードが無効です。"
 
 msgid "Offline bench required with no exchange pending."
 msgstr "保留中の受け渡しがないオフラインベンチが必要です。"
+
+msgid "An ASIO driver is its own input."
+msgstr "ASIO ドライバーの入力はそのドライバー自身です。"
 
 msgid "Channels out of range."
 msgstr "チャンネルが範囲外です。"
@@ -3179,6 +3337,9 @@ msgstr "リバーブのパラメーターまたは必要メモリーが無効で
 msgid "Reverb factory returned no processor or nonzero algorithmic latency."
 msgstr "リバーブのファクトリーがプロセッサーを返さないか、アルゴリズムのレイテンシーが0ではありません。"
 
+msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
+msgstr "構成した出力デバイスが見つかりません：{0}。オーディオ構成で別のデバイスを選んでください。"
+
 msgid "The Windows output device {0} is held by another application in exclusive mode."
 msgstr "Windows の出力デバイス {0} は、別のアプリケーションが排他モードで使用しています。"
 
@@ -3193,9 +3354,6 @@ msgstr "Windows が出力デバイスを返しませんでした（WASAPI エラ
 
 msgid "The Windows output device's events could not be created."
 msgstr "Windows の出力デバイスのイベントを作成できませんでした。"
-
-msgid "Configured output device absent: {0}. Choose another one in Audio configuration."
-msgstr "構成した出力デバイスが見つかりません：{0}。オーディオ構成で別のデバイスを選んでください。"
 
 msgid "The Windows output device {0} plays a format Namplivi does not write."
 msgstr "Windows の出力デバイス {0} は、Namplivi が書き出さない形式で再生します。"

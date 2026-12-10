@@ -16,8 +16,8 @@ use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 use namplivi_core::log::LogKind;
 use namplivi_core::updates::{
-    ASSET_NAME, Answer, Asked, FlowEnd, INSTALLER_NAME, PUBLIC_KEY, SETUP_LOG, UpdatePort,
-    installer_arguments, repository_asked,
+    ASSET_NAME, Answer, Asked, FlowEnd, INSTALLER_NAME, PUBLIC_KEY, REPOSITORY_SETTING, SETUP_LOG,
+    UpdatePort, installer_arguments, repository_asked,
 };
 use ship_shape::ui::{
     CheckTrigger, bring_to_front_after_update, run_update_check_with_exit_handler,
@@ -107,7 +107,7 @@ pub fn update_port(
         return None;
     };
     Some(Box::new(SystemUpdates {
-        config: Arc::new(configuration(repository, data_folder, PUBLIC_KEY)),
+        config: Arc::new(configuration(repository, setting, data_folder, PUBLIC_KEY)),
         window,
         log: Arc::new(log),
         data_folder: data_folder.to_path_buf(),
@@ -117,9 +117,17 @@ pub fn update_port(
 }
 
 /// What ship-shape is told of Namplivi: where its releases are, the name of its installer, the
-/// key that verifies it, this version, and what the installer is started with.
-fn configuration(repository: &str, data_folder: &Path, key: &str) -> UpdaterConfig {
-    UpdaterConfig::new(
+/// key that verifies it, this version, and what the installer is started with. On the Mac the
+/// update is the disk image `namplivi.dmg`, whatever the kind said, and the new version is started
+/// through `open`, which hands it none of this run's environment: `setting`, the value of
+/// `REPOSITORY_SETTING`, is handed to it, so that a trial still asks the trial's releases.
+fn configuration(
+    repository: &str,
+    setting: Option<&str>,
+    data_folder: &Path,
+    key: &str,
+) -> UpdaterConfig {
+    let config = UpdaterConfig::new(
         repository,
         ASSET_NAME,
         DISPLAY_NAME,
@@ -128,7 +136,11 @@ fn configuration(repository: &str, data_folder: &Path, key: &str) -> UpdaterConf
     )
     // Said, never detected: Namplivi is published as an installer alone.
     .with_install_kind(InstallKind::Installer)
-    .with_installer_args(installer_arguments(data_folder))
+    .with_installer_args(installer_arguments(data_folder));
+    match setting {
+        Some(value) => config.with_macos_relaunch_env(REPOSITORY_SETTING, value),
+        None => config,
+    }
 }
 
 impl<W: Fn() -> Option<Frame>> UpdatePort for SystemUpdates<W> {

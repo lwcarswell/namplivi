@@ -11,6 +11,7 @@ pub use patois::LanguageInfo;
 
 use crate::announcements::Verbosity;
 use crate::commands::{CommandId, Menu, Submenu};
+use crate::platform::Platform;
 
 // The translations of every string of the application.
 patois::embed_domain!();
@@ -288,7 +289,8 @@ pub fn submenu_title(submenu: Submenu) -> String {
     }
 }
 
-pub fn command_help(id: CommandId) -> String {
+/// What the command does, in the words of `platform`, where the systems differ.
+pub fn command_help(id: CommandId, platform: Platform) -> String {
     match id {
         CommandId::NewChain => t(
             "Empty the chain and forget its file name, after protecting unsaved changes. Audio keeps playing. For a plugin instance, empty that instance's chain; undo gives it back.",
@@ -306,12 +308,22 @@ pub fn command_help(id: CommandId) -> String {
         CommandId::SignOutTone3000 => t(
             "Forget the TONE3000 session kept on this computer. Signing in again is needed to reach your account.",
         ),
-        CommandId::OpenModelsFolder => t(
-            "Open the models folder in the Explorer: the tones of models downloaded from TONE3000 are there, one folder per tone.",
-        ),
-        CommandId::OpenImpulseResponsesFolder => t(
-            "Open the impulse responses folder in the Explorer: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone.",
-        ),
+        CommandId::OpenModelsFolder => match platform {
+            Platform::Windows => t(
+                "Open the models folder in the Explorer: the tones of models downloaded from TONE3000 are there, one folder per tone.",
+            ),
+            Platform::Mac => t(
+                "Open the models folder in the Finder: the tones of models downloaded from TONE3000 are there, one folder per tone.",
+            ),
+        },
+        CommandId::OpenImpulseResponsesFolder => match platform {
+            Platform::Windows => t(
+                "Open the impulse responses folder in the Explorer: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone.",
+            ),
+            Platform::Mac => t(
+                "Open the impulse responses folder in the Finder: the tones of impulse responses downloaded from TONE3000 are there, one folder per tone.",
+            ),
+        },
         CommandId::Folders => t(
             "Choose the models folder and the impulse responses folder: the next downloads go there, and choosing a model or an impulse response starts there when nothing closer is known. Nothing already there is moved.",
         ),
@@ -407,9 +419,14 @@ pub fn command_help(id: CommandId) -> String {
         CommandId::CompactSettings => t(
             "Show the selected element's settings in one control instead of one field each, everywhere in the application, or go back to the fields. Tab from the chain reaches the control; Left and Right choose the setting; Up and Down change it by a small step, Page Up and Page Down by a large one, Home and End go to its limits; Enter on a value opens a field to type it. Escape goes back to the block.",
         ),
-        CommandId::AudioStatus => t(
-            "View the driver, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously.",
-        ),
+        CommandId::AudioStatus => match platform {
+            Platform::Windows => t(
+                "View the driver, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously.",
+            ),
+            Platform::Mac => t(
+                "View the audio devices, the effective sample rate and period, the total reported latency, levels, load and faults, along with the selected model. Measurements are not read continuously.",
+            ),
+        },
         CommandId::EmergencyMute => t(
             "Mute at once, with no fade, the local tab and every instance of the plugin linked to Namplivi, from Namplivi or from any application. Used again within a second and a half of the last time, it can only mute. After that, it brings the sound back. For three tenths of a second after the sound comes back, it does nothing. Holding it down counts as using it again and again. F5 also brings the sound back, to the local tab and to every linked instance.",
         ),
@@ -437,9 +454,14 @@ pub fn command_help(id: CommandId) -> String {
         CommandId::About => t(
             "Show the version, the licence, where the source code is and the components built into Namplivi, each with its licence. Escape closes.",
         ),
-        CommandId::OpenLogFolder => t(
-            "Open the folder of the diagnostic log in the Explorer, the log selected, to send it with a bug report.",
-        ),
+        CommandId::OpenLogFolder => match platform {
+            Platform::Windows => t(
+                "Open the folder of the diagnostic log in the Explorer, the log selected, to send it with a bug report.",
+            ),
+            Platform::Mac => t(
+                "Open the folder of the diagnostic log in the Finder, the log selected, to send it with a bug report.",
+            ),
+        },
         CommandId::NextTab => t(
             "Go to the next tab, the first after the last. Only its name is announced, and the focus returns where it was in that tab.",
         ),
@@ -472,14 +494,9 @@ pub(crate) fn system_words(error: &str) -> String {
     }
 }
 
-/// Replaces `{0}`, `{1}`... in `template` with `values`.
-pub fn fill(template: &str, values: &[&str]) -> String {
-    let mut text = template.to_string();
-    for (index, value) in values.iter().enumerate() {
-        text = text.replace(&format!("{{{index}}}"), value);
-    }
-    text
-}
+// In a file of its own, which the build script includes too.
+mod fill;
+pub use fill::fill;
 
 /// A menu label without its mnemonic marks, as the help and the announcements say it.
 pub fn plain(label: &str) -> String {

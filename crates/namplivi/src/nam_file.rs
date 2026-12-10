@@ -385,6 +385,8 @@ mod tests {
         assert_eq!(mixed.name.as_deref(), Some("Plexi"));
     }
 
+    // Windows paths and the Windows installer: Windows only.
+    #[cfg(windows)]
     #[test]
     fn a_scan_reads_the_subfolders_sorted_and_says_what_it_cannot_read() {
         // A file it cannot read comes with its reason, in words.
@@ -407,13 +409,15 @@ mod tests {
             std::fs::write(root.join("notes.txt"), "not a model").unwrap();
             let scan = scan(&root, &AtomicBool::new(false)).unwrap().unwrap();
             let listed: Vec<&str> = scan.entries.iter().map(|e| e.relative.as_str()).collect();
+            // A subfolder is named with the system's own separator.
+            let in_folders = |parts: &[&str]| parts.join(std::path::MAIN_SEPARATOR_STR);
             assert_eq!(
                 listed,
                 [
-                    "amp.nam",
-                    "broken.nam",
-                    "Marshall Plexi\\crunch.nam",
-                    "Marshall Plexi\\Deep\\LEAD.NAM"
+                    "amp.nam".to_string(),
+                    "broken.nam".to_string(),
+                    in_folders(&["Marshall Plexi", "crunch.nam"]),
+                    in_folders(&["Marshall Plexi", "Deep", "LEAD.NAM"])
                 ]
             );
             assert!(scan.entries[1].info.is_err());

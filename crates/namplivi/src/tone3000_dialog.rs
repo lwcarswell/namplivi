@@ -101,9 +101,17 @@ impl Labels {
 
 /// What F1 says in the window, on a control without a help of its own.
 fn help() -> String {
-    t(
-        "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; Ctrl+D adds it to the favorites or removes it. Escape goes back, then closes the window.",
+    fill(
+        &t(
+            "Sign in to your TONE3000 account, then browse its tones: the list, the type, the gear, the architecture, the filter and the order choose what is shown. Enter on a tone opens it, to download its models; {0} adds it to the favorites or removes it. Escape goes back, then closes the window.",
+        ),
+        &[&favorite_key()],
     )
+}
+
+/// The chord that puts a tone into the favorites or takes it out, as this system writes it.
+fn favorite_key() -> String {
+    namplivi_core::dialog_keys::DialogKey::Favorite.written(platform::current())
 }
 
 fn sign_in_help() -> String {
@@ -161,8 +169,11 @@ fn sort_help() -> String {
 }
 
 fn tones_help() -> String {
-    t(
-        "The tones of the list: Enter opens one, to download its models; Ctrl+D adds it to the favorites or removes it.",
+    fill(
+        &t(
+            "The tones of the list: Enter opens one, to download its models; {0} adds it to the favorites or removes it.",
+        ),
+        &[&favorite_key()],
     )
 }
 
@@ -1277,6 +1288,21 @@ fn signed_in(service: &Service, tokens: Tokens) -> Result<Kept, Error> {
         tokens: session.tokens(),
         account: account.name,
     })
+}
+
+/// macOS: a list has Enter's key-down, and its release may never come. `pressed` answers the
+/// press; it also says that the release, if it comes, is not a second Enter.
+#[cfg(not(windows))]
+fn answer_enter_press(list: &impl WindowEvents, pressed: impl Fn() + 'static) {
+    list.on_key_down(move |event| {
+        if let WindowEventData::Keyboard(key) = &event
+            && matches!(key.get_key_code(), Some(WXK_RETURN | WXK_NUMPAD_ENTER))
+        {
+            pressed();
+            return;
+        }
+        event.skip(true);
+    });
 }
 
 mod check_list;

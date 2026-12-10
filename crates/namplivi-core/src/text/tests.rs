@@ -368,6 +368,55 @@ fn no_call_of_t_joins_literals() {
     patois_build::lint::check_sources(&folders).unwrap_or_else(|problems| panic!("{problems}"));
 }
 
+/// A chord a text writes by hand: a modifier joined to a key (`Ctrl+L`, `Shift+Tab`), or the word
+/// Ctrl or Alt. A Mac would read it with Windows' names: a text takes its chords from the registry
+/// or from `dialog_keys`, written for the platform. A function key alone is written the same on
+/// both systems.
+fn hand_written_chords(msgid: &str) -> Vec<String> {
+    let words: Vec<&str> = msgid
+        .split(|c: char| c.is_whitespace() || ",;:.()".contains(c))
+        .filter(|w| !w.is_empty())
+        .collect();
+    words
+        .into_iter()
+        .filter(|word| {
+            let modifier = ["Ctrl+", "Alt+", "Shift+"]
+                .iter()
+                .any(|m| word.contains(m) && word.len() > m.len());
+            modifier || *word == "Ctrl" || *word == "Alt"
+        })
+        .map(String::from)
+        .collect()
+}
+
+#[test]
+fn a_hand_written_chord_is_found_and_a_key_name_alone_is_not() {
+    assert_eq!(hand_written_chords("Ctrl+L comes back here."), ["Ctrl+L"]);
+    assert_eq!(
+        hand_written_chords("Tab and Shift+Tab: the chain"),
+        ["Shift+Tab"]
+    );
+    assert_eq!(hand_written_chords("{0} Alt: the menu bar."), ["Alt"]);
+    assert!(hand_written_chords("Shift with the arrows selects; F1: help, {0} copies.").is_empty());
+}
+
+/// No text of the catalogue writes a chord by hand ([`hand_written_chords`]), except the key
+/// names a chord is written with.
+#[test]
+fn no_text_of_the_catalogue_writes_a_chord_by_hand() {
+    let names = ["Ctrl", "Alt"];
+    let found: Vec<(String, Vec<String>)> = template_strings()
+        .into_iter()
+        .filter(|msgid| !names.contains(&msgid.as_str()))
+        .map(|msgid| {
+            let chords = hand_written_chords(&msgid);
+            (msgid, chords)
+        })
+        .filter(|(_, chords)| !chords.is_empty())
+        .collect();
+    assert!(found.is_empty(), "{found:#?}");
+}
+
 /// patois-build's lint: a translation ending in a shortcut its English lacks, which msgmerge
 /// leaves behind when a label loses its shortcut.
 #[test]
@@ -517,12 +566,16 @@ fn a_language_command_names_its_language_in_itself() {
 
 #[test]
 fn the_meter_command_help_names_the_way_back_to_the_main_window() {
-    let english = with_locale("en", || command_help(CommandId::OpenNamMeter));
+    let english = with_locale("en", || {
+        command_help(CommandId::OpenNamMeter, crate::platform::Platform::Windows)
+    });
     assert!(
         english.contains("From the meter, the same command goes back to the main window"),
         "{english}"
     );
-    let french = with_locale("fr", || command_help(CommandId::OpenNamMeter));
+    let french = with_locale("fr", || {
+        command_help(CommandId::OpenNamMeter, crate::platform::Platform::Windows)
+    });
     assert!(
         french.contains("Depuis le relevé, la même commande ramène à la fenêtre principale"),
         "{french}"
@@ -534,8 +587,14 @@ fn the_help_of_each_announcement_level_says_what_it_announces() {
     let help = |locale: &str| {
         with_locale(locale, || {
             [
-                command_help(CommandId::Verbosity(Verbosity::Minimal)),
-                command_help(CommandId::Verbosity(Verbosity::Normal)),
+                command_help(
+                    CommandId::Verbosity(Verbosity::Minimal),
+                    crate::platform::Platform::Windows,
+                ),
+                command_help(
+                    CommandId::Verbosity(Verbosity::Normal),
+                    crate::platform::Platform::Windows,
+                ),
             ]
         })
     };
@@ -655,7 +714,8 @@ fn wxwidgets_names_the_keys_of_an_accelerator_as_namplivi_does() {
 fn the_help_of_open_and_save_names_the_chain_and_not_the_audio_configuration() {
     let help = |locale: &str| {
         with_locale(locale, || {
-            [CommandId::OpenProject, CommandId::SaveProject].map(command_help)
+            [CommandId::OpenProject, CommandId::SaveProject]
+                .map(|id| command_help(id, crate::platform::Platform::Windows))
         })
     };
     assert_eq!(
@@ -672,4 +732,58 @@ fn the_help_of_open_and_save_names_the_chain_and_not_the_audio_configuration() {
             "Enregistrer la chaîne : ses blocs, leurs réglages et les chemins de leurs modèles et réponses impulsionnelles. La configuration audio n’y est pas enregistrée. Une copie .bak protège la sauvegarde précédente.",
         ]
     );
+}
+
+/// The commands that open a folder name the system's file manager: the Finder on the Mac, the
+/// Explorer under Windows, in every language shipped.
+#[test]
+fn the_folder_commands_name_the_finder_on_the_mac_and_the_explorer_under_windows() {
+    use crate::platform::Platform;
+    let opening = [
+        CommandId::OpenModelsFolder,
+        CommandId::OpenImpulseResponsesFolder,
+        CommandId::OpenLogFolder,
+    ];
+    // How each language writes the Explorer's name.
+    let explorer = [
+        ("en", "Explorer"),
+        ("fr", "Explorateur"),
+        ("de", "Explorer"),
+        ("es", "Explorador"),
+        ("it", "Esplora file"),
+        ("ja", "エクスプローラー"),
+        ("pt_BR", "Explorador de Arquivos"),
+    ];
+    for (locale, name) in explorer {
+        for id in opening {
+            let windows = with_locale(locale, || command_help(id, Platform::Windows));
+            let mac = with_locale(locale, || command_help(id, Platform::Mac));
+            assert!(windows.contains(name), "{locale} {id:?}: {windows}");
+            assert!(!windows.contains("Finder"), "{locale} {id:?}: {windows}");
+            assert!(mac.contains("Finder"), "{locale} {id:?}: {mac}");
+            assert!(!mac.contains(name), "{locale} {id:?}: {mac}");
+        }
+    }
+    assert_eq!(
+        with_locale("fr", || command_help(
+            CommandId::OpenLogFolder,
+            Platform::Mac
+        )),
+        "Ouvrir le dossier du journal de diagnostic dans le Finder, le journal sélectionné, pour l’envoyer avec un rapport d’anomalie."
+    );
+}
+
+#[test]
+fn a_help_that_names_no_file_manager_is_the_same_on_both_systems() {
+    use crate::platform::Platform;
+    for id in [
+        CommandId::SaveProject,
+        CommandId::OpenNamMeter,
+        CommandId::Folders,
+    ] {
+        assert_eq!(
+            with_locale("fr", || command_help(id, Platform::Mac)),
+            with_locale("fr", || command_help(id, Platform::Windows)),
+        );
+    }
 }

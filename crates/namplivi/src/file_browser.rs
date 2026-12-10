@@ -19,12 +19,13 @@ use std::sync::mpsc::{self, Receiver};
 
 use namplivi_core::chord::{Chord, Key};
 use namplivi_core::commands::CommandId;
+use namplivi_core::dialog_keys::DialogKey;
 use namplivi_core::folders::Kind as FolderKind;
 use namplivi_core::impulse::invalid_text;
 use namplivi_core::model::{CatalogEntry, Facts, count_text, response_count_text, search};
 use namplivi_core::preview::{Choices, Trial, model_trial, response_trial};
-use namplivi_core::text::t;
 use namplivi_core::text::{command_label, plain};
+use namplivi_core::text::{fill, t};
 use wxdragon::prelude::*;
 use wxdragon::timer::Timer;
 
@@ -115,14 +116,20 @@ static MODEL: Description = Description {
     alone_needs_a_model: false,
     helps: Helps {
         folder: || {
-            t(
-                "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window.",
+            fill(
+                &t(
+                    "The folder whose NAM files, and those of its subfolders, are listed: type it, then Enter reads it. {0} comes back here from anywhere in the window.",
+                ),
+                &[&key(DialogKey::FolderField)],
             )
         },
         choose: || t("Chooses the models folder in a folder picker, then reads it."),
         query: || {
-            t(
-                "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. Ctrl+F comes back here.",
+            fill(
+                &t(
+                    "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected model. {0} comes back here.",
+                ),
+                &[&key(DialogKey::Search)],
             )
         },
         list: || {
@@ -139,8 +146,11 @@ static MODEL: Description = Description {
         open: || t("Loads a NAM file chosen in a file dialog, without going through the list."),
         load: || t("Loads the selected model and closes the window."),
         window: || {
-            let browsing = t(
-                "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model.",
+            let browsing = fill(
+                &t(
+                    "Type a folder then press Enter, or choose a folder. Its NAM files and those of its subfolders are read. {0} goes to the folder, {1} to the search, {2} reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the models without loading them. Tab reaches the details. Enter from the list or the search loads the selected model; Escape cancels. Missing metadata stays unknown. Reading the metadata does not prove that the engine can play the model.",
+                ),
+                &browsing_keys().each_ref().map(String::as_str),
             );
             format!("{browsing} {}", sizes_help())
         },
@@ -178,14 +188,20 @@ static IMPULSE_RESPONSE: Description = Description {
     alone_needs_a_model: true,
     helps: Helps {
         folder: || {
-            t(
-                "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. Ctrl+L comes back here from anywhere in the window.",
+            fill(
+                &t(
+                    "The folder whose WAV files, and those of its subfolders, are listed: type it, then Enter reads it. {0} comes back here from anywhere in the window.",
+                ),
+                &[&key(DialogKey::FolderField)],
             )
         },
         choose: || t("Chooses the impulse responses folder in a folder picker, then reads it."),
         query: || {
-            t(
-                "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. Ctrl+F comes back here.",
+            fill(
+                &t(
+                    "Narrows the list as you type: the search ignores accents and case, requires every word, and also looks in the folder names. Down goes to the list; Enter loads the selected impulse response. {0} comes back here.",
+                ),
+                &[&key(DialogKey::Search)],
             )
         },
         list: || {
@@ -206,8 +222,11 @@ static IMPULSE_RESPONSE: Description = Description {
         open: || t("Loads a WAV file chosen in a file dialog, without going through the list."),
         load: || t("Loads the selected impulse response and closes the window."),
         window: || {
-            t(
-                "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. Ctrl+L goes to the folder, Ctrl+F to the search, Ctrl+R reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels.",
+            fill(
+                &t(
+                    "Type a folder then press Enter, or choose a folder. Its WAV files and those of its subfolders are read. {0} goes to the folder, {1} to the search, {2} reads the folder again; F5 starts or stops the sound, as everywhere. The search ignores accents and case, requires every word, and also looks in the folder names. Down from the search goes to the list; its arrows move through the impulse responses without loading them. Tab reaches the details. Enter from the list or the search loads the selected impulse response; Escape cancels.",
+                ),
+                &browsing_keys().each_ref().map(String::as_str),
             )
         },
     },
@@ -291,7 +310,25 @@ impl Labels {
 }
 
 fn refresh_help() -> String {
-    t("Reads the folder again, as Ctrl+R does.")
+    fill(
+        &t("Reads the folder again, as {0} does."),
+        &[&key(DialogKey::ReadAgain)],
+    )
+}
+
+/// `dialog_key` as this system writes it.
+fn key(dialog_key: DialogKey) -> String {
+    dialog_key.written(crate::platform::current())
+}
+
+/// The browser's keys to the folder, to the search and to read the folder again, as its help
+/// names them.
+fn browsing_keys() -> [String; 3] {
+    [
+        key(DialogKey::FolderField),
+        key(DialogKey::Search),
+        key(DialogKey::ReadAgain),
+    ]
 }
 
 /// What a model of the recent format offers: several sizes, one chosen at load time.
@@ -814,7 +851,7 @@ pub fn show(
                     controls.list.set_focus();
                     return;
                 }
-                let chord = chord_of(code, raw.control_down(), raw.alt_down(), raw.shift_down());
+                let chord = chord_of(raw);
                 if let Some(chord) = chord
                     && keys(chord)
                 {

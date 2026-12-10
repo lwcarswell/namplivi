@@ -275,6 +275,21 @@ impl Downloader {
                 event.skip(true);
             }
         });
+        // macOS: Enter's press opens the tone; a double click, or VoiceOver's press, too.
+        #[cfg(not(windows))]
+        {
+            super::answer_enter_press(&tones, {
+                let me = self.clone();
+                move || {
+                    me.enter_elsewhere.set(true);
+                    me.open_selected();
+                }
+            });
+            tones.on_item_double_clicked({
+                let me = self.clone();
+                move |_| me.open_selected()
+            });
+        }
         // The button follows the boxes.
         self.view.models.bind(
             {

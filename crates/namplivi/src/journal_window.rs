@@ -89,14 +89,7 @@ impl JournalWindow {
             if let WindowEventData::Keyboard(key) = &event {
                 let raw = &key.event;
                 let plain = !raw.control_down() && !raw.alt_down() && !raw.shift_down();
-                let chord = raw.get_key_code().and_then(|code| {
-                    crate::window::chord_of(
-                        code,
-                        raw.control_down(),
-                        raw.alt_down(),
-                        raw.shift_down(),
-                    )
-                });
+                let chord = crate::window::chord_of(raw);
                 if chord.is_some() && chord == own {
                     event.skip(false);
                     return;

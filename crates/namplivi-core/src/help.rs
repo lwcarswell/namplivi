@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 
 use crate::chord::Chord;
 use crate::commands::{Command, CommandId, Menu, Registry};
+use crate::platform::Platform;
 use crate::text::{command_help, command_label, fill, plain, t};
 
 /// What a press of F1 comes to.
@@ -44,7 +45,11 @@ impl HelpPresses {
 pub fn help_text(registry: &Registry, help: &str, available: impl Fn(CommandId) -> bool) -> String {
     let mut sections = vec![help.to_string()];
     for command in registry.commands() {
-        sections.push(command_entry(command, available(command.id)));
+        sections.push(command_entry(
+            command,
+            available(command.id),
+            registry.platform(),
+        ));
     }
     sections.join("\n\n")
 }
@@ -79,7 +84,7 @@ pub fn block_help(
             Some(format!(
                 "{} — {}",
                 plain(&command_label(command.id)),
-                chord.written()
+                chord.written(registry.platform())
             ))
         })
         .collect();
@@ -93,20 +98,25 @@ pub fn block_help(
 
 /// What the help says of one command: its name, its chords, whether it is available, what it
 /// does. The palette's help mode shows the same text.
-pub fn command_entry(command: &Command, available: bool) -> String {
+pub fn command_entry(command: &Command, available: bool, platform: Platform) -> String {
     let mut entry = plain(&command_label(command.id));
-    let everywhere = |chord: Chord| fill(&t("{0}, also outside the window"), &[&chord.written()]);
+    let everywhere = |chord: Chord| {
+        fill(
+            &t("{0}, also outside the window"),
+            &[&chord.written(platform)],
+        )
+    };
     let system = command.other_system_chord();
     if let Some(chord) = command.chord {
         entry.push_str(" — ");
         if command.system == Some(chord) {
             entry.push_str(&everywhere(chord));
         } else {
-            entry.push_str(&chord.written());
+            entry.push_str(&chord.written(platform));
         }
-        if let Some(alias) = command.alias {
+        for alias in &command.aliases {
             entry.push_str(" / ");
-            entry.push_str(&alias.written());
+            entry.push_str(&alias.written(platform));
         }
     }
     if let Some(system) = system {
@@ -124,13 +134,14 @@ pub fn command_entry(command: &Command, available: bool) -> String {
         t("Unavailable.")
     });
     entry.push(' ');
-    entry.push_str(&command_help(command.id));
+    entry.push_str(&command_help(command.id, platform));
     entry
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::platform::Platform;
 
     const DELAY: Duration = Duration::from_millis(500);
 
@@ -207,7 +218,7 @@ mod tests {
     /// Space bypasses, Alt+Up moves, Delete removes; Ctrl+Z acts on the chain, not on the block.
     #[test]
     fn a_block_says_its_type_then_the_keys_that_act_on_it_now() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let help = with_locale("fr", || {
             block_help(&registry, "ampli", "NAM", |id| id != CommandId::MoveDown)
         });
@@ -232,12 +243,15 @@ mod tests {
     #[test]
     fn the_opened_help_starts_with_the_element_then_each_command_with_its_chords_and_availability()
     {
-        let registry = Registry::new(vec![
-            Command::new(CommandId::Help, Menu::Help, Scope::Everywhere)
-                .chord("F1")
-                .alias("Shift+F1"),
-            Command::new(CommandId::Exit, Menu::File, Scope::Everywhere),
-        ])
+        let registry = Registry::new(
+            vec![
+                Command::new(CommandId::Help, Menu::Help, Scope::Everywhere)
+                    .chord("F1")
+                    .alias("Shift+F1"),
+                Command::new(CommandId::Exit, Menu::File, Scope::Everywhere),
+            ],
+            Platform::Windows,
+        )
         .unwrap();
         let help = with_locale("fr", || {
             help_text(&registry, "Chaîne vide. Tab : la chaîne.", |id| {
@@ -254,7 +268,7 @@ mod tests {
 
     #[test]
     fn the_emergency_mute_writes_its_one_chord_once_and_says_its_delays() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         let help = with_locale("fr", || help_text(&registry, "", |_| true));
         assert!(
             help.contains(
@@ -278,7 +292,7 @@ mod tests {
 
     #[test]
     fn every_command_of_the_registry_is_in_the_help() {
-        let registry = Registry::standard(2);
+        let registry = Registry::standard(2, Platform::Windows);
         for language in ["en", "fr"] {
             with_locale(language, || {
                 let help = help_text(&registry, "", |_| true);
@@ -291,5 +305,42 @@ mod tests {
                 }
             });
         }
+    }
+
+    /// Whether `text` holds the word Ctrl or Alt, alone or in a chord.
+    fn says_ctrl_or_alt(text: &str) -> bool {
+        text.split(|c: char| !c.is_alphanumeric())
+            .any(|word| word == "Ctrl" || word == "Alt")
+    }
+
+    #[test]
+    fn on_a_mac_the_help_names_the_keys_as_apple_does_and_never_says_ctrl_nor_alt() {
+        let mac = Registry::standard(2, Platform::Mac);
+        for locale in ["en", "fr"] {
+            let (help, block) = with_locale(locale, || {
+                (
+                    help_text(&mac, "", |_| true),
+                    block_help(&mac, "ampli", "NAM", |_| true),
+                )
+            });
+            assert!(!says_ctrl_or_alt(&help), "{locale}: {help}");
+            assert!(!says_ctrl_or_alt(&block), "{locale}: {block}");
+        }
+        let (redo, mute) = with_locale("fr", || {
+            (
+                command_entry(mac.get(CommandId::Redo), true, Platform::Mac),
+                command_entry(mac.get(CommandId::EmergencyMute), true, Platform::Mac),
+            )
+        });
+        assert!(redo.contains(" — Maj + Commande + Z. "), "{redo}");
+        assert!(
+            mute.contains(" — Contrôle + Maj + Barre d’espace, aussi hors de la fenêtre. "),
+            "{mute}"
+        );
+        let windows = Registry::standard(2, Platform::Windows);
+        let redo = with_locale("fr", || {
+            command_entry(windows.get(CommandId::Redo), true, Platform::Windows)
+        });
+        assert!(redo.contains(" — Ctrl+Y. "), "{redo}");
     }
 }

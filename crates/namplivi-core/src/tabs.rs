@@ -676,7 +676,7 @@ mod tests {
     fn the_local_tab_is_named_local_with_the_project_s_name_before_it() {
         let (english, untitled) = with_locale("en", || {
             (
-                project_name(Some(Path::new(r"C:\songs\Clean tone.namplivi"))),
+                project_name(Some(&Path::new("songs").join("Clean tone.namplivi"))),
                 project_name(None),
             )
         });
@@ -685,7 +685,7 @@ mod tests {
         let (local, named) = with_locale("fr", || {
             (
                 project_name(None),
-                project_name(Some(Path::new(r"C:\songs\test1.namplivi"))),
+                project_name(Some(&Path::new("songs").join("test1.namplivi"))),
             )
         });
         assert_eq!(local, "Local");
