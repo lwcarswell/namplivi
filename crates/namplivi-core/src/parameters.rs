@@ -34,6 +34,17 @@ pub const REVERB_DAMPING: &str = "reverb.damping.percent";
 pub const REVERB_MIX: &str = "reverb.mix.percent";
 pub const REVERB_TYPE: &str = "reverb.type";
 pub const REVERB_WIDTH: &str = "reverb.width.percent";
+pub const MODULATION_TYPE: &str = "modulation.type";
+pub const MODULATION_RATE: &str = "modulation.rate.hz";
+pub const MODULATION_DEPTH: &str = "modulation.depth.percent";
+pub const MODULATION_MIX: &str = "modulation.mix.percent";
+pub const MODULATION_FEEDBACK: &str = "modulation.feedback.percent";
+pub const MODULATION_MANUAL: &str = "modulation.manual.ms";
+pub const MODULATION_STAGES: &str = "modulation.stages";
+pub const MODULATION_WIDTH: &str = "modulation.width.percent";
+pub const MODULATION_AGE: &str = "modulation.age.percent";
+pub const MODULATION_DRIVE: &str = "modulation.drive.percent";
+pub const MODULATION_COMPANDER: &str = "modulation.compander.percent";
 pub const COMPRESSOR_THRESHOLD: &str = "compressor.threshold.db";
 pub const COMPRESSOR_RATIO: &str = "compressor.ratio";
 pub const COMPRESSOR_ATTACK: &str = "compressor.attack.ms";
@@ -78,6 +89,18 @@ pub const DIGITAL: f64 = 0.0;
 pub const ROOM: f64 = 1.0;
 pub const PLATE: f64 = 2.0;
 pub const SPRING: f64 = 3.0;
+/// A modulation's types, as the engine numbers them: three around a bucket-brigade delay's voices,
+/// then the flanger, the phaser, the vibrato and three tremolos.
+pub const CHORUS: f64 = 0.0;
+pub const THREE_VOICE_CHORUS: f64 = 1.0;
+pub const FLANGER: f64 = 2.0;
+pub const PHASER: f64 = 3.0;
+pub const VIBRATO: f64 = 4.0;
+pub const OPTICAL_TREMOLO: f64 = 5.0;
+pub const BIAS_TREMOLO: f64 = 6.0;
+pub const HARMONIC_TREMOLO: f64 = 7.0;
+/// A phaser's stages: 4, 6, 8 or 12.
+const STAGES: [f64; 4] = [0.0, 1.0, 2.0, 3.0];
 
 /// The compressor's types: a pedal's few settings, or a studio compressor's.
 pub const PEDAL: f64 = 0.0;
@@ -121,6 +144,7 @@ pub enum Unit {
     /// Decibels relative to full scale: a level, not a change of level.
     DecibelsFullScale,
     Milliseconds,
+    Hertz,
     Percent,
     /// A place between left and right, from -1 (all left) to 1 (all right), written as a
     /// percentage with its side.
@@ -135,6 +159,7 @@ impl Unit {
             Unit::Decibels => "dB",
             Unit::DecibelsFullScale => "dBFS",
             Unit::Milliseconds => "ms",
+            Unit::Hertz => "Hz",
             Unit::Percent | Unit::Side => "%",
         }
     }
@@ -146,6 +171,7 @@ impl Unit {
             Unit::Decibels => Some(t("decibels")),
             Unit::DecibelsFullScale => Some(t("decibels full scale")),
             Unit::Milliseconds => Some(t("milliseconds")),
+            Unit::Hertz => Some(t("hertz")),
             Unit::Percent => Some(t("percent")),
         }
     }
@@ -340,6 +366,132 @@ static REVERB: [Descriptor; 5] = [
     ),
     continuous(REVERB_MIX, Unit::Percent, (0.0, 100.0, 25.0), (0.1, 1.0)),
     continuous(REVERB_WIDTH, Unit::Percent, (0.0, 100.0, 100.0), (0.1, 1.0)),
+];
+
+/// The types around a bucket-brigade delay: they have its compander.
+const BUCKET_TYPES: &[f64] = &[CHORUS, THREE_VOICE_CHORUS, FLANGER, VIBRATO];
+
+/// A modulation's type first: it says which of the settings after Rate and Depth act. Age, Drive
+/// and Compander are the circuit's character: its bandwidth, noise and drift, its saturation, and
+/// its compander's squash and breath.
+static MODULATION: [Descriptor; 11] = [
+    Descriptor {
+        id: MODULATION_TYPE,
+        unit: Unit::None,
+        minimum: CHORUS,
+        maximum: HARMONIC_TREMOLO,
+        default: CHORUS,
+        fine: 1.0,
+        coarse: 1.0,
+        kind: Kind::Choice(&[
+            CHORUS,
+            THREE_VOICE_CHORUS,
+            FLANGER,
+            PHASER,
+            VIBRATO,
+            OPTICAL_TREMOLO,
+            BIAS_TREMOLO,
+            HARMONIC_TREMOLO,
+        ]),
+        activity: Activity::Always,
+        holder: Holder::Block,
+    },
+    continuous(MODULATION_RATE, Unit::Hertz, (0.05, 10.0, 0.8), (0.01, 0.1)),
+    continuous(
+        MODULATION_DEPTH,
+        Unit::Percent,
+        (0.0, 100.0, 50.0),
+        (0.1, 1.0),
+    ),
+    acting_while(
+        continuous(
+            MODULATION_MIX,
+            Unit::Percent,
+            (0.0, 100.0, 50.0),
+            (0.1, 1.0),
+        ),
+        MODULATION_TYPE,
+        &[CHORUS, THREE_VOICE_CHORUS, FLANGER, PHASER],
+    ),
+    acting_while(
+        continuous(
+            MODULATION_FEEDBACK,
+            Unit::Percent,
+            (-95.0, 95.0, 0.0),
+            (0.1, 1.0),
+        ),
+        MODULATION_TYPE,
+        &[FLANGER, PHASER],
+    ),
+    acting_while(
+        continuous(
+            MODULATION_MANUAL,
+            Unit::Milliseconds,
+            (0.2, 10.0, 2.0),
+            (0.01, 0.1),
+        ),
+        MODULATION_TYPE,
+        &[FLANGER],
+    ),
+    acting_while(
+        Descriptor {
+            id: MODULATION_STAGES,
+            unit: Unit::None,
+            minimum: 0.0,
+            maximum: 3.0,
+            default: 0.0,
+            fine: 1.0,
+            coarse: 1.0,
+            kind: Kind::Choice(&STAGES),
+            activity: Activity::Always,
+            holder: Holder::Block,
+        },
+        MODULATION_TYPE,
+        &[PHASER],
+    ),
+    acting_while(
+        continuous(
+            MODULATION_WIDTH,
+            Unit::Percent,
+            (0.0, 100.0, 100.0),
+            (0.1, 1.0),
+        ),
+        MODULATION_TYPE,
+        &[CHORUS, THREE_VOICE_CHORUS],
+    ),
+    continuous(
+        MODULATION_AGE,
+        Unit::Percent,
+        (0.0, 100.0, 50.0),
+        (0.1, 1.0),
+    ),
+    acting_while(
+        continuous(
+            MODULATION_DRIVE,
+            Unit::Percent,
+            (0.0, 100.0, 25.0),
+            (0.1, 1.0),
+        ),
+        MODULATION_TYPE,
+        &[
+            CHORUS,
+            THREE_VOICE_CHORUS,
+            FLANGER,
+            PHASER,
+            VIBRATO,
+            BIAS_TREMOLO,
+        ],
+    ),
+    acting_while(
+        continuous(
+            MODULATION_COMPANDER,
+            Unit::Percent,
+            (0.0, 100.0, 50.0),
+            (0.1, 1.0),
+        ),
+        MODULATION_TYPE,
+        BUCKET_TYPES,
+    ),
 ];
 
 /// A compressor's type, which chooses the settings it shows after it.
@@ -567,6 +719,7 @@ pub fn for_node(node: &Node) -> &'static [Descriptor] {
             Processor::Gain => &BOOST,
             Processor::Delay => &DELAY,
             Processor::Reverb => &REVERB,
+            Processor::Modulation => &MODULATION,
             Processor::Compressor if is_studio_compressor(node) => &COMPRESSOR_STUDIO,
             Processor::Compressor => &COMPRESSOR_PEDAL,
             Processor::NoiseGate => &NOISE_GATE,
@@ -754,6 +907,37 @@ impl Descriptor {
             (REVERB_WIDTH, _) => t(
                 "Sets how far the reverb spreads to the left and right: at the minimum it stays in the centre; the original sound does not move.",
             ),
+            (MODULATION_TYPE, _) => t(
+                "Chooses the effect: chorus, three-voice chorus, flanger, phaser, vibrato, or an optical, bias or harmonic tremolo; the settings that act change with it.",
+            ),
+            (MODULATION_RATE, _) => t("Sets how fast the effect sweeps, in cycles per second."),
+            (MODULATION_DEPTH, _) => {
+                t("Sets how far the effect sweeps: at the minimum it stays still.")
+            }
+            (MODULATION_MIX, _) => t(
+                "Sets the balance between the original sound and the effect's: at the minimum the original alone.",
+            ),
+            (MODULATION_FEEDBACK, _) => t(
+                "Sets how much of the flanger's or phaser's sound comes back into it, below 0 upside down: the more, the sharper its ring.",
+            ),
+            (MODULATION_MANUAL, _) => t(
+                "Sets the flanger's delay at the middle of its sweep: short is high and metallic, long is low and hollow.",
+            ),
+            (MODULATION_STAGES, _) => t(
+                "Chooses how many stages the phaser has: more stages, more notches and a thicker sweep.",
+            ),
+            (MODULATION_WIDTH, _) => t(
+                "Sets how far apart the chorus's voices sit to the left and right: at the minimum they meet in the middle.",
+            ),
+            (MODULATION_AGE, _) => t(
+                "Sets how worn the circuit is: the more, the darker and noisier its delay, and the more its sweep and its parts wander; at 0 it is clean.",
+            ),
+            (MODULATION_DRIVE, _) => t(
+                "Sets how hard the sound drives the circuit: the more, the more it saturates, at about the same level.",
+            ),
+            (MODULATION_COMPANDER, _) => t(
+                "Sets how much the circuit squashes the sound before its delay and expands it after: the more, the more the effect breathes and its hiss rises and falls with the playing.",
+            ),
             (COMPRESSOR_TYPE, _) => t(
                 "Chooses between a pedal compressor, with a few simple settings, and a studio compressor, with all of them; the settings that follow change with it, and each type keeps its values.",
             ),
@@ -854,8 +1038,9 @@ impl Descriptor {
             OUTPUT_MODE => t("NAM output mode"),
             OUTPUT_GAIN => t("Output volume"),
             DELAY_TIME => t("Time"),
-            DELAY_FEEDBACK => t("Feedback"),
-            DELAY_MIX | REVERB_MIX | COMPRESSOR_MIX | PEDAL_MIX | CONVOLUTION_MIX => t("Mix"),
+            DELAY_FEEDBACK | MODULATION_FEEDBACK => t("Feedback"),
+            DELAY_MIX | REVERB_MIX | COMPRESSOR_MIX | PEDAL_MIX | CONVOLUTION_MIX
+            | MODULATION_MIX => t("Mix"),
             // TRANSLATORS: How a delay places its echoes: Normal, Ping-pong or Offset.
             DELAY_MODE => t("Mode"),
             DELAY_RIGHT_FIRST => t("First echo on the right"),
@@ -866,10 +1051,26 @@ impl Descriptor {
             REVERB_DAMPING => t("High-frequency damping"),
             // TRANSLATORS: The stereo width of a reverb's tail, or how far apart a delay's echoes
             // sit between left and right, in percent.
-            REVERB_WIDTH | DELAY_WIDTH => t("Width"),
+            REVERB_WIDTH | DELAY_WIDTH | MODULATION_WIDTH => t("Width"),
             // TRANSLATORS: The kind of a reverb block (Digital, Room, Plate or Spring), of a boost
-            // (Clean, Treble or Middle), or of a compressor (Pedal or Studio).
-            REVERB_TYPE | BOOST_TYPE | COMPRESSOR_TYPE => t("Type"),
+            // (Clean, Treble or Middle), of a compressor (Pedal or Studio), or of a modulation
+            // (Chorus, Phaser, Tremolo...).
+            REVERB_TYPE | BOOST_TYPE | COMPRESSOR_TYPE | MODULATION_TYPE => t("Type"),
+            // TRANSLATORS: How fast a modulation sweeps, in hertz.
+            MODULATION_RATE => t("Rate"),
+            // TRANSLATORS: How far a modulation sweeps, in percent.
+            MODULATION_DEPTH => t("Depth"),
+            // TRANSLATORS: A flanger's own delay, which a pedal sets by a knob named "Manual".
+            MODULATION_MANUAL => t("Manual"),
+            // TRANSLATORS: How many all-pass stages a phaser has: 4, 6, 8 or 12.
+            MODULATION_STAGES => t("Stages"),
+            // TRANSLATORS: How worn a vintage circuit sounds: darker, noisier, its parts drifting.
+            MODULATION_AGE => t("Age"),
+            // TRANSLATORS: How hard the sound drives a circuit into saturation.
+            MODULATION_DRIVE => t("Drive"),
+            // TRANSLATORS: A compander squashes the sound before a delay chip and expands it
+            // after, as analog chorus and flanger pedals do.
+            MODULATION_COMPANDER => t("Compander"),
             // TRANSLATORS: The compressor's list of profiles: Custom settings, Light, Sustain, Squash, Limiter.
             COMPRESSOR_PRESET => t("Preset"),
             COMPRESSOR_THRESHOLD | GATE_THRESHOLD => t("Threshold"),
@@ -928,6 +1129,22 @@ impl Descriptor {
             (COMPRESSOR_PRESET, LIMITER) => t("Limiter"),
             // TRANSLATORS: A pedal compressor's attack, the feminine "attaque" in French: Slow lets
             // the pick through.
+            // TRANSLATORS: A modulation's types. Three-voice chorus: three chorus voices, as in
+            // string machines. The tremolos: Optical (a lamp and a photoresistor, soft and uneven), Bias
+            // (the level swings into a saturating stage), Harmonic (lows and highs swing against
+            // each other).
+            (MODULATION_TYPE, CHORUS) => t("Chorus"),
+            (MODULATION_TYPE, THREE_VOICE_CHORUS) => t("Three-voice chorus"),
+            (MODULATION_TYPE, FLANGER) => t("Flanger"),
+            (MODULATION_TYPE, PHASER) => t("Phaser"),
+            (MODULATION_TYPE, VIBRATO) => t("Vibrato"),
+            (MODULATION_TYPE, OPTICAL_TREMOLO) => t("Optical tremolo"),
+            (MODULATION_TYPE, BIAS_TREMOLO) => t("Bias tremolo"),
+            (MODULATION_TYPE, HARMONIC_TREMOLO) => t("Harmonic tremolo"),
+            (MODULATION_STAGES, 0.0) => t("4 stages"),
+            (MODULATION_STAGES, 1.0) => t("6 stages"),
+            (MODULATION_STAGES, 2.0) => t("8 stages"),
+            (MODULATION_STAGES, 3.0) => t("12 stages"),
             (PEDAL_ATTACK, FAST) => t("Fast"),
             (PEDAL_ATTACK, SLOW) => t("Slow"),
             _ => decimal(value),
@@ -1574,6 +1791,83 @@ mod tests {
     }
 
     /// Which of a delay's settings act, in each of its modes.
+    #[test]
+    fn a_modulations_settings_act_according_to_its_type() {
+        let mut modulation = Node::block_of(Processor::Modulation, "fx");
+        let kind = find(&modulation, MODULATION_TYPE).unwrap();
+        let active = |node: &Node| -> Vec<&str> {
+            for_node(node)
+                .iter()
+                .filter(|d| is_active(node, d))
+                .map(|d| d.id)
+                .collect()
+        };
+        let (rate, depth, age) = (MODULATION_RATE, MODULATION_DEPTH, MODULATION_AGE);
+        let expected: [(f64, Vec<&str>); 8] = [
+            (
+                CHORUS,
+                vec![
+                    MODULATION_MIX,
+                    MODULATION_WIDTH,
+                    MODULATION_DRIVE,
+                    MODULATION_COMPANDER,
+                ],
+            ),
+            (
+                THREE_VOICE_CHORUS,
+                vec![
+                    MODULATION_MIX,
+                    MODULATION_WIDTH,
+                    MODULATION_DRIVE,
+                    MODULATION_COMPANDER,
+                ],
+            ),
+            (
+                FLANGER,
+                vec![
+                    MODULATION_MIX,
+                    MODULATION_FEEDBACK,
+                    MODULATION_MANUAL,
+                    MODULATION_DRIVE,
+                    MODULATION_COMPANDER,
+                ],
+            ),
+            (
+                PHASER,
+                vec![
+                    MODULATION_MIX,
+                    MODULATION_FEEDBACK,
+                    MODULATION_STAGES,
+                    MODULATION_DRIVE,
+                ],
+            ),
+            (VIBRATO, vec![MODULATION_DRIVE, MODULATION_COMPANDER]),
+            (OPTICAL_TREMOLO, vec![]),
+            (BIAS_TREMOLO, vec![MODULATION_DRIVE]),
+            (HARMONIC_TREMOLO, vec![]),
+        ];
+        for (value, own) in expected {
+            modulation.parameters.set(kind, value);
+            let acting = active(&modulation);
+            let mut wanted = vec![MODULATION_TYPE, rate, depth];
+            wanted.extend(own);
+            wanted.push(age);
+            let mut sorted_acting = acting.clone();
+            sorted_acting.sort_unstable();
+            wanted.sort_unstable();
+            assert_eq!(sorted_acting, wanted, "type {value}");
+        }
+        assert_eq!(for_node(&modulation).len(), 11);
+        // A type and a phaser's stages are chosen from lists; the type names its effect.
+        with_locale("en", || {
+            assert_eq!(kind.choice_label(BIAS_TREMOLO), "Bias tremolo");
+            let stages = find(&modulation, MODULATION_STAGES).unwrap();
+            assert_eq!(stages.choice_label(3.0), "12 stages");
+            let rate = find(&modulation, MODULATION_RATE).unwrap();
+            assert_eq!(rate.format(0.8), "0.8 Hz");
+        });
+    }
+
     #[test]
     fn a_delays_settings_act_according_to_its_mode_and_keep_their_values_while_they_do_not() {
         let mut delay = Node::block_of(Processor::Delay, "fx");

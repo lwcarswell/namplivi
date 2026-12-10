@@ -17,10 +17,11 @@ enum EngineProcessor {
     NoiseGate = 5,
     PedalCompressor = 6,
     Convolution = 7,
+    Modulation = 8,
 }
 
 /// The chain as the engine's plan. Kinds: block 0, section 1, lane 2; processors NAM 0, gain 1,
-/// delay 2, reverb 3, compressor 4, noise gate 5, pedal compressor 6, convolution 7: a compressor
+/// delay 2, reverb 3, compressor 4, noise gate 5, pedal compressor 6, convolution 7, modulation 8: a compressor
 /// block plays as the engine's compressor or its pedal compressor, by its type. A NAM block
 /// without a model is bypassed in the plan: it has nothing to play, and the engine refuses an
 /// active NAM block without a model. The effects need none; a convolution block always has its
@@ -30,8 +31,8 @@ pub fn plan_json(chain: &Chain) -> String {
 }
 
 /// What the engine must load again when it changes: the plan without the parameter values,
-/// which the engine's parameter update sends in place, except a delay's mode, which can change
-/// the number of channels it renders. Names do not count either.
+/// which the engine's parameter update sends in place, except a delay's mode and a modulation's
+/// type, which can change the number of channels they render. Names do not count either.
 pub fn structure_json(chain: &Chain) -> String {
     plan(chain, false)
 }
@@ -71,10 +72,12 @@ fn node_parameters(node: &Node) -> Value {
 
 /// The values of `node` that only a new plan can change.
 fn structural_parameters(node: &Node) -> Value {
-    match parameters::find(node, parameters::DELAY_MODE) {
-        Some(mode) => json!({ parameters::DELAY_MODE: node.parameters.value(mode) }),
-        None => json!({}),
+    for id in [parameters::DELAY_MODE, parameters::MODULATION_TYPE] {
+        if let Some(descriptor) = parameters::find(node, id) {
+            return json!({ id: node.parameters.value(descriptor) });
+        }
     }
+    json!({})
 }
 
 fn plan(chain: &Chain, with_parameters: bool) -> String {
@@ -109,6 +112,7 @@ fn plan(chain: &Chain, with_parameters: bool) -> String {
             Processor::Gain => EngineProcessor::Gain,
             Processor::Delay => EngineProcessor::Delay,
             Processor::Reverb => EngineProcessor::Reverb,
+            Processor::Modulation => EngineProcessor::Modulation,
             Processor::Compressor if parameters::is_studio_compressor(node) => {
                 EngineProcessor::Compressor
             }

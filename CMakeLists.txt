@@ -58,7 +58,8 @@ endfunction()
 add_library(NampliviEngine SHARED ${ENGINE}/engine.cpp ${NAMPLIVI_DEVICE_SOURCES}
   ${ENGINE}/allocation.cpp ${ENGINE}/allocation_selftest.cpp ${NAM_SRC}
   ${ENGINE}/effects/noise_gate.cpp ${ENGINE}/effects/tone_stack.cpp ${ENGINE}/effects/ir.cpp
-  ${ENGINE}/effects/compressor.cpp ${ENGINE}/effects/pedal_compressor.cpp ${ENGINE}/effects/reverb.cpp ${ENGINE}/effects/delay.cpp)
+  ${ENGINE}/effects/compressor.cpp ${ENGINE}/effects/pedal_compressor.cpp ${ENGINE}/effects/reverb.cpp ${ENGINE}/effects/delay.cpp
+  ${ENGINE}/effects/modulation.cpp)
 target_include_directories(NampliviEngine SYSTEM PRIVATE ${CORE} ${CORE}/Dependencies/nlohmann ${ROOT}/third_party/eigen ${ROOT}/third_party/AudioDSPTools)
 set_source_files_properties(${NAM_SRC} ${ENGINE}/allocation_selftest.cpp PROPERTIES COMPILE_OPTIONS "${NAMPLIVI_FORCE_INCLUDE}${ENGINE}/nam_allocation_hooks.h")
 target_compile_options(NampliviEngine PRIVATE ${NAMPLIVI_CXX_OPTIONS})

@@ -16,6 +16,7 @@ impl Features {
     pub const NOISE_GATE: u32 = 1024;
     pub const PEDAL_COMPRESSOR: u32 = 2048;
     pub const CONVOLUTION: u32 = 4096;
+    pub const MODULATION: u32 = 32768;
 
     /// Whether the engine plays blocks of the kind `processor`. NAM and gain blocks need no
     /// feature; a compressor needs both of its types', which the engine plays as two processors.
@@ -24,6 +25,7 @@ impl Features {
             Processor::Nam | Processor::Gain => return true,
             Processor::Delay => Features::DELAY,
             Processor::Reverb => Features::REVERB,
+            Processor::Modulation => Features::MODULATION,
             Processor::Compressor => Features::COMPRESSOR | Features::PEDAL_COMPRESSOR,
             Processor::NoiseGate => Features::NOISE_GATE,
             Processor::Convolution => Features::CONVOLUTION,

@@ -38,6 +38,7 @@ pub enum CommandId {
     AddGain,
     AddDelay,
     AddReverb,
+    AddModulation,
     AddCompressor,
     AddNoiseGate,
     /// Choose an impulse response file and add a convolution block named after it: no name
@@ -488,11 +489,12 @@ impl Registry {
             // B: the block. No key a settings field needs, so these answer from there too.
             Command::new(C::Add, Menu::Chain, Everywhere).chord("Ctrl+B"),
             Command::new(C::AddParallel, Menu::Chain, Everywhere).chord("Ctrl+Shift+B"),
-            // A letter of the effect's name: D, R, C and G (gate) the first, O the boost's
+            // A letter of the effect's name: D, R, M, C and G (gate) the first, O the boost's
             // second, as B is the block's.
             Command::new(C::AddGain, Menu::Chain, Chain).chord("Ctrl+Shift+O"),
             Command::new(C::AddDelay, Menu::Chain, Chain).chord("Ctrl+Shift+D"),
             Command::new(C::AddReverb, Menu::Chain, Chain).chord("Ctrl+Shift+R"),
+            Command::new(C::AddModulation, Menu::Chain, Chain).chord("Ctrl+Shift+M"),
             Command::new(C::AddCompressor, Menu::Chain, Chain).chord("Ctrl+Shift+C"),
             Command::new(C::AddNoiseGate, Menu::Chain, Chain).chord("Ctrl+Shift+G"),
             Command::new(C::AddConvolution, Menu::Chain, Chain),
@@ -959,6 +961,7 @@ mod tests {
                     "AddGain Ctrl+Shift+O",
                     "AddDelay Ctrl+Shift+D",
                     "AddReverb Ctrl+Shift+R",
+                    "AddModulation Ctrl+Shift+M",
                     "AddCompressor Ctrl+Shift+C",
                     "AddNoiseGate Ctrl+Shift+G",
                     "AddConvolution",
@@ -1111,6 +1114,7 @@ mod tests {
                     "AddGain Ctrl+Shift+O",
                     "AddDelay Ctrl+Shift+D",
                     "AddReverb Ctrl+Shift+R",
+                    "AddModulation Ctrl+Shift+M",
                     "AddCompressor Ctrl+Shift+C",
                     "AddNoiseGate Ctrl+Shift+G",
                     "AddConvolution",
@@ -1303,6 +1307,7 @@ mod tests {
             "AddGain: Shift-Command-O",
             "AddDelay: Shift-Command-D",
             "AddReverb: Shift-Command-R",
+            "AddModulation: Shift-Command-M",
             "AddCompressor: Shift-Command-C",
             "AddNoiseGate: Shift-Command-G",
             "MoveUp: Option-Up Arrow",

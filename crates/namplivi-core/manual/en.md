@@ -71,7 +71,7 @@ Ctrl+J opens the Journal: the list of the last 500 events since Namplivi started
 
 Ctrl+B opens the “Add a block” dialog. Choose the type, then the name, which follows the type as long as you do not change it. The block goes after the selected element, at the end of the selected lane, or at the end of the chain if nothing is selected.
 
-Each effect also has its own direct shortcut, which opens the same dialog with the type already chosen: Ctrl+Shift+O for a boost, Ctrl+Shift+D for a delay, Ctrl+Shift+R for a reverb, Ctrl+Shift+C for a compressor, Ctrl+Shift+G for a noise gate. “Add a convolution…”, in the Chain menu, opens the impulse response browser directly.
+Each effect also has its own direct shortcut, which opens the same dialog with the type already chosen: Ctrl+Shift+O for a boost, Ctrl+Shift+D for a delay, Ctrl+Shift+R for a reverb, Ctrl+Shift+M for a modulation, Ctrl+Shift+C for a compressor, Ctrl+Shift+G for a noise gate. “Add a convolution…”, in the Chain menu, opens the impulse response browser directly.
 
 ### Rename and move
 
@@ -191,6 +191,22 @@ Tab, from the chain, goes to the row. Left and Right choose the setting. Up and 
 - High-frequency damping: the stronger it is, the darker the reverb sounds.
 - Mix: the balance between the original sound and the reverb.
 - Width: how far the reverb spreads to the left and right; the original sound does not move.
+
+### Modulation
+
+Ctrl+Shift+M adds one. Its Type chooses the effect; the settings it does not use stay unavailable and keep their values. Both choruses, the flanger and the vibrato copy a bucket-brigade delay, with its compander, its limited bandwidth and its hiss; the phaser copies a chain of all-pass stages; the tremolos copy a lamp and a photoresistor (optical), a power stage whose bias swings (bias), or a crossover whose lows and highs swing against each other (harmonic). Both choruses always play in stereo.
+
+- Type: Chorus, Three-voice chorus, Flanger, Phaser, Vibrato, Optical tremolo, Bias tremolo or Harmonic tremolo.
+- Rate: how fast the effect sweeps, in hertz.
+- Depth: how far it sweeps; at 0 it stays still.
+- Mix, for both choruses, the flanger and the phaser: the balance between the original sound and the effect's.
+- Feedback, for the flanger and phaser: how much of the effect's sound comes back into it; below 0 it comes back upside down.
+- Manual, for the flanger: its delay at the middle of the sweep.
+- Stages, for the phaser: 4, 6, 8 or 12.
+- Width, for both choruses: how far apart the voices sit to the left and right.
+- Age: the wear of the circuit, darker, noisier and wandering more as it rises; at 0 it is clean.
+- Drive: how hard the sound drives the circuit into saturation, at about the same level.
+- Compander, for both choruses, the flanger and the vibrato: how much the circuit squashes the sound before its delay and expands it after, so that the effect breathes with the playing.
 
 ### Compressor
 

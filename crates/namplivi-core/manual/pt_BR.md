@@ -71,7 +71,7 @@ Ctrl+J abre o Diário: a lista dos últimos 500 eventos desde que o Namplivi foi
 
 Ctrl+B abre a caixa de diálogo “Adicionar um bloco”. Escolha o tipo, depois o nome, que acompanha o tipo enquanto você não o alterar. O bloco entra após o elemento selecionado, no fim da via selecionada, ou no fim da cadeia se nada estiver selecionado.
 
-Cada efeito também tem seu atalho direto, que abre a mesma caixa de diálogo com o tipo já escolhido: Ctrl+Shift+O para um boost, Ctrl+Shift+D para um delay, Ctrl+Shift+R para um reverb, Ctrl+Shift+C para um compressor, Ctrl+Shift+G para um noise gate. “Adicionar uma convolução…”, no menu Cadeia, abre diretamente o navegador de respostas ao impulso.
+Cada efeito também tem seu atalho direto, que abre a mesma caixa de diálogo com o tipo já escolhido: Ctrl+Shift+O para um boost, Ctrl+Shift+D para um delay, Ctrl+Shift+R para um reverb, Ctrl+Shift+M para uma modulação, Ctrl+Shift+C para um compressor, Ctrl+Shift+G para um noise gate. “Adicionar uma convolução…”, no menu Cadeia, abre diretamente o navegador de respostas ao impulso.
 
 ### Renomear e mover
 
@@ -191,6 +191,22 @@ Tab, a partir da cadeia, leva à linha. Seta para a esquerda e Seta para a direi
 - Amortecimento de agudos: quanto mais forte, mais escuro soa o reverb.
 - Mix: o equilíbrio entre o som original e o reverb.
 - Largura: a abertura do reverb à esquerda e à direita; o som original não se move.
+
+### Modulação
+
+Ctrl+Shift+M adiciona uma. O tipo escolhe o efeito; os ajustes que ele não usa ficam indisponíveis e mantêm o valor. Os dois chorus, o flanger e o vibrato imitam uma linha de atraso analógica, com seu compansor, sua banda limitada e seu chiado; o phaser imita uma cadeia de estágios passa-tudo; os tremolos imitam uma lâmpada e um fotorresistor (óptico), um estágio de potência cuja polarização oscila (polarização), ou um divisor cujos graves e agudos oscilam um contra o outro (harmônico). Os dois chorus tocam sempre em estéreo.
+
+- Tipo: Chorus, Chorus de três vozes, Flanger, Phaser, Vibrato, Tremolo óptico, Tremolo de polarização ou Tremolo harmônico.
+- Velocidade: a velocidade da varredura do efeito, em hertz.
+- Profundidade: a amplitude da varredura; em 0 ele fica parado.
+- Mix, para os dois chorus, o flanger e o phaser: o equilíbrio entre o som original e o do efeito.
+- Feedback, para o flanger e o phaser: quanto do som do efeito volta para ele; abaixo de 0 volta invertido.
+- Manual, para o flanger: seu atraso no meio da varredura.
+- Estágios, para o phaser: 4, 6, 8 ou 12.
+- Largura, para os dois chorus: a distância entre as vozes à esquerda e à direita.
+- Idade: o desgaste do circuito, mais escuro, mais ruidoso e mais instável à medida que sobe; em 0 ele é limpo.
+- Drive: com que força o som leva o circuito a saturar, com nível parecido.
+- Compansor, para os dois chorus, o flanger e o vibrato: quanto o circuito comprime o som antes do seu atraso e o expande depois, para que o efeito respire com o toque.
 
 ### Compressor
 

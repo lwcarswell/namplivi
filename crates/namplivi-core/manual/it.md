@@ -71,7 +71,7 @@ Ctrl+J apre il Registro: l'elenco degli ultimi 500 eventi dall'avvio di Namplivi
 
 Ctrl+B apre la finestra di dialogo «Aggiungi un blocco». Scegli il tipo, poi il nome, che segue il tipo finché non lo cambi. Il blocco arriva dopo l'elemento selezionato, alla fine del percorso selezionato, o alla fine della catena se non è selezionato nulla.
 
-Ogni effetto ha anche la sua scorciatoia diretta, che apre la stessa finestra di dialogo con il tipo già scelto: Ctrl+Maiusc+O per un boost, Ctrl+Maiusc+D per un delay, Ctrl+Maiusc+R per un riverbero, Ctrl+Maiusc+C per un compressore, Ctrl+Maiusc+G per un noise gate. «Aggiungi una convoluzione…», nel menu Catena, apre direttamente la finestra Esplora risposte all'impulso.
+Ogni effetto ha anche la sua scorciatoia diretta, che apre la stessa finestra di dialogo con il tipo già scelto: Ctrl+Maiusc+O per un boost, Ctrl+Maiusc+D per un delay, Ctrl+Maiusc+R per un riverbero, Ctrl+Maiusc+M per una modulazione, Ctrl+Maiusc+C per un compressore, Ctrl+Maiusc+G per un noise gate. «Aggiungi una convoluzione…», nel menu Catena, apre direttamente la finestra Esplora risposte all'impulso.
 
 ### Rinominare e spostare
 
@@ -191,6 +191,22 @@ Tab, dalla catena, porta alla riga. Freccia sinistra e Freccia destra scelgono l
 - Smorzamento delle alte frequenze: più è forte, più il riverbero suona scuro.
 - Mix: l'equilibrio tra il suono originale e il riverbero.
 - Larghezza: l'estensione del riverbero a sinistra e a destra; il suono originale non si sposta.
+
+### Modulazione
+
+Ctrl+Maiusc+M ne aggiunge una. Il suo tipo sceglie l’effetto; le impostazioni che non usa restano non disponibili e mantengono il loro valore. I due chorus, il flanger e il vibrato imitano una linea di ritardo analogica, con il suo compander, la sua banda limitata e il suo fruscio; il phaser imita una catena di stadi passa-tutto; i tremolo imitano una lampada e una fotoresistenza (ottico), uno stadio di potenza la cui polarizzazione oscilla (polarizzazione), o un crossover i cui bassi e acuti oscillano l’uno contro l’altro (armonico). I due chorus suonano sempre in stereo.
+
+- Tipo: Chorus, Chorus a tre voci, Flanger, Phaser, Vibrato, Tremolo ottico, Tremolo a polarizzazione o Tremolo armonico.
+- Velocità: la velocità dell’oscillazione dell’effetto, in hertz.
+- Profondità: l’ampiezza dell’oscillazione; a 0 resta fermo.
+- Mix, per i due chorus, il flanger e il phaser: l’equilibrio tra il suono originale e quello dell’effetto.
+- Feedback, per flanger e phaser: quanto del suono dell’effetto rientra in esso; sotto 0 rientra invertito.
+- Manual, per il flanger: il suo ritardo al centro dell’oscillazione.
+- Stadi, per il phaser: 4, 6, 8 o 12.
+- Larghezza, per i due chorus: la distanza tra le voci a sinistra e a destra.
+- Età: l’usura del circuito, più scuro, più rumoroso e più instabile man mano che sale; a 0 è pulito.
+- Drive: quanto forte il suono spinge il circuito a saturare, a un livello simile.
+- Compander, per i due chorus, il flanger e il vibrato: quanto il circuito comprime il suono prima del suo ritardo e lo espande dopo, perché l’effetto respiri con l’esecuzione.
 
 ### Compressore
 

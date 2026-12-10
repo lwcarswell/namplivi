@@ -71,7 +71,7 @@ Strg+J öffnet das Protokoll: die Liste der letzten 500 Ereignisse seit dem Star
 
 Strg+B öffnet das Dialogfeld „Block hinzufügen“. Wählen Sie den Typ, dann den Namen, der dem Typ folgt, solange Sie ihn nicht ändern. Der Block kommt nach dem ausgewählten Element, an das Ende des ausgewählten Pfads oder an das Ende der Kette, wenn nichts ausgewählt ist.
 
-Jeder Effekt hat auch eine eigene direkte Tastenkombination, die dasselbe Dialogfeld mit bereits gewähltem Typ öffnet: Strg+Umschalt+O für einen Boost, Strg+Umschalt+D für ein Delay, Strg+Umschalt+R für einen Hall, Strg+Umschalt+C für einen Kompressor, Strg+Umschalt+G für ein Noise-Gate. „Faltung hinzufügen…“ im Menü Kette öffnet direkt den Impulsantwort-Browser.
+Jeder Effekt hat auch eine eigene direkte Tastenkombination, die dasselbe Dialogfeld mit bereits gewähltem Typ öffnet: Strg+Umschalt+O für einen Boost, Strg+Umschalt+D für ein Delay, Strg+Umschalt+R für einen Hall, Strg+Umschalt+M für eine Modulation, Strg+Umschalt+C für einen Kompressor, Strg+Umschalt+G für ein Noise-Gate. „Faltung hinzufügen…“ im Menü Kette öffnet direkt den Impulsantwort-Browser.
 
 ### Umbenennen und verschieben
 
@@ -191,6 +191,22 @@ Tab führt von der Kette zur Reihe. Nach-links und Nach-rechts wählen die Einst
 - Höhendämpfung: Je stärker sie ist, desto dunkler klingt der Hall.
 - Mix: das Verhältnis zwischen dem Originalklang und dem Hall.
 - Breite: die Ausbreitung des Halls nach links und rechts; der Originalklang bewegt sich nicht.
+
+### Modulation
+
+Strg+Umschalt+M fügt eine hinzu. Ihr Typ wählt den Effekt; die Einstellungen, die er nicht nutzt, bleiben nicht verfügbar und behalten ihre Werte. Beide Chorus-Typen, Flanger und Vibrato ahmen eine analoge Eimerketten-Verzögerung nach, mit ihrem Kompander, ihrer begrenzten Bandbreite und ihrem Rauschen; der Phaser ahmt eine Kette von Allpass-Stufen nach; die Tremolos ahmen eine Lampe mit Fotowiderstand (optisch), eine Endstufe mit schwankendem Bias (Bias) oder eine Frequenzweiche nach, deren Tiefen und Höhen gegeneinander schwanken (harmonisch). Beide Chorus-Typen spielen immer in Stereo.
+
+- Typ: Chorus, Dreistimmiger Chorus, Flanger, Phaser, Vibrato, Optisches Tremolo, Bias-Tremolo oder Harmonisches Tremolo.
+- Rate: wie schnell der Effekt schwingt, in Hertz.
+- Tiefe: wie weit er schwingt; bei 0 steht er still.
+- Mix, für beide Chorus-Typen, Flanger und Phaser: das Verhältnis zwischen dem Originalklang und dem des Effekts.
+- Feedback, für Flanger und Phaser: wie viel vom Klang des Effekts in ihn zurückkehrt; unter 0 kehrt er umgepolt zurück.
+- Manual, für den Flanger: seine Verzögerung in der Mitte der Bewegung.
+- Stufen, für den Phaser: 4, 6, 8 oder 12.
+- Breite, für beide Chorus-Typen: wie weit die Stimmen links und rechts auseinanderliegen.
+- Alter: die Abnutzung der Schaltung, je höher, desto dunkler, rauschender und unsteter; bei 0 ist sie sauber.
+- Drive: wie stark der Klang die Schaltung in die Sättigung treibt, bei etwa gleichem Pegel.
+- Kompander, für beide Chorus-Typen, Flanger und Vibrato: wie stark die Schaltung den Klang vor ihrer Verzögerung staucht und danach dehnt, sodass der Effekt mit dem Spiel atmet.
 
 ### Kompressor
 

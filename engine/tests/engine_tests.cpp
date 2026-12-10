@@ -355,6 +355,7 @@ void deviceTest(const char* configPath,const char* planPath) {
 #include "device_event_tests.h"
 #include "drift_tests.h"
 #include "delay_stereo_tests.h"
+#include "modulation_tests.h"
 #include "convolution_tests.h"
 #include "room_level_tests.h"
 // A configuration names an ASIO driver, or on macOS Core Audio devices, and the list reads each
@@ -494,7 +495,7 @@ int main(int argc,char** argv) {
     }
     const auto manifest=fixtures();
     const std::string suite=argc==3 && std::string(argv[1])=="--suite" ? argv[2] : "";
-    check(suite.empty() || suite=="contracts" || suite=="models" || suite=="container" || suite=="lifetime" || suite=="preflight" || suite=="suspension" || suite=="gain" || suite=="parallel" || suite=="nam-output" || suite=="nam-meter" || suite=="delay-contract" || suite=="reverb-contract" || suite=="compressor-contract" || suite=="mix-level" || suite=="reverb-types" || suite=="noise-gate" || suite=="pedal-compressor" || suite=="boost" || suite=="resampling" || suite=="drivers" || suite=="block-size" || suite=="device-events" || suite=="drift" || suite=="driver-rate" || suite=="delay-stereo" || suite=="ir-length" || suite=="convolution" || suite=="room-level","unknown test suite");
+    check(suite.empty() || suite=="contracts" || suite=="models" || suite=="container" || suite=="lifetime" || suite=="preflight" || suite=="suspension" || suite=="gain" || suite=="parallel" || suite=="nam-output" || suite=="nam-meter" || suite=="delay-contract" || suite=="reverb-contract" || suite=="compressor-contract" || suite=="mix-level" || suite=="reverb-types" || suite=="noise-gate" || suite=="pedal-compressor" || suite=="boost" || suite=="resampling" || suite=="drivers" || suite=="block-size" || suite=="device-events" || suite=="drift" || suite=="driver-rate" || suite=="delay-stereo" || suite=="ir-length" || suite=="convolution" || suite=="room-level" || suite=="modulation","unknown test suite");
     if(suite=="ir-length")irtest::longest(manifest);
     if(suite.empty() || suite=="drivers")driverTests();
     if(suite.empty() || suite=="drivers")concurrentListingTests();
@@ -512,6 +513,7 @@ int main(int argc,char** argv) {
     if(suite.empty() || suite=="boost")boostTests();
     if(suite.empty() || suite=="delay-contract")delayContractTests(manifest);
     if(suite.empty() || suite=="delay-stereo")delayStereoTests(manifest);
+    if(suite.empty() || suite=="modulation")modulationTests();
     if(suite.empty() || suite=="convolution")convolutionTests(manifest);
     if(suite.empty() || suite=="room-level")roomLevelTests();
     if(suite.empty() || suite=="nam-meter")namMeterTests(manifest);

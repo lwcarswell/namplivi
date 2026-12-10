@@ -19,6 +19,9 @@ enum DelayParameterSlot : uint32_t { DelayTimeMs=0,DelayFeedbackPercent=1,DelayM
 enum ReverbParameterSlot : uint32_t { ReverbDecayPercent=0,ReverbDampingPercent=1,ReverbMixPercent=2,ReverbTypeIndex=3,ReverbWidthPercent=4 };
 enum NoiseGateParameterSlot : uint32_t { NoiseGateThresholdDb=0,NoiseGateReleaseMs=1,NoiseGateHoldMs=2,NoiseGateRangeDb=3 };
 enum ConvolutionParameterSlot : uint32_t { ConvolutionLevelDb=0,ConvolutionMixPercent=1 };
+enum ModulationParameterSlot : uint32_t { ModulationTypeIndex=0,ModulationRateHz=1,ModulationDepthPercent=2,ModulationMixPercent=3,
+    ModulationFeedbackPercent=4,ModulationManualMs=5,ModulationStagesIndex=6,ModulationWidthPercent=7,ModulationAgePercent=8,
+    ModulationDrivePercent=9,ModulationCompanderPercent=10 };
 enum CompressorParameterSlot : uint32_t { CompressorThresholdDb=0,CompressorRatio=1,CompressorAttackMs=2,CompressorReleaseMs=3,CompressorOutputGainDb=4,CompressorMixPercent=5 };
 struct ProcessBlock {
     const double* const* input=nullptr;

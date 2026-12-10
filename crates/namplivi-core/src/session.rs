@@ -186,6 +186,7 @@ impl Session {
             | CommandId::AddGain
             | CommandId::AddDelay
             | CommandId::AddReverb
+            | CommandId::AddModulation
             | CommandId::AddCompressor
             | CommandId::AddNoiseGate
             | CommandId::AddConvolution => true,

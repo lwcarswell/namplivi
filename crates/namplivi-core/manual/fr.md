@@ -71,7 +71,7 @@ Ctrl+J ouvre le Journal : la liste des 500 derniers événements depuis le lance
 
 Ctrl+B ouvre le dialogue « Ajouter un bloc ». Choisissez le type, puis le nom, qui suit le type tant que vous ne le changez pas. Le bloc arrive après l'élément sélectionné, à la fin de la voie sélectionnée, ou à la fin de la chaîne si rien n'est sélectionné.
 
-Chaque effet a aussi son raccourci direct, qui ouvre le même dialogue avec le type déjà choisi : Ctrl+Maj+O pour un boost, Ctrl+Maj+D pour un delay, Ctrl+Maj+R pour une réverbération, Ctrl+Maj+C pour un compresseur, Ctrl+Maj+G pour un noise gate. « Ajouter une convolution… », dans le menu Chaîne, ouvre directement le navigateur de réponses impulsionnelles.
+Chaque effet a aussi son raccourci direct, qui ouvre le même dialogue avec le type déjà choisi : Ctrl+Maj+O pour un boost, Ctrl+Maj+D pour un delay, Ctrl+Maj+R pour une réverbération, Ctrl+Maj+M pour une modulation, Ctrl+Maj+C pour un compresseur, Ctrl+Maj+G pour un noise gate. « Ajouter une convolution… », dans le menu Chaîne, ouvre directement le navigateur de réponses impulsionnelles.
 
 ### Renommer et déplacer
 
@@ -191,6 +191,22 @@ Tab, depuis la chaîne, mène à la rangée. Gauche et Droite choisissent le ré
 - Amortissement des aigus : plus il est fort, plus la réverbération sonne sombre.
 - Mélange : l'équilibre entre le son d'origine et la réverbération.
 - Largeur : l'étalement de la réverbération à gauche et à droite ; le son d'origine ne bouge pas.
+
+### Modulation
+
+Ctrl+Maj+M en ajoute une. Son type choisit l’effet ; les réglages qu’il n’utilise pas restent indisponibles et gardent leur valeur. Les deux chorus, le flanger et le vibrato imitent une ligne à retard analogique, avec son compandeur, sa bande passante limitée et son souffle ; le phaser imite une chaîne d’étages passe-tout ; les trémolos imitent une lampe et une photorésistance (optique), un étage de puissance dont la polarisation varie (polarisation), ou un filtre séparateur dont les graves et les aigus varient l’un contre l’autre (harmonique). Les deux chorus jouent toujours en stéréo.
+
+- Type : Chorus, Chorus à trois voix, Flanger, Phaser, Vibrato, Trémolo optique, Trémolo de polarisation ou Trémolo harmonique.
+- Vitesse : la vitesse du balayage de l’effet, en hertz.
+- Profondeur : l’amplitude du balayage ; à 0, il reste immobile.
+- Mélange, pour les deux chorus, le flanger et le phaser : l’équilibre entre le son d’origine et celui de l’effet.
+- Réinjection, pour le flanger et le phaser : la part du son de l’effet qui y revient ; sous 0, elle revient inversée.
+- Manual, pour le flanger : son retard au milieu du balayage.
+- Étages, pour le phaser : 4, 6, 8 ou 12.
+- Largeur, pour les deux chorus : l’écart entre les voix à gauche et à droite.
+- Âge : l’usure du circuit, plus sombre, plus bruité et plus instable à mesure qu’elle monte ; à 0, il est propre.
+- Drive : la force avec laquelle le son pousse le circuit à saturer, à peu près au même niveau.
+- Compandeur, pour les deux chorus, le flanger et le vibrato : combien le circuit comprime le son avant son retard et le détend après, pour que l’effet respire avec le jeu.
 
 ### Compresseur
 

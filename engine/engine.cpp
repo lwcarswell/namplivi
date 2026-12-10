@@ -6,6 +6,7 @@
 #include "boost_node.h"
 #include "lane_mixer.h"
 #include "effects/noise_gate.h"
+#include "effects/modulation.h"
 #include "effects/nam_tone_stack.h"
 #include "effects/nam_ir.h"
 #include "effects/delay.h"
@@ -137,7 +138,7 @@ int textResult(std::string_view value, char* out, uint32_t capacity, uint32_t* n
     std::memcpy(out,value.data(),value.size());out[value.size()]=0;return NAMPLIVI_OK;
 }
 namplivi::NodeParameters parameterValues(const Json& parameters,int processor,int kind=0) {
-    require(parameters.is_object() && parameters.size()<=(kind==2 ? 6u : kind==1 ? 1u : processor==1 ? 2u : processor==2 ? 8u : processor==3 ? 5u : processor==4 ? 6u : processor==5 ? 4u : processor==6 ? 4u : processor==7 ? 2u : 10u),npl::tr("Invalid parameters."));
+    require(parameters.is_object() && parameters.size()<=(kind==2 ? 6u : kind==1 ? 1u : processor==1 ? 2u : processor==2 ? 8u : processor==3 ? 5u : processor==4 ? 6u : processor==5 ? 4u : processor==6 ? 4u : processor==7 ? 2u : processor==8 ? namplivi::ModulationParameterCount : 10u),npl::tr("Invalid parameters."));
     namplivi::NodeParameters result{};
     if(kind==0 && processor==0) {result[namplivi::ToneBass]=result[namplivi::ToneMiddle]=result[namplivi::ToneTreble]=5;}
     if(kind==0 && processor==2)result=namplivi::delayDefaults();
@@ -146,6 +147,7 @@ namplivi::NodeParameters parameterValues(const Json& parameters,int processor,in
     if(kind==0 && processor==5)result=namplivi::noiseGateDefaults();
     if(kind==0 && processor==6)result=namplivi::pedalCompressorDefaults();
     if(kind==0 && processor==7)result=namplivi::convolutionDefaults();
+    if(kind==0 && processor==8)result=namplivi::modulationDefaults();
     if(kind==1)result[namplivi::ParallelCompensate]=1;
     if(kind==0 && processor==0)result[namplivi::OutputCoefficient]=1;
     // A NAM block's tone stack has no switch: it always runs. Its bands at 5 leave the sound as is,
@@ -168,6 +170,7 @@ namplivi::NodeParameters parameterValues(const Json& parameters,int processor,in
         else if(kind==0 && processor==4)result[namplivi::compressorParameterSlot(i.key())]=value;
         else if(kind==0 && processor==5)result[namplivi::noiseGateParameterSlot(i.key())]=value;
         else if(kind==0 && processor==6)result[namplivi::pedalCompressorParameterSlot(i.key())]=value;
+        else if(kind==0 && processor==8)result[namplivi::modulationParameterSlot(i.key())]=value;
         else if(kind==0 && processor==7 && i.key()=="convolution.level.db")result[namplivi::ConvolutionLevelDb]=value;
         else if(kind==0 && processor==7 && i.key()=="convolution.mix.percent")result[namplivi::ConvolutionMixPercent]=value;
         else if(kind==0 && processor==0 && i.key()=="nam.ir.enabled") {require(value==0 || value==1,npl::tr("Invalid IR state."));result[namplivi::IrEnabled]=value;}
@@ -185,6 +188,7 @@ namplivi::NodeParameters parameterValues(const Json& parameters,int processor,in
     if(kind==0 && processor==5)require(namplivi::validNoiseGateParameters(result),npl::tr("Noise gate parameters out of range."));
     if(kind==0 && processor==6)require(namplivi::validPedalCompressorParameters(result),npl::tr("Pedal compressor parameters out of range."));
     if(kind==0 && processor==7)require(namplivi::validConvolutionParameters(result),npl::tr("Convolution parameters out of range."));
+    if(kind==0 && processor==8)require(namplivi::validModulationParameters(result),npl::tr("Modulation parameters out of range."));
     return result;
 }
 using namplivi::ParameterFrame;
@@ -258,6 +262,7 @@ struct NodeRuntime {
 // moves while the sound plays; an IR, of a NAM block or a convolution, widens to its own.
 uint32_t blockOutputChannels(int processor,const namplivi::NodeParameters& values,uint32_t input,uint32_t irChannels) noexcept {
     if(processor==2)return namplivi::delayChannels(values,input);
+    if(processor==8)return namplivi::modulationChannels(values,input);
     if(processor==3)return 2;
     return std::max(input,irChannels);
 }
@@ -892,7 +897,7 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
         require(!id.empty() && id.size()<=128 && ids.insert(id).second,npl::tr("Node identity invalid or duplicated."));
         require(plan->nodes.size()<32,npl::tr("The audio plan accepts at most 32 nodes, containers included."));
         const auto processorJson=entry.value("processor",Json(0));
-        require(processorJson.is_number_integer() && (processorJson==0 || (expectedKind==0 && (processorJson==1 || processorJson==2 || processorJson==3 || processorJson==4 || processorJson==5 || processorJson==6 || processorJson==7))),npl::tr("Unknown processing type."));
+        require(processorJson.is_number_integer() && (processorJson==0 || (expectedKind==0 && (processorJson==1 || processorJson==2 || processorJson==3 || processorJson==4 || processorJson==5 || processorJson==6 || processorJson==7 || processorJson==8))),npl::tr("Unknown processing type."));
         const int processor=processorJson.get<int>();
         if(expectedKind!=0)require(entry.value("model",Json()).is_null(),npl::tr("A container carries no model."));
         if(expectedKind!=0 || (processor!=0 && processor!=7))require(entry.value("impulseResponse",Json()).is_null(),npl::tr("Only a NAM block or a convolution carries an IR."));
@@ -918,9 +923,9 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
         auto& node=plan->nodes[index];
         node.outputChannels=blockOutputChannels(processor,values,node.channels,0);
         node.widens=node.channels==1 && node.outputChannels==2;
-        if(processor==2)plan->parameters->delayChannels[index]={node.channels,node.outputChannels};
-        // A delay is prepared with the channels it renders: its two lines when it widens.
-        const auto channels=processor==2 ? node.outputChannels : node.channels;const bool bypassed=node.bypassed || inheritedBypass;
+        if(processor==2 || processor==8)plan->parameters->delayChannels[index]={node.channels,node.outputChannels};
+        // A delay or a modulation is prepared with the channels it renders: two when it widens.
+        const auto channels=processor==2 || processor==8 ? node.outputChannels : node.channels;const bool bypassed=node.bypassed || inheritedBypass;
         const Json assetKey=entry.value("model",Json());
         require(processor==0 || assetKey.is_null(),npl::tr("Only a NAM block carries a NAM model."));
         if(processor==2)namplivi::admitDelayPlanMemory(totalDelayMemoryBytes);
@@ -936,6 +941,11 @@ std::unique_ptr<Plan> compile(Engine& engine,const Json& board,uint64_t revision
         if(processor==1) {
             auto boost=std::make_unique<namplivi::BoostNode>(namplivi::PrepareSpec{engine.rate,static_cast<uint32_t>(engine.block),channels},values);
             plan->nodes[index].node=std::make_shared<NodeRuntime>(signature,std::move(boost));return;
+        }
+        if(processor==8) {
+            auto modulation=namplivi::effects::createModulation({engine.rate,static_cast<uint32_t>(engine.block),channels},values);
+            require(modulation && modulation->latencyFrames()==0,npl::tr("Modulation factory returned no processor or nonzero algorithmic latency."));
+            plan->nodes[index].node=std::make_shared<NodeRuntime>(signature,std::move(modulation));return;
         }
         if(processor==5) {
             auto gate=namplivi::effects::createNoiseGate({engine.rate,static_cast<uint32_t>(engine.block),channels},values);
@@ -1174,6 +1184,7 @@ NAMPLIVI_API uint32_t namplivi_features() {
     result|=NAMPLIVI_FEATURE_REVERB;
     result|=NAMPLIVI_FEATURE_DELAY;
     result|=NAMPLIVI_FEATURE_NOISE_GATE;
+    result|=NAMPLIVI_FEATURE_MODULATION;
     result|=NAMPLIVI_FEATURE_NAM_TONE_STACK;
     result|=NAMPLIVI_FEATURE_NAM_IR|NAMPLIVI_FEATURE_CONVOLUTION;
 #if defined(NAMPLIVI_ASIO) && NAMPLIVI_ASIO
@@ -1434,6 +1445,10 @@ NAMPLIVI_API int32_t namplivi_parameters(uint64_t h,const char* data,uint32_t le
         if(mailbox->kinds[index]==0 && mailbox->processors[index]==2) {
             const auto [input,rendered]=mailbox->delayChannels[index];
             require(namplivi::delayChannels(frame.nodes[index],input)==rendered,npl::tr("This change of delay mode needs a new plan."));
+        }
+        if(mailbox->kinds[index]==0 && mailbox->processors[index]==8) {
+            const auto [input,rendered]=mailbox->delayChannels[index];
+            require(namplivi::modulationChannels(frame.nodes[index],input)==rendered,npl::tr("This change of modulation type needs a new plan."));
         }
         if(mailbox->kinds[index]==0 && mailbox->processors[index]==0) {
             require(frame.nodes[index][namplivi::IrEnabled]==0 || mailbox->irReady[index],npl::tr("No IR prepared for this block."));

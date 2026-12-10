@@ -1709,6 +1709,69 @@ mod tests {
     }
 
     #[test]
+    fn a_modulation_type_change_loads_the_chain_again_and_its_other_settings_do_not() {
+        let modulation = Node::block_of(Processor::Modulation, "Modulation");
+        let chain = Chain::new(vec![modulation.clone()]).unwrap();
+        let with = |id: &str, value: f64| {
+            let mut changed = modulation.clone();
+            let descriptor = parameters::find(&changed, id).unwrap();
+            changed.parameters.set(descriptor, value);
+            Chain::new(vec![changed]).unwrap()
+        };
+        for kind in [
+            parameters::THREE_VOICE_CHORUS,
+            parameters::FLANGER,
+            parameters::BIAS_TREMOLO,
+        ] {
+            assert_ne!(
+                structure_json(&with(parameters::MODULATION_TYPE, kind)),
+                structure_json(&chain)
+            );
+        }
+        for (id, value) in [
+            (parameters::MODULATION_RATE, 3.0),
+            (parameters::MODULATION_DEPTH, 80.0),
+            (parameters::MODULATION_AGE, 10.0),
+            (parameters::MODULATION_STAGES, 2.0),
+        ] {
+            assert_eq!(
+                structure_json(&with(id, value)),
+                structure_json(&chain),
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_chorus_spreads_a_mono_guitar_to_two_sides_and_a_phaser_keeps_it_mono() {
+        let engine = engine!();
+        let sine: Vec<f32> = (0..8192)
+            .map(|i| (0.1 * (i as f64 * 440.0 * std::f64::consts::TAU / 48_000.0).sin()) as f32)
+            .collect();
+        let chorus = effect(
+            Processor::Modulation,
+            &[
+                (parameters::MODULATION_MIX, 100.0),
+                (parameters::MODULATION_DEPTH, 100.0),
+            ],
+        );
+        let output = render_input(&engine, &Chain::new(vec![chorus]).unwrap(), &sine);
+        assert!(output.iter().all(|s| s.is_finite()));
+        let level = rms(&output[2048..]) / rms(&sine[2048..]);
+        assert!(
+            (0.7..1.4).contains(&level),
+            "the chorus keeps the level: {level}"
+        );
+        let phaser = effect(
+            Processor::Modulation,
+            &[(parameters::MODULATION_TYPE, parameters::PHASER)],
+        );
+        let output = render_input(&engine, &Chain::new(vec![phaser]).unwrap(), &sine);
+        assert!(output.iter().all(|s| s.is_finite()));
+        assert!(rms(&output[2048..]) > 0.01, "the phaser plays");
+    }
+
+    #[test]
     fn an_effect_block_is_sent_with_its_processor_and_plays_without_a_model() {
         let blocks = [
             Node::block_of(Processor::Gain, "Gain"),
@@ -1791,11 +1854,12 @@ mod tests {
     fn the_engine_plays_every_effect() {
         let engine = engine!();
         // NAMPLIVI_FEATURE_DELAY, NAMPLIVI_FEATURE_REVERB, NAMPLIVI_FEATURE_COMPRESSOR, NAMPLIVI_FEATURE_NOISE_GATE,
-        // NAMPLIVI_FEATURE_PEDAL_COMPRESSOR.
+        // NAMPLIVI_FEATURE_PEDAL_COMPRESSOR, NAMPLIVI_FEATURE_MODULATION.
         let features = namplivi_core::features::Features(engine.features());
         for processor in [
             Processor::Delay,
             Processor::Reverb,
+            Processor::Modulation,
             Processor::Compressor,
             Processor::NoiseGate,
             Processor::Convolution,

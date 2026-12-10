@@ -246,6 +246,9 @@ msgstr "Delay"
 msgid "Reverb"
 msgstr "Réverbération"
 
+msgid "Modulation"
+msgstr "Modulation"
+
 msgid "Compressor"
 msgstr "Compresseur"
 
@@ -759,6 +762,9 @@ msgstr "décibels pleine échelle"
 msgid "milliseconds"
 msgstr "millisecondes"
 
+msgid "hertz"
+msgstr "hertz"
+
 msgid "percent"
 msgstr "pour cent"
 
@@ -827,6 +833,39 @@ msgstr "Règle l’équilibre entre le son d’origine et la réverbération."
 
 msgid "Sets how far the reverb spreads to the left and right: at the minimum it stays in the centre; the original sound does not move."
 msgstr "Règle l’étalement de la réverbération à gauche et à droite : au minimum, elle reste au centre ; le son d’origine ne bouge pas."
+
+msgid "Chooses the effect: chorus, three-voice chorus, flanger, phaser, vibrato, or an optical, bias or harmonic tremolo; the settings that act change with it."
+msgstr "Choisit l’effet : chorus, chorus à trois voix, flanger, phaser, vibrato, ou un trémolo optique, de polarisation ou harmonique ; les réglages qui agissent changent avec lui."
+
+msgid "Sets how fast the effect sweeps, in cycles per second."
+msgstr "Règle la vitesse du balayage de l’effet, en cycles par seconde."
+
+msgid "Sets how far the effect sweeps: at the minimum it stays still."
+msgstr "Règle l’amplitude du balayage de l’effet : au minimum, il reste immobile."
+
+msgid "Sets the balance between the original sound and the effect's: at the minimum the original alone."
+msgstr "Règle l’équilibre entre le son d’origine et celui de l’effet : au minimum, le son d’origine seul."
+
+msgid "Sets how much of the flanger's or phaser's sound comes back into it, below 0 upside down: the more, the sharper its ring."
+msgstr "Règle la part du son du flanger ou du phaser qui y revient, inversée sous 0 : plus elle est grande, plus il résonne."
+
+msgid "Sets the flanger's delay at the middle of its sweep: short is high and metallic, long is low and hollow."
+msgstr "Règle le retard du flanger au milieu de son balayage : court, il est aigu et métallique ; long, grave et creux."
+
+msgid "Chooses how many stages the phaser has: more stages, more notches and a thicker sweep."
+msgstr "Choisit le nombre d’étages du phaser : plus d’étages, plus de creux et un balayage plus épais."
+
+msgid "Sets how far apart the chorus's voices sit to the left and right: at the minimum they meet in the middle."
+msgstr "Règle l’écart entre les voix du chorus à gauche et à droite : au minimum, elles se rejoignent au centre."
+
+msgid "Sets how worn the circuit is: the more, the darker and noisier its delay, and the more its sweep and its parts wander; at 0 it is clean."
+msgstr "Règle l’usure du circuit : plus elle est grande, plus son retard est sombre et bruité, et plus son balayage et ses composants dérivent ; à 0, il est propre."
+
+msgid "Sets how hard the sound drives the circuit: the more, the more it saturates, at about the same level."
+msgstr "Règle la force avec laquelle le son attaque le circuit : plus elle est grande, plus il sature, à peu près au même niveau."
+
+msgid "Sets how much the circuit squashes the sound before its delay and expands it after: the more, the more the effect breathes and its hiss rises and falls with the playing."
+msgstr "Règle combien le circuit comprime le son avant son retard et le détend après : plus c’est grand, plus l’effet respire et son souffle monte et descend avec le jeu."
 
 msgid "Chooses between a pedal compressor, with a few simple settings, and a studio compressor, with all of them; the settings that follow change with it, and each type keeps its values."
 msgstr "Choisit entre un compresseur pédale, aux quelques réglages simples, et un compresseur de studio, avec tous les réglages ; les réglages qui suivent changent avec lui, et chaque type garde ses valeurs."
@@ -964,6 +1003,35 @@ msgstr "Largeur"
 msgid "Type"
 msgstr "Type"
 
+#. TRANSLATORS: How fast a modulation sweeps, in hertz.
+msgid "Rate"
+msgstr "Vitesse"
+
+#. TRANSLATORS: How far a modulation sweeps, in percent.
+msgid "Depth"
+msgstr "Profondeur"
+
+#. TRANSLATORS: A flanger's own delay, which a pedal sets by a knob named "Manual".
+msgid "Manual"
+msgstr "Manual"
+
+#. TRANSLATORS: How many all-pass stages a phaser has: 4, 6, 8 or 12.
+msgid "Stages"
+msgstr "Étages"
+
+#. TRANSLATORS: How worn a vintage circuit sounds: darker, noisier, its parts drifting.
+msgid "Age"
+msgstr "Âge"
+
+#. TRANSLATORS: How hard the sound drives a circuit into saturation.
+msgid "Drive"
+msgstr "Drive"
+
+#. TRANSLATORS: A compander squashes the sound before a delay chip and expands it
+#. after, as analog chorus and flanger pedals do.
+msgid "Compander"
+msgstr "Compandeur"
+
 #. TRANSLATORS: The compressor's list of profiles: Custom settings, Light, Sustain, Squash, Limiter.
 msgid "Preset"
 msgstr "Préréglage"
@@ -1074,6 +1142,48 @@ msgstr "Squash"
 
 msgid "Limiter"
 msgstr "Limiteur"
+
+#. TRANSLATORS: A pedal compressor's attack, the feminine "attaque" in French: Slow lets
+#. the pick through.
+#. TRANSLATORS: A modulation's types. Three-voice chorus: three chorus voices, as in
+#. string machines. The tremolos: Optical (a lamp and a photoresistor, soft and uneven), Bias
+#. (the level swings into a saturating stage), Harmonic (lows and highs swing against
+#. each other).
+msgid "Chorus"
+msgstr "Chorus"
+
+msgid "Three-voice chorus"
+msgstr "Chorus à trois voix"
+
+msgid "Flanger"
+msgstr "Flanger"
+
+msgid "Phaser"
+msgstr "Phaser"
+
+msgid "Vibrato"
+msgstr "Vibrato"
+
+msgid "Optical tremolo"
+msgstr "Trémolo optique"
+
+msgid "Bias tremolo"
+msgstr "Trémolo de polarisation"
+
+msgid "Harmonic tremolo"
+msgstr "Trémolo harmonique"
+
+msgid "4 stages"
+msgstr "4 étages"
+
+msgid "6 stages"
+msgstr "6 étages"
+
+msgid "8 stages"
+msgstr "8 étages"
+
+msgid "12 stages"
+msgstr "12 étages"
 
 #. TRANSLATORS: A pedal compressor's attack, the feminine "attaque" in French: Slow lets
 #. the pick through.
@@ -1310,6 +1420,9 @@ msgstr "Ajouter un dela&y…"
 msgid "Add a re&verb…"
 msgstr "A&jouter une réverbération…"
 
+msgid "Add a &modulation…"
+msgstr "Ajouter une &modulation…"
+
 msgid "Add a c&ompressor…"
 msgstr "Ajouter un c&ompresseur…"
 
@@ -1525,6 +1638,9 @@ msgstr "Ajouter un delay indépendant après la sélection ou dans la voie séle
 
 msgid "Add a standalone reverb after the selection or inside the selected lane. A dialog asks for its name."
 msgstr "Ajouter une réverbération indépendante après la sélection ou dans la voie sélectionnée. Un dialogue demande son nom."
+
+msgid "Add a modulation after the selection or inside the selected lane: chorus, three-voice chorus, flanger, phaser, vibrato or tremolo, chosen by its type. A dialog asks for its name."
+msgstr "Ajouter une modulation après la sélection ou dans la voie sélectionnée : chorus, chorus à trois voix, flanger, phaser, vibrato ou trémolo, choisi par son type. Un dialogue demande son nom."
 
 msgid "Add a compressor after the selection or inside the selected lane. Its type comes first. Pedal is set like a pedal: Sustain holds the notes longer at about the same level, Slow attack lets the pick through. Studio is set by threshold, ratio, times, output gain and mix, or by a preset. In Studio, ratio R means R to 1: at steady state, R additional dB above the threshold produce 1 additional dB at the output. In stereo, the greater absolute level of the two channels drives detection; the same attenuation is applied to both. Times follow the JUCE convention: after a sudden rise to a constant level, the envelope has covered about 99.813% of the change at the displayed time. The 63.2% time constant is the displayed time divided by 2π. Studio is not a limiter and does not compensate level automatically; output gain is manual. A dialog asks for its name."
 msgstr "Ajouter un compresseur après la sélection ou dans la voie sélectionnée. Son type vient en premier. Pédale se règle comme une pédale : Sustain fait tenir les notes plus longtemps à un niveau à peu près égal, l’attaque Lente laisse passer le médiator. Studio se règle par le seuil, le ratio, les temps, le gain de sortie et le mélange, ou par un préréglage. En Studio, le ratio R signifie R pour 1 : en régime établi, R dB supplémentaires au-dessus du seuil donnent 1 dB supplémentaire en sortie. En stéréo, le plus grand niveau absolu des deux canaux pilote la détection ; la même atténuation est appliquée aux deux. Les temps suivent la convention JUCE : après une montée brusque vers un niveau constant, l’enveloppe a parcouru environ 99,813 % de la variation au temps affiché. La constante de temps à 63,2 % vaut le temps affiché divisé par 2π. Studio n’est pas un limiteur et ne compense pas automatiquement le niveau ; le gain de sortie est manuel. Un dialogue demande son nom."
@@ -2752,6 +2868,12 @@ msgstr "Conversion IR hors plage numérique."
 msgid "IR coefficient not finite."
 msgstr "Coefficient IR non fini."
 
+msgid "Invalid modulation preparation."
+msgstr "Préparation de la modulation invalide."
+
+msgid "Unknown modulation parameter identifier."
+msgstr "Identifiant de paramètre de modulation inconnu."
+
 msgid "Invalid noise gate preparation."
 msgstr "Préparation du noise gate invalide."
 
@@ -2841,6 +2963,9 @@ msgstr "Paramètres du compresseur pédale hors limites."
 
 msgid "Convolution parameters out of range."
 msgstr "Paramètres de la convolution hors limites."
+
+msgid "Modulation parameters out of range."
+msgstr "Paramètres de modulation hors limites."
 
 msgid "NAM tone stack factory missing."
 msgstr "Factory de tone stack NAM absente."
@@ -2952,6 +3077,9 @@ msgstr "Seul un bloc NAM porte un modèle NAM."
 
 msgid "The chain's NAM files exceed the loading budget."
 msgstr "Fichiers NAM de la chaîne hors budget de chargement."
+
+msgid "Modulation factory returned no processor or nonzero algorithmic latency."
+msgstr "La factory de la modulation n’a rendu aucun traitement ou une latence algorithmique non nulle."
 
 msgid "The noise gate factory returned no processor or a nonzero latency."
 msgstr "La factory du noise gate n’a rendu aucun traitement ou une latence non nulle."
@@ -3132,6 +3260,9 @@ msgstr "Paramètres dupliqués."
 
 msgid "This change of delay mode needs a new plan."
 msgstr "Ce changement de mode du delay demande un nouveau plan."
+
+msgid "This change of modulation type needs a new plan."
+msgstr "Ce changement de type de la modulation demande un nouveau plan."
 
 msgid "No IR prepared for this block."
 msgstr "Aucune IR préparée pour ce bloc."

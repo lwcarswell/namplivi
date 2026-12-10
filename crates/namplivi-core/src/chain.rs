@@ -93,6 +93,8 @@ pub enum Processor {
     Gain,
     Delay,
     Reverb,
+    /// Chorus, three-voice chorus, flanger, phaser, vibrato or tremolo, by its type.
+    Modulation,
     /// A compressor whose type, Pedal or Studio, chooses its settings.
     Compressor,
     NoiseGate,
@@ -102,11 +104,12 @@ pub enum Processor {
 
 impl Processor {
     /// Every kind of block, in the order the add dialogs list them.
-    pub const ALL: [Processor; 7] = [
+    pub const ALL: [Processor; 8] = [
         Processor::Nam,
         Processor::Gain,
         Processor::Delay,
         Processor::Reverb,
+        Processor::Modulation,
         Processor::Compressor,
         Processor::NoiseGate,
         Processor::Convolution,
@@ -120,6 +123,7 @@ impl Processor {
             Processor::Gain => "gain",
             Processor::Delay => "delay",
             Processor::Reverb => "reverb",
+            Processor::Modulation => "modulation",
             Processor::Compressor => "compressor",
             Processor::NoiseGate => "noise-gate",
             Processor::Convolution => "convolution",
@@ -524,6 +528,7 @@ mod tests {
             (Processor::Gain, "gain"),
             (Processor::Delay, "delay"),
             (Processor::Reverb, "reverb"),
+            (Processor::Modulation, "modulation"),
             (Processor::Compressor, "compressor"),
             (Processor::NoiseGate, "noise-gate"),
             (Processor::Convolution, "convolution"),

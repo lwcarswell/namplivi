@@ -71,7 +71,7 @@ Ctrl+J abre el Registro: la lista de los 500 últimos eventos desde el inicio de
 
 Ctrl+B abre el diálogo «Agregar un bloque». Elija el tipo y luego el nombre, que sigue al tipo mientras usted no lo cambie. El bloque llega después del elemento seleccionado, al final de la vía seleccionada, o al final de la cadena si no hay nada seleccionado.
 
-Cada efecto tiene también su atajo directo, que abre el mismo diálogo con el tipo ya elegido: Ctrl+Mayús+O para un boost, Ctrl+Mayús+D para un delay, Ctrl+Mayús+R para una reverberación, Ctrl+Mayús+C para un compresor, Ctrl+Mayús+G para una puerta de ruido. «Agregar una convolución…», en el menú Cadena, abre directamente el Explorador de respuestas al impulso.
+Cada efecto tiene también su atajo directo, que abre el mismo diálogo con el tipo ya elegido: Ctrl+Mayús+O para un boost, Ctrl+Mayús+D para un delay, Ctrl+Mayús+R para una reverberación, Ctrl+Mayús+M para una modulación, Ctrl+Mayús+C para un compresor, Ctrl+Mayús+G para una puerta de ruido. «Agregar una convolución…», en el menú Cadena, abre directamente el Explorador de respuestas al impulso.
 
 ### Cambiar el nombre y mover
 
@@ -191,6 +191,22 @@ Tab, desde la cadena, lleva a la fila. Izquierda y Derecha eligen el ajuste. Arr
 - Amortiguación de agudos: cuanto más fuerte es, más oscura suena la reverberación.
 - Mezcla: el equilibrio entre el sonido original y la reverberación.
 - Anchura: la extensión de la reverberación a la izquierda y a la derecha; el sonido original no se mueve.
+
+### Modulación
+
+Ctrl+Mayús+M agrega una. Su tipo elige el efecto; los ajustes que no usa quedan no disponibles y conservan su valor. Los dos chorus, el flanger y el vibrato imitan una línea de retardo analógica, con su compansor, su ancho de banda limitado y su soplido; el phaser imita una cadena de etapas pasa todo; los trémolos imitan una lámpara y una fotorresistencia (óptico), una etapa de potencia cuya polarización oscila (polarización), o un divisor cuyos graves y agudos oscilan uno contra otro (armónico). Los dos chorus suenan siempre en estéreo.
+
+- Tipo: Chorus, Chorus de tres voces, Flanger, Phaser, Vibrato, Trémolo óptico, Trémolo de polarización o Trémolo armónico.
+- Velocidad: la velocidad del barrido del efecto, en hercios.
+- Profundidad: la amplitud del barrido; en 0 se queda quieto.
+- Mezcla, para los dos chorus, el flanger y el phaser: el equilibrio entre el sonido original y el del efecto.
+- Realimentación, para el flanger y el phaser: cuánto del sonido del efecto vuelve a entrar en él; por debajo de 0 vuelve invertido.
+- Manual, para el flanger: su retardo en el centro del barrido.
+- Etapas, para el phaser: 4, 6, 8 o 12.
+- Anchura, para los dos chorus: la separación entre las voces a la izquierda y a la derecha.
+- Edad: el desgaste del circuito, más oscuro, más ruidoso y más inestable cuanto más sube; en 0 está limpio.
+- Drive: con cuánta fuerza el sonido lleva el circuito a saturar, a un nivel parecido.
+- Compansor, para los dos chorus, el flanger y el vibrato: cuánto comprime el circuito el sonido antes de su retardo y lo expande después, para que el efecto respire con la interpretación.
 
 ### Compresor
 

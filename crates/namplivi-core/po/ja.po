@@ -247,6 +247,9 @@ msgstr "ディレイ"
 msgid "Reverb"
 msgstr "リバーブ"
 
+msgid "Modulation"
+msgstr "モジュレーション"
+
 msgid "Compressor"
 msgstr "コンプレッサー"
 
@@ -760,6 +763,9 @@ msgstr "デシベルフルスケール"
 msgid "milliseconds"
 msgstr "ミリ秒"
 
+msgid "hertz"
+msgstr "ヘルツ"
+
 msgid "percent"
 msgstr "パーセント"
 
@@ -828,6 +834,39 @@ msgstr "元の音とリバーブのバランスを設定します。"
 
 msgid "Sets how far the reverb spreads to the left and right: at the minimum it stays in the centre; the original sound does not move."
 msgstr "リバーブが左右にどれだけ広がるかを設定します。最小では中央にとどまり、元の音は動きません。"
+
+msgid "Chooses the effect: chorus, three-voice chorus, flanger, phaser, vibrato, or an optical, bias or harmonic tremolo; the settings that act change with it."
+msgstr "エフェクトを選びます。コーラス、3ボイスコーラス、フランジャー、フェイザー、ビブラート、またはオプティカル、バイアス、ハーモニックのトレモロです。働く設定はこれに応じて変わります。"
+
+msgid "Sets how fast the effect sweeps, in cycles per second."
+msgstr "エフェクトが揺れる速さを、1秒あたりの周期で設定します。"
+
+msgid "Sets how far the effect sweeps: at the minimum it stays still."
+msgstr "エフェクトが揺れる幅を設定します。最小では動きません。"
+
+msgid "Sets the balance between the original sound and the effect's: at the minimum the original alone."
+msgstr "元の音とエフェクトの音のバランスを設定します。最小では元の音だけです。"
+
+msgid "Sets how much of the flanger's or phaser's sound comes back into it, below 0 upside down: the more, the sharper its ring."
+msgstr "フランジャーやフェイザーの音が自身に戻る量を設定します。0未満では反転します。多いほど鋭く響きます。"
+
+msgid "Sets the flanger's delay at the middle of its sweep: short is high and metallic, long is low and hollow."
+msgstr "揺れの中心でのフランジャーの遅れを設定します。短いと高く金属的に、長いと低くうつろに響きます。"
+
+msgid "Chooses how many stages the phaser has: more stages, more notches and a thicker sweep."
+msgstr "フェイザーの段数を選びます。段が多いほどノッチが増え、揺れが厚くなります。"
+
+msgid "Sets how far apart the chorus's voices sit to the left and right: at the minimum they meet in the middle."
+msgstr "コーラスの声が左右にどれだけ離れるかを設定します。最小では中央で重なります。"
+
+msgid "Sets how worn the circuit is: the more, the darker and noisier its delay, and the more its sweep and its parts wander; at 0 it is clean."
+msgstr "回路の古び具合を設定します。多いほど遅れの音が暗くノイズが増え、揺れや部品のばらつきが大きくなります。0ではクリーンです。"
+
+msgid "Sets how hard the sound drives the circuit: the more, the more it saturates, at about the same level."
+msgstr "音が回路をどれだけ強く駆動するかを設定します。多いほど飽和しますが、レベルはほぼ同じです。"
+
+msgid "Sets how much the circuit squashes the sound before its delay and expands it after: the more, the more the effect breathes and its hiss rises and falls with the playing."
+msgstr "回路が遅れの前に音を圧縮し、後で伸張する量を設定します。多いほどエフェクトが息づき、ヒスノイズが演奏に合わせて上下します。"
 
 msgid "Chooses between a pedal compressor, with a few simple settings, and a studio compressor, with all of them; the settings that follow change with it, and each type keeps its values."
 msgstr "簡単な設定が少しだけのペダル型コンプレッサーと、すべての設定があるスタジオ型コンプレッサーを切り替えます。後に続く設定はこれに合わせて変わり、種類ごとに値が保持されます。"
@@ -965,6 +1004,35 @@ msgstr "幅"
 msgid "Type"
 msgstr "種類"
 
+#. TRANSLATORS: How fast a modulation sweeps, in hertz.
+msgid "Rate"
+msgstr "レート"
+
+#. TRANSLATORS: How far a modulation sweeps, in percent.
+msgid "Depth"
+msgstr "深さ"
+
+#. TRANSLATORS: A flanger's own delay, which a pedal sets by a knob named "Manual".
+msgid "Manual"
+msgstr "マニュアル"
+
+#. TRANSLATORS: How many all-pass stages a phaser has: 4, 6, 8 or 12.
+msgid "Stages"
+msgstr "段数"
+
+#. TRANSLATORS: How worn a vintage circuit sounds: darker, noisier, its parts drifting.
+msgid "Age"
+msgstr "経年"
+
+#. TRANSLATORS: How hard the sound drives a circuit into saturation.
+msgid "Drive"
+msgstr "ドライブ"
+
+#. TRANSLATORS: A compander squashes the sound before a delay chip and expands it
+#. after, as analog chorus and flanger pedals do.
+msgid "Compander"
+msgstr "コンパンダー"
+
 #. TRANSLATORS: The compressor's list of profiles: Custom settings, Light, Sustain, Squash, Limiter.
 msgid "Preset"
 msgstr "プリセット"
@@ -1075,6 +1143,48 @@ msgstr "スカッシュ"
 
 msgid "Limiter"
 msgstr "リミッター"
+
+#. TRANSLATORS: A pedal compressor's attack, the feminine "attaque" in French: Slow lets
+#. the pick through.
+#. TRANSLATORS: A modulation's types. Three-voice chorus: three chorus voices, as in
+#. string machines. The tremolos: Optical (a lamp and a photoresistor, soft and uneven), Bias
+#. (the level swings into a saturating stage), Harmonic (lows and highs swing against
+#. each other).
+msgid "Chorus"
+msgstr "コーラス"
+
+msgid "Three-voice chorus"
+msgstr "3ボイスコーラス"
+
+msgid "Flanger"
+msgstr "フランジャー"
+
+msgid "Phaser"
+msgstr "フェイザー"
+
+msgid "Vibrato"
+msgstr "ビブラート"
+
+msgid "Optical tremolo"
+msgstr "オプティカルトレモロ"
+
+msgid "Bias tremolo"
+msgstr "バイアストレモロ"
+
+msgid "Harmonic tremolo"
+msgstr "ハーモニックトレモロ"
+
+msgid "4 stages"
+msgstr "4段"
+
+msgid "6 stages"
+msgstr "6段"
+
+msgid "8 stages"
+msgstr "8段"
+
+msgid "12 stages"
+msgstr "12段"
 
 #. TRANSLATORS: A pedal compressor's attack, the feminine "attaque" in French: Slow lets
 #. the pick through.
@@ -1311,6 +1421,9 @@ msgstr "ディレイを追加(&Y)…"
 msgid "Add a re&verb…"
 msgstr "リバーブを追加(&V)…"
 
+msgid "Add a &modulation…"
+msgstr "モジュレーションを追加(&M)…"
+
 msgid "Add a c&ompressor…"
 msgstr "コンプレッサーを追加(&O)…"
 
@@ -1526,6 +1639,9 @@ msgstr "単独のディレイを、選択の後、または選択したレーン
 
 msgid "Add a standalone reverb after the selection or inside the selected lane. A dialog asks for its name."
 msgstr "単独のリバーブを、選択の後、または選択したレーンの中に追加します。ダイアログで名前を尋ねます。"
+
+msgid "Add a modulation after the selection or inside the selected lane: chorus, three-voice chorus, flanger, phaser, vibrato or tremolo, chosen by its type. A dialog asks for its name."
+msgstr "モジュレーションを、選択の後、または選択したレーンの中に追加します。コーラス、3ボイスコーラス、フランジャー、フェイザー、ビブラート、トレモロを種類で選びます。ダイアログで名前を尋ねます。"
 
 msgid "Add a compressor after the selection or inside the selected lane. Its type comes first. Pedal is set like a pedal: Sustain holds the notes longer at about the same level, Slow attack lets the pick through. Studio is set by threshold, ratio, times, output gain and mix, or by a preset. In Studio, ratio R means R to 1: at steady state, R additional dB above the threshold produce 1 additional dB at the output. In stereo, the greater absolute level of the two channels drives detection; the same attenuation is applied to both. Times follow the JUCE convention: after a sudden rise to a constant level, the envelope has covered about 99.813% of the change at the displayed time. The 63.2% time constant is the displayed time divided by 2π. Studio is not a limiter and does not compensate level automatically; output gain is manual. A dialog asks for its name."
 msgstr "コンプレッサーを選択範囲の後、または選択したレーンの中に追加します。最初の設定は種類です。ペダルはペダルのように設定します。Sustain はほぼ同じレベルで音を長く伸ばし、低速のアタックはピッキングの音を通します。スタジオはスレッショルド、レシオ、時間、出力ゲイン、ミックス、またはプリセットで設定します。スタジオでは、レシオ R は R:1 を意味します。定常状態では、スレッショルドを超える入力が R dB 増えると、出力は 1 dB 増えます。ステレオでは、2 つのチャンネルのうち絶対レベルの大きい方で検出し、両方に同じ減衰を適用します。時間は JUCE の慣例に従います。一定のレベルへ急に上昇した後、表示された時間でエンベロープは変化の約 99.813% に達します。63.2% の時定数は、表示された時間を 2π で割った値です。スタジオはリミッターではなく、レベルを自動で補正しません。出力ゲインは手動で調整します。ダイアログで名前を尋ねます。"
@@ -2753,6 +2869,12 @@ msgstr "IRの変換が数値範囲外です。"
 msgid "IR coefficient not finite."
 msgstr "IRの係数が有限ではありません。"
 
+msgid "Invalid modulation preparation."
+msgstr "モジュレーションの準備が無効です。"
+
+msgid "Unknown modulation parameter identifier."
+msgstr "不明なモジュレーションパラメーター識別子です。"
+
 msgid "Invalid noise gate preparation."
 msgstr "ノイズゲートの準備が無効です。"
 
@@ -2842,6 +2964,9 @@ msgstr "ペダルコンプレッサーのパラメーターが範囲外です。
 
 msgid "Convolution parameters out of range."
 msgstr "畳み込みのパラメーターが範囲外です。"
+
+msgid "Modulation parameters out of range."
+msgstr "モジュレーションのパラメーターが範囲外です。"
 
 msgid "NAM tone stack factory missing."
 msgstr "NAMトーンスタックのファクトリーがありません。"
@@ -2953,6 +3078,9 @@ msgstr "NAMモデルを持てるのはNAMブロックだけです。"
 
 msgid "The chain's NAM files exceed the loading budget."
 msgstr "チェーンのNAMファイルが読み込みの上限を超えています。"
+
+msgid "Modulation factory returned no processor or nonzero algorithmic latency."
+msgstr "モジュレーションのファクトリーがプロセッサーを返さないか、アルゴリズムのレイテンシーが0ではありません。"
 
 msgid "The noise gate factory returned no processor or a nonzero latency."
 msgstr "ノイズゲートのファクトリーがプロセッサーを返さないか、レイテンシーが0ではありません。"
@@ -3133,6 +3261,9 @@ msgstr "パラメーターが重複しています。"
 
 msgid "This change of delay mode needs a new plan."
 msgstr "このディレイのモード変更には新しいプランが必要です。"
+
+msgid "This change of modulation type needs a new plan."
+msgstr "このモジュレーションの種類の変更には新しいプランが必要です。"
 
 msgid "No IR prepared for this block."
 msgstr "このブロックに準備されたIRがありません。"

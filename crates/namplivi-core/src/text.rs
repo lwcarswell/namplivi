@@ -203,6 +203,7 @@ pub fn command_label(id: CommandId) -> String {
         CommandId::AddGain => t("Add a &boost…"),
         CommandId::AddDelay => t("Add a dela&y…"),
         CommandId::AddReverb => t("Add a re&verb…"),
+        CommandId::AddModulation => t("Add a &modulation…"),
         CommandId::AddCompressor => t("Add a c&ompressor…"),
         CommandId::AddNoiseGate => t("Add a &noise gate…"),
         CommandId::AddConvolution => t("Add a &convolution…"),
@@ -339,6 +340,9 @@ pub fn command_help(id: CommandId, platform: Platform) -> String {
         ),
         CommandId::AddReverb => t(
             "Add a standalone reverb after the selection or inside the selected lane. A dialog asks for its name.",
+        ),
+        CommandId::AddModulation => t(
+            "Add a modulation after the selection or inside the selected lane: chorus, three-voice chorus, flanger, phaser, vibrato or tremolo, chosen by its type. A dialog asks for its name.",
         ),
         CommandId::AddCompressor => t(
             "Add a compressor after the selection or inside the selected lane. Its type comes first. Pedal is set like a pedal: Sustain holds the notes longer at about the same level, Slow attack lets the pick through. Studio is set by threshold, ratio, times, output gain and mix, or by a preset. In Studio, ratio R means R to 1: at steady state, R additional dB above the threshold produce 1 additional dB at the output. In stereo, the greater absolute level of the two channels drives detection; the same attenuation is applied to both. Times follow the JUCE convention: after a sudden rise to a constant level, the envelope has covered about 99.813% of the change at the displayed time. The 63.2% time constant is the displayed time divided by 2π. Studio is not a limiter and does not compensate level automatically; output gain is manual. A dialog asks for its name.",
