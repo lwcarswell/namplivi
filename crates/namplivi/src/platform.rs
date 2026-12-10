@@ -1343,14 +1343,6 @@ pub fn list_check(window: *mut std::ffi::c_void, item: usize) -> bool {
 #[cfg(not(windows))]
 pub fn enable_list_check_boxes(_window: *mut std::ffi::c_void) {}
 
-#[cfg(not(windows))]
-pub fn set_list_check(_window: *mut std::ffi::c_void, _item: usize, _checked: bool) {}
-
-#[cfg(not(windows))]
-pub fn list_check(_window: *mut std::ffi::c_void, _item: usize) -> bool {
-    false
-}
-
 #[cfg(windows)]
 mod win {
     use std::ffi::c_void;

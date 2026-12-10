@@ -275,6 +275,29 @@ impl Downloader {
                 event.skip(true);
             }
         });
+        // macOS: the list has Enter's key-down, and its release may never come; a double click, or
+        // VoiceOver's press, opens the tone too.
+        #[cfg(not(windows))]
+        {
+            tones.on_key_down({
+                let me = self.clone();
+                move |event| {
+                    if let WindowEventData::Keyboard(key) = &event
+                        && matches!(key.get_key_code(), Some(WXK_RETURN | WXK_NUMPAD_ENTER))
+                    {
+                        // Its release, if it comes, is not a second Enter.
+                        me.enter_elsewhere.set(true);
+                        me.open_selected();
+                        return;
+                    }
+                    event.skip(true);
+                }
+            });
+            tones.on_item_double_clicked({
+                let me = self.clone();
+                move |_| me.open_selected()
+            });
+        }
         // The button follows the boxes.
         self.view.models.bind(
             {

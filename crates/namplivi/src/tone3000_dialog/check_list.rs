@@ -9,6 +9,10 @@ use std::rc::Rc;
 
 use wxdragon::prelude::*;
 
+/// What starts a checked row's text on macOS.
+#[cfg(not(windows))]
+const CHECK_MARK: &str = "✓ ";
+
 /// wxWidgets' `wxLIST_HITTEST_ONITEMSTATEICON`: a point on an item's check box.
 const ON_STATE_ICON: i32 = 0x0200;
 
@@ -68,12 +72,57 @@ impl CheckList {
             .collect()
     }
 
+    #[cfg(windows)]
     pub(super) fn is_checked(&self, item: usize) -> bool {
         crate::platform::list_check(self.list.get_handle(), item)
     }
 
+    #[cfg(windows)]
     pub(super) fn check(&self, item: usize, checked: bool) {
         crate::platform::set_list_check(self.list.get_handle(), item, checked);
+    }
+
+    /// macOS: the list has no check boxes. A checked row starts with a check mark, which
+    /// VoiceOver reads with the row.
+    #[cfg(not(windows))]
+    pub(super) fn is_checked(&self, item: usize) -> bool {
+        self.list
+            .get_item_text(item as i64, 0)
+            .starts_with(CHECK_MARK)
+    }
+
+    #[cfg(not(windows))]
+    pub(super) fn check(&self, item: usize, checked: bool) {
+        let text = self.list.get_item_text(item as i64, 0);
+        let plain = text.strip_prefix(CHECK_MARK).unwrap_or(&text);
+        let shown = if checked {
+            format!("{CHECK_MARK}{plain}")
+        } else {
+            plain.to_string()
+        };
+        if shown != text {
+            self.list.set_item_text(item as i64, &shown);
+        }
+    }
+
+    /// macOS: VoiceOver does not read a row again when its text changes; the row is spoken.
+    #[cfg(not(windows))]
+    fn say_row(&self, item: usize) {
+        thread_local! {
+            static SPEECH: std::cell::RefCell<Option<crate::speech::Speech>> =
+                const { std::cell::RefCell::new(None) };
+        }
+        let text = self.list.get_item_text(item as i64, 0);
+        SPEECH.with(|speech| {
+            let mut speech = speech.borrow_mut();
+            if speech.is_none() {
+                *speech = crate::speech::Speech::new().ok();
+            }
+            if let Some(speech) = speech.as_mut() {
+                speech.refresh();
+                let _ = speech.say(&text, true);
+            }
+        });
     }
 
     /// The row the focus is on, if any.
@@ -113,6 +162,8 @@ impl CheckList {
                         event.skip(false);
                         if let Some(item) = me.focused() {
                             me.toggle(item);
+                            #[cfg(not(windows))]
+                            me.say_row(item);
                             toggled(item);
                         }
                         return;
@@ -154,6 +205,23 @@ impl CheckList {
             let elsewhere = elsewhere.clone();
             move |event| {
                 elsewhere.set(get_key_state(WXK_RETURN));
+                event.skip(true);
+            }
+        });
+        let entered = Rc::new(entered);
+        // macOS: the list has Enter's key-down, and its release may never come.
+        #[cfg(not(windows))]
+        ListWindow(self.list).on_key_down({
+            let elsewhere = elsewhere.clone();
+            let entered = entered.clone();
+            move |event| {
+                if let WindowEventData::Keyboard(key) = &event
+                    && matches!(key.get_key_code(), Some(WXK_RETURN | WXK_NUMPAD_ENTER))
+                {
+                    elsewhere.set(true);
+                    entered();
+                    return;
+                }
                 event.skip(true);
             }
         });
