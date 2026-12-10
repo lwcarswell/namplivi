@@ -17,7 +17,12 @@ mkdir -p "$TP"
 fetch() {
   local url=$1 expected=$2 into=$3 actual
   curl -fsSL -o "$into/archive.tar.gz" "$url"
-  actual=$(sha256sum "$into/archive.tar.gz" | cut -d' ' -f1)
+  # shasum where sha256sum is missing (older macOS).
+  if command -v sha256sum >/dev/null; then
+    actual=$(sha256sum "$into/archive.tar.gz" | cut -d' ' -f1)
+  else
+    actual=$(shasum -a 256 "$into/archive.tar.gz" | cut -d' ' -f1)
+  fi
   if [ "$actual" != "$expected" ]; then
     echo "fetch_deps: $url has the SHA-256 $actual, not $expected: refused" >&2
     rm -rf "$into"
@@ -65,7 +70,11 @@ fi
 # HarfBuzz release yet, so the copy compiles. The file is rewritten only while it holds the line:
 # rewriting it on every run would make the engine build recompile it.
 HB_COMMON="$TP/JUCE/modules/juce_graphics/fonts/harfbuzz/hb-ot-layout-common.hh"
-grep -q 'static constexpr float INVALID = NAN;' "$HB_COMMON" && sed -i 's/static constexpr float INVALID = NAN;/static constexpr float INVALID = std::numeric_limits<float>::quiet_NaN ();/' "$HB_COMMON"
+# `-i.orig` then removing the copy: the one spelling of in-place editing GNU and BSD (macOS) sed share.
+if grep -q 'static constexpr float INVALID = NAN;' "$HB_COMMON"; then
+  sed -i.orig 's/static constexpr float INVALID = NAN;/static constexpr float INVALID = std::numeric_limits<float>::quiet_NaN ();/' "$HB_COMMON"
+  rm -f "$HB_COMMON.orig"
+fi
 
 # --- NAM Core (MIT), example models included ---
 # Fetched by the commit of the official tag v0.6.1, not by the tag, which could be moved.

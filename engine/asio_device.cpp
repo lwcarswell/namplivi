@@ -22,6 +22,16 @@ bool asioResetPending(juce::AudioIODevice& device) {
     return asio!=nullptr && ((juce::Timer*)asio)->isTimerRunning();
 }
 }
+#elif defined(NAMPLIVI_COREAUDIO) && NAMPLIVI_COREAUDIO
+// macOS: the application's engine plays through Core Audio, JUCE's device type for it standing
+// where ASIO's stands on Windows. Each device is opened by its name as input and output, as an
+// ASIO driver is; an interface that records and plays is one Core Audio device. Core Audio asks
+// for no reset as an ASIO driver does: JUCE follows a rate change by itself.
+#include "asio_device.h"
+namespace npl {
+juce::AudioIODeviceType* makeAsioType() { return juce::AudioIODeviceType::createAudioIODeviceType_CoreAudio(); }
+bool asioResetPending(juce::AudioIODevice&) { return false; }
+}
 #else
 #include "asio_device.h"
 namespace npl {

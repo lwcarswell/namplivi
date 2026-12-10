@@ -46,6 +46,29 @@ cargo build
 `cargo build` builds the application into `target\debug\namplivi.exe`. The first time, it
 downloads and builds wxWidgets into `build\wx\0.9.25\debug\`.
 
+## macOS (engine and plugin)
+
+The engine, the plugin (VST3 and Audio Unit) and their C++ tests also build on macOS, on Apple
+silicon or Intel. The application itself does not yet.
+
+Prerequisites: Xcode or its Command Line Tools (`xcode-select --install`), and from Homebrew
+`cmake`, `ninja`, `gettext` and `rustup`. Then, at the root of the clone:
+
+```
+bash scripts/fetch_deps.sh
+bash scripts/build_engine.sh
+ctest --test-dir build/cmake/Release --output-on-failure
+build/cmake/Release/plugin_tests
+```
+
+On macOS the engine plays through Core Audio: each device that both records and plays is listed
+where Windows lists an ASIO driver. A Mac whose input and output are separate devices joins them in
+an aggregate device made in Audio MIDI Setup. The separate WASAPI output does not exist there.
+`NAMPLIVI_ARCHITECTURES="arm64;x86_64"` builds a universal engine and plugin.
+
+The plugins are in `build/cmake/Release/NampliviPlugin_artefacts/Release/`: copy `AU/Namplivi.component`
+to `~/Library/Audio/Plug-Ins/Components/` and `VST3/Namplivi.vst3` to `~/Library/Audio/Plug-Ins/VST3/`.
+
 ## Run the application
 
 The application loads `NampliviEngine.dll` from the path that the `NAMPLIVI_ENGINE_DLL` variable

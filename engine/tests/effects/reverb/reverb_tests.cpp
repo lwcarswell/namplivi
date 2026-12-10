@@ -10,7 +10,7 @@
 #include <limits>
 #include <numbers>
 #include <stdexcept>
-#include <xmmintrin.h>
+#include "tests/float_csr.h"
 
 reference::Signal juceReference(const reference::Signal&,double,unsigned,const namplivi::NodeParameters&);
 namespace {
@@ -117,7 +117,14 @@ void transientTests() {
             require(err<=2e-10 && std::abs(recur[channel][n]-expected)<=2e-10,"impulse series oracle");
         }
         const auto first=reference::lengths(fs,channel)[0];
+        // Silent before the first comb. Exactly on Windows, whose CRT gives cos(pi/4)==sin(pi/4), so
+        // that mid-side at full width cancels; macOS's libm rounds them one ulp apart, correctly,
+        // which leaves a residue some 400 dB down.
+#ifdef _WIN32
         for(size_t n=0;n<first;++n)require(actual[channel][n]==0,"premature wet onset");
+#else
+        for(size_t n=0;n<first;++n)require(std::abs(actual[channel][n])<=1e-12*.015*.001,"premature wet onset");
+#endif
         // The width, even full, passes the tail through mid and side, whose rounding moves it by one ulp.
         const double onset=3*(.015*.001);
         require(std::abs(actual[channel][first]-onset)<=std::nextafter(onset,1.)-onset,"first comb onset after four diffusion inversions");

@@ -4,7 +4,9 @@
 // calls then resolve to our wrappers.
 // No change to vendored sources or process-wide CRT patch.
 #include <cstdlib>
+#ifdef _WIN32
 #include <malloc.h>
+#endif
 #include <new>
 void* namplivi_malloc(std::size_t) noexcept;
 void* namplivi_calloc(std::size_t, std::size_t) noexcept;

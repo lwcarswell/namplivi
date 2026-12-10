@@ -22,7 +22,7 @@
 #include <cstring>
 #include <climits>
 #include <complex>
-#include <immintrin.h>
+#include "tests/float_csr.h"
 using Json=nlohmann::json;
 void check(bool ok,const char* message) { if(!ok) throw std::runtime_error(message); }
 std::string lastError() { uint32_t n=0;namplivi_error(nullptr,0,&n);std::string s(n,'\0');namplivi_error(s.data(),n,&n);return s; }

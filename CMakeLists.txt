@@ -9,6 +9,28 @@ set(TEXT "${ENGINE}/text")
 set(PLUGIN "${ROOT}/plugin")
 set(ENGINE_TESTS "${ENGINE}/tests")
 set(CORE "${ROOT}/third_party/NeuralAmpModelerCore-0.6.1")
+# What differs between the platforms. Windows: clang-cl's options, the engine built for AVX2, ASIO
+# and WASAPI, the plugin as VST3. macOS: clang's, Core Audio, the plugin as VST3 and Audio Unit.
+if(MSVC)
+  set(NAMPLIVI_CXX_OPTIONS /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+  set(NAMPLIVI_FORCE_INCLUDE /FI)
+  set(NAMPLIVI_PRECISE_FP /fp:precise)
+  set(NAMPLIVI_KEEP_ASSERTS /UNDEBUG)
+  set(NAMPLIVI_DEVICE_SOURCES ${ENGINE}/asio_device.cpp ${ENGINE}/wasapi_output.cpp)
+  set(NAMPLIVI_DEVICE_DEFINITIONS NAMPLIVI_ASIO=1)
+  set(NAMPLIVI_PLUGIN_FORMATS VST3)
+elseif(APPLE)
+  set(NAMPLIVI_CXX_OPTIONS -finput-charset=UTF-8)
+  set(NAMPLIVI_FORCE_INCLUDE -include)
+  # No fused multiply-add where the effects are compared sample by sample with their references.
+  set(NAMPLIVI_PRECISE_FP -ffp-contract=off)
+  set(NAMPLIVI_KEEP_ASSERTS -UNDEBUG)
+  set(NAMPLIVI_DEVICE_SOURCES ${ENGINE}/asio_device.cpp ${ENGINE}/separate_output_none.cpp)
+  set(NAMPLIVI_DEVICE_DEFINITIONS NAMPLIVI_COREAUDIO=1)
+  set(NAMPLIVI_PLUGIN_FORMATS VST3 AU)
+else()
+  message(FATAL_ERROR "Namplivi builds on Windows and macOS.")
+endif()
 add_subdirectory("${ROOT}/third_party/JUCE" JUCE EXCLUDE_FROM_ALL)
 set(NAM_SRC ${CORE}/NAM/activations.cpp ${CORE}/NAM/container.cpp ${CORE}/NAM/conv1d.cpp
   ${CORE}/NAM/convnet.cpp ${CORE}/NAM/dsp.cpp ${CORE}/NAM/get_dsp.cpp ${CORE}/NAM/linear.cpp
@@ -31,19 +53,23 @@ function(namplivi_catalogue target)
   target_include_directories(${target} PUBLIC "${TEXT}")
 endfunction()
 
-add_library(NampliviEngine SHARED ${ENGINE}/engine.cpp ${ENGINE}/asio_device.cpp ${ENGINE}/wasapi_output.cpp
+add_library(NampliviEngine SHARED ${ENGINE}/engine.cpp ${NAMPLIVI_DEVICE_SOURCES}
   ${ENGINE}/allocation.cpp ${ENGINE}/allocation_selftest.cpp ${NAM_SRC}
   ${ENGINE}/effects/noise_gate.cpp ${ENGINE}/effects/tone_stack.cpp ${ENGINE}/effects/ir.cpp
   ${ENGINE}/effects/compressor.cpp ${ENGINE}/effects/pedal_compressor.cpp ${ENGINE}/effects/reverb.cpp ${ENGINE}/effects/delay.cpp)
 target_include_directories(NampliviEngine SYSTEM PRIVATE ${CORE} ${CORE}/Dependencies/nlohmann ${ROOT}/third_party/eigen ${ROOT}/third_party/AudioDSPTools)
-set_source_files_properties(${NAM_SRC} ${ENGINE}/allocation_selftest.cpp PROPERTIES COMPILE_OPTIONS "/FI${ENGINE}/nam_allocation_hooks.h")
-target_compile_options(NampliviEngine PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+set_source_files_properties(${NAM_SRC} ${ENGINE}/allocation_selftest.cpp PROPERTIES COMPILE_OPTIONS "${NAMPLIVI_FORCE_INCLUDE}${ENGINE}/nam_allocation_hooks.h")
+target_compile_options(NampliviEngine PRIVATE ${NAMPLIVI_CXX_OPTIONS})
 # ASIO, with the ASIO headers JUCE bundles, is the application's engine's only driver: in a DAW
 # the host holds the driver, so the plugin compiles none. JUCE's ASIO device is compiled by
 # asio_device.cpp (NAMPLIVI_ASIO), not by the module (JUCE_ASIO=0): two copies of it would clash.
 target_compile_definitions(NampliviEngine PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0 JUCE_STANDALONE_APPLICATION=1
-  JUCE_WASAPI=0 JUCE_DIRECTSOUND=0 JUCE_ASIO=0 NAMPLIVI_ASIO=1 NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS=1)
+  JUCE_WASAPI=0 JUCE_DIRECTSOUND=0 JUCE_ASIO=0 ${NAMPLIVI_DEVICE_DEFINITIONS} NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS=1)
 target_link_libraries(NampliviEngine PRIVATE juce::juce_audio_devices juce::juce_audio_basics juce::juce_events juce::juce_cryptography)
+# Only the API (NAMPLIVI_API) leaves the library, as only dllexport leaves the Windows DLL. On macOS
+# the loader would otherwise merge the library's inline and template code, NAM Core's registries
+# among them, with a program's own copy (plugin_tests).
+set_target_properties(NampliviEngine PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 option(NAMPLIVI_ASAN "Address sanitizer for the offline harness" OFF)
 option(NAMPLIVI_ASSERTS "Keep assertions in optimized builds" OFF)
 if(NAMPLIVI_ASAN)
@@ -56,7 +82,7 @@ if(NAMPLIVI_ASAN)
   add_custom_command(TARGET NampliviEngine POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${NAMPLIVI_ASAN_DIR}/clang_rt.asan_dynamic-x86_64.dll" "$<TARGET_FILE_DIR:NampliviEngine>")
 endif()
 if(NAMPLIVI_ASSERTS)
-  target_compile_options(NampliviEngine PRIVATE /UNDEBUG)
+  target_compile_options(NampliviEngine PRIVATE ${NAMPLIVI_KEEP_ASSERTS})
 endif()
 # The engine again, with its test hooks, for engine_tests alone: the application's DLL has none.
 get_target_property(NAMPLIVI_ENGINE_ALL_SOURCES NampliviEngine SOURCES)
@@ -66,12 +92,13 @@ target_compile_definitions(NampliviEngineTests PRIVATE $<TARGET_PROPERTY:Nampliv
 target_compile_options(NampliviEngineTests PRIVATE $<TARGET_PROPERTY:NampliviEngine,COMPILE_OPTIONS>)
 target_link_options(NampliviEngineTests PRIVATE $<TARGET_PROPERTY:NampliviEngine,LINK_OPTIONS>)
 target_link_libraries(NampliviEngineTests PRIVATE juce::juce_audio_devices juce::juce_audio_basics juce::juce_events juce::juce_cryptography)
+set_target_properties(NampliviEngineTests PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 if(NAMPLIVI_ASAN)
   target_link_libraries(NampliviEngineTests PRIVATE "${NAMPLIVI_ASAN_DIR}/clang_rt.asan_dynamic-x86_64.lib")
 endif()
 add_executable(engine_tests ${ENGINE_TESTS}/engine_tests.cpp)
 target_include_directories(engine_tests PRIVATE ${ENGINE} ${CORE}/Dependencies/nlohmann)
-target_compile_options(engine_tests PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+target_compile_options(engine_tests PRIVATE ${NAMPLIVI_CXX_OPTIONS})
 # The room level tests play through two of NAM Core's example models, trained amplifiers.
 target_compile_definitions(engine_tests PRIVATE NAMPLIVI_TEST_HOOKS=1 NAMPLIVI_CORE_MODELS="${CORE}/example_models")
 target_link_libraries(engine_tests PRIVATE NampliviEngineTests)
@@ -88,7 +115,7 @@ endif()
 function(namplivi_bench name)
   add_executable(${name} ${ARGN})
   target_include_directories(${name} PRIVATE ${ENGINE})
-  target_compile_options(${name} PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc /UNDEBUG)
+  target_compile_options(${name} PRIVATE ${NAMPLIVI_CXX_OPTIONS} ${NAMPLIVI_KEEP_ASSERTS})
   target_link_libraries(${name} PRIVATE juce::juce_core)
   target_compile_definitions(${name} PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0 JUCE_STANDALONE_APPLICATION=1
     NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS=1)
@@ -96,12 +123,12 @@ endfunction()
 set(BENCHES "${ENGINE_TESTS}/effects")
 namplivi_bench(compressor_tests ${BENCHES}/compressor/compressor_tests.cpp ${BENCHES}/compressor/reference.cpp
   ${BENCHES}/compressor/memory_probe.cpp ${ENGINE}/effects/compressor.cpp)
-target_compile_options(compressor_tests PRIVATE /fp:precise)
+target_compile_options(compressor_tests PRIVATE ${NAMPLIVI_PRECISE_FP})
 namplivi_bench(delay_tests ${BENCHES}/delay/delay_tests.cpp ${BENCHES}/delay/memory_probe.cpp ${ENGINE}/effects/delay.cpp)
 namplivi_bench(ir_tests ${BENCHES}/ir/ir_tests.cpp ${BENCHES}/ir/memory_probe.cpp ${ENGINE}/effects/ir.cpp)
 namplivi_bench(reverb_tests ${BENCHES}/reverb/reverb_tests.cpp ${BENCHES}/reverb/reference.cpp ${BENCHES}/reverb/juce_reference.cpp
   ${BENCHES}/reverb/memory_probe.cpp ${ENGINE}/effects/reverb.cpp)
-target_compile_options(reverb_tests PRIVATE /fp:precise)
+target_compile_options(reverb_tests PRIVATE ${NAMPLIVI_PRECISE_FP})
 target_link_libraries(reverb_tests PRIVATE juce::juce_audio_basics)
 # The tone stack's reference is NAM's own ToneStack, on AudioDSPTools' filters, copied as they are.
 set(TONE_REFERENCE "${BENCHES}/tone/reference")
@@ -123,7 +150,7 @@ endforeach()
 add_executable(loopback_tests ${ENGINE_TESTS}/loopback_tests.cpp ${NAMPLIVI_ENGINE_ALL_SOURCES})
 target_include_directories(loopback_tests PRIVATE ${ENGINE})
 target_include_directories(loopback_tests SYSTEM PRIVATE ${CORE} ${CORE}/Dependencies/nlohmann ${ROOT}/third_party/eigen ${ROOT}/third_party/AudioDSPTools)
-target_compile_options(loopback_tests PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+target_compile_options(loopback_tests PRIVATE ${NAMPLIVI_CXX_OPTIONS})
 target_compile_definitions(loopback_tests PRIVATE $<TARGET_PROPERTY:NampliviEngine,COMPILE_DEFINITIONS> NAMPLIVI_TEST_HOOKS=1)
 target_link_libraries(loopback_tests PRIVATE juce::juce_audio_devices juce::juce_audio_basics juce::juce_events juce::juce_cryptography)
 
@@ -138,14 +165,15 @@ if(NAMPLIVI_PLUGIN)
   # static library the linker would drop them. As an object library they enter each binary whole.
   add_library(NampliviNam OBJECT ${NAM_SRC})
   target_include_directories(NampliviNam SYSTEM PRIVATE ${CORE} ${CORE}/Dependencies/nlohmann ${ROOT}/third_party/eigen)
-  target_compile_options(NampliviNam PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+  target_compile_options(NampliviNam PRIVATE ${NAMPLIVI_CXX_OPTIONS})
   target_compile_definitions(NampliviNam PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS=1)
   # The codes name the plugin in every host session that holds it: they never change.
   juce_add_plugin(NampliviPlugin
     COMPANY_NAME "Namplivi"
     PLUGIN_MANUFACTURER_CODE Nmlv
     PLUGIN_CODE Nplv
-    FORMATS VST3
+    FORMATS ${NAMPLIVI_PLUGIN_FORMATS}
+    BUNDLE_ID com.namplivi.plugin
     PRODUCT_NAME "Namplivi"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
@@ -161,7 +189,7 @@ if(NAMPLIVI_PLUGIN)
   namplivi_catalogue(NampliviPlugin ${PLUGIN}/processor.cpp ${PLUGIN}/editor.cpp ${PLUGIN}/state_package.cpp ${PLUGIN}/link.cpp ${NAMPLIVI_ENGINE_TEXTS})
   target_include_directories(NampliviPlugin PUBLIC ${ENGINE} ${PLUGIN})
   target_include_directories(NampliviPlugin SYSTEM PUBLIC ${CORE} ${CORE}/Dependencies/nlohmann ${ROOT}/third_party/eigen ${ROOT}/third_party/AudioDSPTools)
-  target_compile_options(NampliviPlugin PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+  target_compile_options(NampliviPlugin PRIVATE ${NAMPLIVI_CXX_OPTIONS})
   target_compile_definitions(NampliviPlugin PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_WASAPI=0 JUCE_DIRECTSOUND=0 JUCE_ASIO=0 NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS=1 NAMPLIVI_EMBEDDED=1)
   target_link_libraries(NampliviPlugin PRIVATE juce::juce_audio_utils juce::juce_audio_devices juce::juce_cryptography)
@@ -171,10 +199,12 @@ if(NAMPLIVI_PLUGIN)
     add_library(${NAMPLIVI_COPY} OBJECT ${NAMPLIVI_ENGINE_SOURCES} ${PLUGIN}/test_hooks.cpp)
     target_include_directories(${NAMPLIVI_COPY} PRIVATE $<TARGET_PROPERTY:NampliviPlugin,INCLUDE_DIRECTORIES>)
     target_compile_definitions(${NAMPLIVI_COPY} PRIVATE $<TARGET_PROPERTY:NampliviPlugin,COMPILE_DEFINITIONS>)
-    target_compile_options(${NAMPLIVI_COPY} PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+    target_compile_options(${NAMPLIVI_COPY} PRIVATE ${NAMPLIVI_CXX_OPTIONS})
   endforeach()
   target_compile_definitions(NampliviPluginEngineTests PRIVATE NAMPLIVI_TEST_HOOKS=1)
-  target_link_libraries(NampliviPlugin_VST3 PRIVATE NampliviNam NampliviPluginEngine)
+  foreach(NAMPLIVI_FORMAT ${NAMPLIVI_PLUGIN_FORMATS})
+    target_link_libraries(NampliviPlugin_${NAMPLIVI_FORMAT} PRIVATE NampliviNam NampliviPluginEngine)
+  endforeach()
   # The tests drive the plugin's shared code directly, and load NampliviEngine.dll for reference renders.
   add_executable(plugin_tests ${PLUGIN}/tests/plugin_tests.cpp)
   add_dependencies(plugin_tests NampliviEngine NampliviPlugin_VST3)
@@ -182,7 +212,7 @@ if(NAMPLIVI_PLUGIN)
   target_include_directories(plugin_tests PRIVATE $<TARGET_PROPERTY:NampliviPlugin,INCLUDE_DIRECTORIES>)
   target_compile_definitions(plugin_tests PRIVATE $<TARGET_PROPERTY:NampliviPlugin,COMPILE_DEFINITIONS>
     NAMPLIVI_PLUGIN_BINARY="$<TARGET_FILE:NampliviPlugin_VST3>" NAMPLIVI_REPOSITORY="${ROOT}" NAMPLIVI_TEST_HOOKS=1)
-  target_compile_options(plugin_tests PRIVATE /utf-8 /Zc:__cplusplus /arch:AVX2 /EHsc)
+  target_compile_options(plugin_tests PRIVATE ${NAMPLIVI_CXX_OPTIONS})
   # The bundle again beside NampliviEngine.dll, at a path that does not depend on JUCE's layout:
   # the release assembly and the tests take it there.
   set(NAMPLIVI_BUNDLE "${CMAKE_BINARY_DIR}/Namplivi.vst3")

@@ -36,10 +36,33 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
+#endif
 
 using Json = nlohmann::json;
 namespace {
+// The audio callback's floating-point mode: denormals flushed to zero, rounding to nearest. The
+// previous mode is given back when the callback returns. x64: MXCSR's FTZ and DAZ. ARM64 (Apple
+// silicon): FPCR's FZ, and its rounding mode cleared to nearest.
+#if defined(__x86_64__) || defined(_M_X64)
+using FloatMode = unsigned int;
+inline FloatMode enterAudioFloatMode() noexcept { const auto mxcsr=_mm_getcsr(); _mm_setcsr((mxcsr | 0x8040u) & ~0x6000u); return mxcsr; }
+inline void leaveAudioFloatMode(FloatMode mode) noexcept { _mm_setcsr(mode); }
+#elif defined(__aarch64__)
+// The status register too, whose sticky flags MXCSR holds on x64: the caller's are given back.
+struct FloatMode { uint64_t control,status; };
+inline FloatMode enterAudioFloatMode() noexcept {
+    FloatMode mode; asm volatile("mrs %0, fpcr" : "=r"(mode.control)); asm volatile("mrs %0, fpsr" : "=r"(mode.status));
+    asm volatile("msr fpcr, %0" :: "r"((mode.control | (1ull<<24)) & ~(3ull<<22)));
+    return mode;
+}
+inline void leaveAudioFloatMode(FloatMode mode) noexcept {
+    asm volatile("msr fpcr, %0" :: "r"(mode.control)); asm volatile("msr fpsr, %0" :: "r"(mode.status));
+}
+#else
+#error "Namplivi's engine sets the floating-point mode of x64 and ARM64 processors only."
+#endif
 thread_local char error[4096]{};
 // The last error's sentence, then each value of its variable parts, each ended by a NUL.
 thread_local char reason[4096]{};
@@ -548,7 +571,7 @@ struct Engine : juce::AudioIODeviceCallback {
     // hears; without it, the second channel is the first.
     void process(const float* in, float* out, int frames,float* right=nullptr,bool fold=false,const float* inRight=nullptr) noexcept {
         const auto start=std::chrono::steady_clock::now();
-        const auto mxcsr=_mm_getcsr(); _mm_setcsr((mxcsr | 0x8040u) & ~0x6000u);
+        const auto floatMode=enterAudioFloatMode();
         {
             namplivi::AllocationScope allocations;
             double peakIn=0,peakOut=0;
@@ -573,7 +596,7 @@ struct Engine : juce::AudioIODeviceCallback {
         stats.cpuMax=std::max(stats.cpuMax,stats.cpuLast);
         if(stats.cpuLast>1) ++stats.overloads;
         stats.running=running;stats.muted=muted; telemetry.store(stats);
-        _mm_setcsr(mxcsr);
+        leaveAudioFloatMode(floatMode);
     }
     void audioDeviceIOCallbackWithContext(const float* const* ins,int ni,float* const* outs,int no,int frames,
                                           const juce::AudioIODeviceCallbackContext&) override {
@@ -1135,7 +1158,8 @@ NAMPLIVI_API uint32_t namplivi_features() {
     result|=NAMPLIVI_FEATURE_NOISE_GATE;
     result|=NAMPLIVI_FEATURE_NAM_TONE_STACK;
     result|=NAMPLIVI_FEATURE_NAM_IR|NAMPLIVI_FEATURE_CONVOLUTION;
-#if defined(NAMPLIVI_ASIO) && NAMPLIVI_ASIO
+#if (defined(NAMPLIVI_ASIO) && NAMPLIVI_ASIO) || (defined(NAMPLIVI_COREAUDIO) && NAMPLIVI_COREAUDIO)
+    // ASIO on Windows, Core Audio on macOS: the engine's own devices, listed and opened the same way.
     result|=NAMPLIVI_FEATURE_ASIO;
 #endif
     return result;
@@ -1168,6 +1192,9 @@ NAMPLIVI_API int32_t namplivi_asio_drivers(uint64_t h,char* out,uint32_t cap,uin
         auto e=get(h);auto type=makeType();Json j;
         j["drivers"]=Json::array();
         for(const auto& name:type->getDeviceNames(false)) {
+            // Core Audio may list a device without a name while one comes or goes: no one could
+            // choose it, and it is not a device yet. An ASIO driver always has its name.
+            if(name.isEmpty())continue;
             // The driver this handle plays through is read as it is open: a second instance of it
             // would disturb the first.
             {

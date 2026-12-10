@@ -3,7 +3,8 @@
 #ifdef _WIN32
 #define NAMPLIVI_API extern "C" __declspec(dllexport)
 #else
-#define NAMPLIVI_API extern "C"
+// JUCE builds with hidden symbols: the engine's API is made visible explicitly.
+#define NAMPLIVI_API extern "C" __attribute__((visibility("default")))
 #endif
 // Control calls may block: run off UI/audio. cancel/mute stay concurrent.
 // Handles never repeat. Strong references held outside audio delay destruction

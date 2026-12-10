@@ -285,7 +285,15 @@ void unchangedAt48k(const Json& manifest) {
     std::cout<<"REFERENCE 48k fingerprint="<<hash<<"\n";
     // The render of the same chain and signal without the boundary. It changes with any effect's
     // output on this chain, never with the boundary.
-    check(hash==13999155637938365784ull,"48 kHz render bit-identical to the reference");
+    // Each processor and C library rounds the chain's math its own way: x64 with the Windows CRT
+    // (recorded on Windows), ARM64 with macOS's libm (recorded on the first macOS build, so there
+    // a guard against changes, not a comparison with Windows' render).
+#if defined(__aarch64__)
+    constexpr uint64_t Reference=18037974878236429780ull;
+#else
+    constexpr uint64_t Reference=13999155637938365784ull;
+#endif
+    check(hash==Reference,"48 kHz render bit-identical to the reference");
 }
 }
 void resamplingTests(const Json& manifest) {

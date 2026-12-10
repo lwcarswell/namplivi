@@ -19,9 +19,16 @@
 #include <iostream>
 #include <thread>
 #include <vector>
+#ifdef _WIN32
 #include <windows.h>
 #include <fcntl.h>
 #include <io.h>
+#else
+#include <dlfcn.h>
+#include <unistd.h>
+// The process id, as Windows names its call.
+static unsigned long GetCurrentProcessId() { return static_cast<unsigned long>(getpid()); }
+#endif
 #include <cstdio>
 
 using Json=nlohmann::json;
@@ -123,17 +130,29 @@ struct Plugin {
 
 // NampliviEngine.dll, the application's engine, for reference renders.
 struct EngineDll {
+#ifdef _WIN32
     HMODULE module=nullptr;
+#else
+    void* module=nullptr;
+#endif
     int32_t (*create)(uint64_t*)=nullptr;int32_t (*destroy)(uint64_t)=nullptr;
     int32_t (*offline)(uint64_t,double,uint32_t)=nullptr;int32_t (*cancel)(uint64_t,uint64_t)=nullptr;
     int32_t (*plan)(uint64_t,const char*,uint32_t,uint64_t)=nullptr;int32_t (*mute)(uint64_t,uint32_t)=nullptr;
     int32_t (*stereo)(uint64_t,const float*,float*,float*,uint32_t)=nullptr;
     int32_t (*error)(char*,uint32_t,uint32_t*)=nullptr;
     EngineDll() {
+#ifdef _WIN32
         wchar_t path[MAX_PATH];GetModuleFileNameW(nullptr,path,MAX_PATH);
         const auto dll=std::filesystem::path(path).parent_path()/"NampliviEngine.dll";
         module=LoadLibraryW(dll.c_str());check(module!=nullptr,"NampliviEngine.dll beside the tests");
         auto get=[&](auto& f,const char* name) {f=reinterpret_cast<std::remove_reference_t<decltype(f)>>(GetProcAddress(module,name));check(f!=nullptr,name);};
+#else
+        // macOS: libNampliviEngine.dylib, beside the tests as the DLL is on Windows.
+        const auto folder=juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory();
+        const auto dylib=folder.getChildFile("libNampliviEngine.dylib").getFullPathName();
+        module=dlopen(dylib.toRawUTF8(),RTLD_NOW|RTLD_LOCAL);check(module!=nullptr,"libNampliviEngine.dylib beside the tests");
+        auto get=[&](auto& f,const char* name) {f=reinterpret_cast<std::remove_reference_t<decltype(f)>>(dlsym(module,name));check(f!=nullptr,name);};
+#endif
         get(create,"namplivi_create");get(destroy,"namplivi_destroy");get(offline,"namplivi_offline");get(cancel,"namplivi_cancel");
         get(plan,"namplivi_plan");get(mute,"namplivi_mute");get(stereo,"namplivi_process_stereo");get(error,"namplivi_error");
     }
@@ -810,7 +829,9 @@ void dualMonoDoublesTheLoad() {
 // one line each: "edit"; "render <frames>" then the frames as raw floats, answered by the left
 // channel; "protocol <n>", the version the plugin says it speaks from its next link on; "status", answered by the state line and the errors, one line each; "quit".
 int hostForTests(const char* discovery) {
+#ifdef _WIN32
     _setmode(_fileno(stdin),_O_BINARY);_setmode(_fileno(stdout),_O_BINARY);
+#endif
     Plugin plugin(scratch(("host-"+std::to_string(GetCurrentProcessId())).c_str()));
     plugin.processor.setDiscoveryFile(juce::File(juce::String::fromUTF8(discovery)));
     plugin.processor.setApplication({});
@@ -846,9 +867,14 @@ void theLanguageIsTheApplications() {
     std::cout<<"TEST the plugin takes the application's language from the settings of its data folder, otherwise the system's\n";
     using npl::text::applicationLanguage;
     // The data folder the plugin reads is the application's own default one.
+#ifdef _WIN32
     wchar_t local[MAX_PATH]{};
     check(GetEnvironmentVariableW(L"LOCALAPPDATA",local,MAX_PATH)>0,"Windows names the local application data");
     check(npl::dataFolder()==juce::File(juce::String(local)).getChildFile("Namplivi"),"the data folder is Namplivi in the local application data");
+#else
+    check(npl::dataFolder()==juce::File::getSpecialLocation(juce::File::userHomeDirectory).getChildFile("Library/Application Support/Namplivi"),
+        "the data folder is Namplivi in the user's Application Support");
+#endif
     const auto folder=scratch("language");
     auto settings=[&](const char* text) {folder.getChildFile("settings.txt").replaceWithText(text);};
     check(npl::text::languages()==std::vector<std::string>{"en","de","es","fr","it","ja","pt_BR"},"English and each catalogue of the application");
@@ -867,11 +893,15 @@ void theLanguageIsTheApplications() {
     check(applicationLanguage({},"sv-SE")=="en" && applicationLanguage({},"")=="en","a language without catalogue, or none: English");
     // The application reads the session's display language from Windows itself
     // (platform::system_language): the plugin, through JUCE, must land on the same catalogue.
+#ifdef _WIN32
     wchar_t name[LOCALE_NAME_MAX_LENGTH]{};
     check(LCIDToLocaleName(GetUserDefaultUILanguage(),name,LOCALE_NAME_MAX_LENGTH,0)>0,"Windows names the display language");
     const auto windows=juce::String(name).toStdString(),system=npl::text::systemLanguage();
     std::cout<<"LANGUAGE system "<<system<<", Windows "<<windows<<"\n";
     check(npl::text::choose({system})==npl::text::choose({windows}),"the system's language as the application finds it");
+#else
+    std::cout<<"LANGUAGE system "<<npl::text::systemLanguage()<<"\n";
+#endif
 }
 
 void theTextsFollowTheLanguage() {
@@ -928,14 +958,19 @@ void pluginvalPasses() {
     std::filesystem::path pluginval;
     if(const char* configured=std::getenv("PLUGINVAL"))pluginval=configured;
     else {
+#ifdef _WIN32
         wchar_t found[MAX_PATH];
         if(SearchPathW(nullptr,L"pluginval.exe",nullptr,MAX_PATH,found,nullptr))pluginval=found;
         else if(std::filesystem::exists("C:/Program Files/pluginval/pluginval.exe"))pluginval="C:/Program Files/pluginval/pluginval.exe";
+#else
+        if(std::filesystem::exists("/Applications/pluginval.app/Contents/MacOS/pluginval"))pluginval="/Applications/pluginval.app/Contents/MacOS/pluginval";
+#endif
     }
     if(pluginval.empty() || !std::filesystem::exists(pluginval)) {
         std::cout<<"SKIP pluginval: not found on PATH, at C:/Program Files/pluginval/pluginval.exe, or in PLUGINVAL\n";return;
     }
-    // TARGET_FILE is the binary inside the bundle: <bundle>/Contents/x86_64-win/Namplivi.vst3.
+    // TARGET_FILE is the binary inside the bundle: <bundle>/Contents/x86_64-win/Namplivi.vst3, or
+    // <bundle>/Contents/MacOS/Namplivi on macOS.
     const auto bundle=std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(NAMPLIVI_PLUGIN_BINARY))).parent_path().parent_path().parent_path();
     juce::ChildProcess process;
     juce::StringArray arguments{juce::String(pluginval.wstring().c_str()),"--strictness-level","10","--validate",juce::String(bundle.wstring().c_str())};
