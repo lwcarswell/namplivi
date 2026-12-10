@@ -188,7 +188,7 @@ Tab, from the chain, goes to the row. Left and Right choose the setting. Up and 
 - Repeats low cut and Repeats high cut: remove the lows and the highs from the echoes, a little more at each repeat, as a tape or an analog delay does.
 - Low shelf, Middle band and High shelf: raise or lower the echoes' lows, mids and highs, each with its frequency; the middle band also has its width (Q). At 0 dB a band is off.
 - A NAM model on a delay: Ctrl+M, the same shortcut as for a NAM block, sets a model in the delay's loop. The first echo and every repeat pass through it, as through a tape machine or an analog circuit; the original sound never does, and a bypassed delay plays no model. “Remove the delay's loop model”, in the Block menu, takes it off.
-- Loop model drive and Loop model level: how hard the echoes drive the model, then their level after it. The model is played back at the level of what goes into it, measured when it loads, so the echoes are never louder than your guitar.
+- Loop model drive and Loop model level: how hard the echoes drive the model, then their level after it. The model is played back at the level of what goes into it, followed as it plays, so the echoes are never louder than your guitar.
 - Delay presets of your own: “Save the delay as a preset…”, in the Block menu, keeps the delay's settings, its tempo sync and its loop model under a name; “Load a delay preset…” sets one on the selected delay, in one undo step.
 
 Your presets are files in Documents/Namplivi/Delay presets: delete or share them from there. A preset's model is set again only if its file is found unchanged; otherwise the delay loads without it and says so. With a loop model, the shortest time is one audio block.
