@@ -463,6 +463,7 @@ impl Transport {
             (Request::Toggle, Stopped) => Plan::Open,
             (Request::Toggle, Muted) => Plan::Resume,
             (Request::Toggle, Waiting) if self.cut => Plan::LiftCut,
+            (Request::Toggle, Starting) if self.cut => Plan::LetStartIn,
             (Request::Toggle, Starting | Running | Waiting) => Plan::Stop,
             (Request::Toggle, Stopping) => Plan::Refuse(Say::Busy),
         }
@@ -489,8 +490,11 @@ impl Transport {
                     Work::Resume { let_in: true }
                 };
                 let mut outcome = self.work(State::Starting, work);
-                self.quiet = true;
-                outcome.say = None;
+                // The emergency chord says the sound is back itself; F5 is heard as a start.
+                if request == Request::Restore {
+                    self.quiet = true;
+                    outcome.say = None;
+                }
                 outcome
             }
             Plan::Keep => Outcome::default(),
@@ -1559,6 +1563,41 @@ mod tests {
         assert_eq!(outcome.work, Some(Work::Open { let_in: false }));
         assert_eq!(transport.started(outcome.generation, 0), None);
         assert_eq!(transport.state(), State::Muted);
+    }
+
+    #[test]
+    fn f5_while_the_device_reopens_under_the_emergency_mute_lets_the_sound_in_at_its_end() {
+        let mut transport = Transport::default();
+        started(&mut transport);
+        transport.request(Request::Mute, true);
+        let reopen = transport.configured();
+        assert_eq!(reopen.work, Some(Work::Open { let_in: false }));
+        let f5 = transport.request(Request::Toggle, true);
+        // The device may not be open yet: the work that replaces the reopening opens it.
+        assert_eq!(f5.work, Some(Work::Open { let_in: true }));
+        assert!(f5.generation > reopen.generation);
+        assert_eq!(f5.say, Some(Say::Loading));
+        assert_eq!(transport.state(), State::Starting);
+        assert!(!transport.is_cut());
+        // The reopening's own end is stale; the end of the work F5 asked for lets the sound in.
+        assert_eq!(transport.started(reopen.generation, 0), None);
+        assert_eq!(transport.started(f5.generation, 0), Some(Say::Ready));
+        assert_eq!(transport.state(), State::Running);
+        assert!(!transport.is_cut());
+    }
+
+    #[test]
+    fn f5_while_the_device_reopens_without_the_emergency_mute_stops_the_audio() {
+        let mut transport = Transport::default();
+        started(&mut transport);
+        let reopen = transport.configured();
+        assert_eq!(reopen.work, Some(Work::Open { let_in: true }));
+        let f5 = transport.request(Request::Toggle, true);
+        assert_eq!((f5.work, f5.say), (Some(Work::Stop), None));
+        assert_eq!(transport.state(), State::Stopping);
+        assert_eq!(transport.started(reopen.generation, 0), None);
+        assert_eq!(transport.stopped(f5.generation), Some(Say::Stopped));
+        assert_eq!(transport.state(), State::Stopped);
     }
 
     #[test]
