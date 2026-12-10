@@ -623,6 +623,40 @@ impl MainWindow {
             wake_up_idle();
             KeyFate::Taken
         });
+        // macOS: the menus' function keys (F4, F5…) never reach their items, and F1 has no hook
+        // there. The frame answers them before its focused control, as the hook does on Windows.
+        #[cfg(not(windows))]
+        {
+            let registry = window.registry.clone();
+            frame.on_char_hook(move |event| {
+                let mut taken = false;
+                if let WindowEventData::Keyboard(key) = &event {
+                    let key = &key.event;
+                    let chord = key.get_key_code().and_then(|code| {
+                        chord_of(code, key.control_down(), key.alt_down(), key.shift_down())
+                    });
+                    if let Some(chord) = chord.filter(|c| matches!(c.key, Key::F(_))) {
+                        if chord == help::F1 {
+                            let at = Instant::now();
+                            call_after(Box::new(move || {
+                                crate::with_window(|w| w.help_key(frame_root, at));
+                            }));
+                            taken = true;
+                        } else if let Some(command) = registry.find_chord(chord) {
+                            let id = command.id;
+                            call_after(Box::new(move || {
+                                crate::with_window(|w| w.run(id));
+                            }));
+                            taken = true;
+                        }
+                        if taken {
+                            wake_up_idle();
+                        }
+                    }
+                }
+                event.skip(!taken);
+            });
+        }
         if let Some(name) = absent_driver {
             window.journal(&absent_driver_text(&name));
         }
