@@ -3534,8 +3534,8 @@ msgstr "ディレイプリセット {0} を読み込めません。"
 msgid "No delay preset is saved yet: save one first."
 msgstr "保存されたディレイプリセットはまだありません。先に保存してください。"
 
-msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again."
-msgstr "プリセットのループモデル {0} が見つからないか、変更されています。ディレイはループモデルなしで鳴ります。Ctrl+M で選び直せます。"
+msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. {1} chooses it again."
+msgstr "プリセットのループモデル {0} が見つからないか、変更されています。ディレイはループモデルなしで鳴ります。{1} で選び直せます。"
 
 msgid "hertz"
 msgstr "ヘルツ"

@@ -217,13 +217,15 @@ pub fn none_saved_text() -> String {
 }
 
 /// Said when a preset's loop model is not found again as it was saved: the delay plays without.
-pub fn model_missing_text(file: &str) -> String {
-    // TRANSLATORS: {0} is the file name of a NAM model.
+/// `shortcut` is the model browser's chord, as the system writes it.
+pub fn model_missing_text(file: &str, shortcut: &str) -> String {
+    // TRANSLATORS: {0} is the file name of a NAM model; {1} the shortcut of the model browser,
+    // Ctrl+M on Windows.
     fill(
         &t(
-            "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again.",
+            "The preset's loop model {0} is missing or has changed: the delay plays without one. {1} chooses it again.",
         ),
-        &[file],
+        &[file, shortcut],
     )
 }
 

@@ -3534,8 +3534,8 @@ msgstr "No se puede leer el preajuste de delay {0}."
 msgid "No delay preset is saved yet: save one first."
 msgstr "Aún no hay ningún preajuste de delay guardado: guarde uno primero."
 
-msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again."
-msgstr "Falta el modelo de bucle {0} del preajuste o ha cambiado: el delay suena sin él. Ctrl+M lo elige de nuevo."
+msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. {1} chooses it again."
+msgstr "Falta el modelo de bucle {0} del preajuste o ha cambiado: el delay suena sin él. {1} lo elige de nuevo."
 
 msgid "hertz"
 msgstr "hercios"

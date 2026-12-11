@@ -2053,7 +2053,13 @@ impl MainWindow {
                     LogKind::Error,
                     &format!("delay preset model not found again: {}", saved.path),
                 );
-                failed(delay_preset::model_missing_text(&file));
+                let shortcut = self
+                    .registry
+                    .get(CommandId::LoadModel)
+                    .chord
+                    .map(|c| c.written(self.registry.platform()))
+                    .unwrap_or_default();
+                failed(delay_preset::model_missing_text(&file, &shortcut));
             }
             found
         });

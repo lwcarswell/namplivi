@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: namplivi-core 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 14:01+0100\n"
+"POT-Creation-Date: 2026-12-09 13:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -398,11 +398,6 @@ msgstr ""
 msgid "Compact settings off."
 msgstr ""
 
-msgid "{0} or {1}"
-msgstr ""
-
-msgid "{0} opens the list."
-
 msgid "Loop model removed."
 msgstr ""
 
@@ -443,7 +438,13 @@ msgstr ""
 msgid "No delay preset is saved yet: save one first."
 msgstr ""
 
-msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again."
+msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. {1} chooses it again."
+msgstr ""
+
+msgid "{0} or {1}"
+msgstr ""
+
+msgid "{0} opens the list."
 msgstr ""
 
 msgid "Block {0}, of type {1}."

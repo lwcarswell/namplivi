@@ -3534,8 +3534,8 @@ msgstr "Die Delay-Voreinstellung {0} kann nicht gelesen werden."
 msgid "No delay preset is saved yet: save one first."
 msgstr "Noch keine Delay-Voreinstellung gespeichert: Speichern Sie zuerst eine."
 
-msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. Ctrl+M chooses it again."
-msgstr "Das Loop-Modell {0} der Voreinstellung fehlt oder hat sich geändert: Das Delay spielt ohne. Strg+M wählt es erneut."
+msgid "The preset's loop model {0} is missing or has changed: the delay plays without one. {1} chooses it again."
+msgstr "Das Loop-Modell {0} der Voreinstellung fehlt oder hat sich geändert: Das Delay spielt ohne. {1} wählt es erneut."
 
 msgid "hertz"
 msgstr "Hertz"
