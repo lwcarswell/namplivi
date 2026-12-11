@@ -80,7 +80,7 @@ and records that application as the one the plugin starts.
 
 `bash scripts/build_release_macos.sh` builds the release products into `build/release/`, and
 `bash scripts/sign_macos.sh build/release <output folder>` signs them and packs them into
-`Namplivi.dmg` and `Namplivi-Plugins.pkg`. Without a Developer ID, the script signs ad hoc and
+`Namplivi.dmg`, whose application carries the two plugins. Without a Developer ID, the script signs ad hoc and
 notarises nothing: the products then open only on the Mac that made them.
 
 The tests run as on Windows, with `/` in the paths: `ctest --test-dir build/cmake/Release

@@ -131,10 +131,12 @@ pub enum Announcement {
     ChangesRestored,
     /// The manual could not be written or opened in the browser.
     ManualNotOpened,
+    /// A plugin the application carries could not be installed at start, or its path recorded.
+    PluginsNotInstalled,
 }
 
 impl Announcement {
-    pub const ALL: [Announcement; 61] = {
+    pub const ALL: [Announcement; 62] = {
         use Announcement::*;
         [
             LevelChanged,
@@ -198,6 +200,7 @@ impl Announcement {
             UpdateRefused,
             ChangesRestored,
             ManualNotOpened,
+            PluginsNotInstalled,
         ]
     };
 
@@ -265,7 +268,8 @@ impl Announcement {
             | Help
             | UpdateRefused
             | ChangesRestored
-            | ManualNotOpened => Verbosity::Minimal,
+            | ManualNotOpened
+            | PluginsNotInstalled => Verbosity::Minimal,
         }
     }
 
@@ -317,6 +321,7 @@ impl Announcement {
             Favorite => EventKey::TONE3000_FAVORITE,
             Help | ManualNotOpened => EventKey::HELP,
             UpdateRefused => EventKey::UPDATE,
+            PluginsNotInstalled => EventKey::PLUGINS,
         }
     }
 }
@@ -388,6 +393,8 @@ impl EventKey {
     pub const TONE3000_FAVORITE: EventKey = EventKey("tone3000:favorite");
     /// A tone downloaded from TONE3000.
     pub const TONE3000_DOWNLOAD: EventKey = EventKey("tone3000:download");
+    /// The plugins the application installs at start.
+    pub const PLUGINS: EventKey = EventKey("plugins");
     /// The help F1 says.
     pub const HELP: EventKey = EventKey("help");
     /// What only the journal keeps.
@@ -1395,6 +1402,7 @@ mod tests {
             (61, A::NoImpulseResponse, M),
             (62, A::SoundRestored, M),
             (63, A::ManualNotOpened, M),
+            (64, A::PluginsNotInstalled, M),
         ];
         for (number, announcement, level) in table {
             assert_eq!(

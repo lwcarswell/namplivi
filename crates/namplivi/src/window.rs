@@ -148,6 +148,8 @@ pub struct MainWindow {
     pulse_timer: Timer<Frame>,
     /// Namplivi's own update: the question of the start, and the flow while it runs.
     updates: RefCell<namplivi_core::updates::Updates>,
+    /// The installation of the plugins the application carries, until its outcomes arrive.
+    plugins: RefCell<Option<Receiver<Vec<platform::plugins::Outcome>>>>,
     /// The configuration applied in "Audio configuration…", kept in the settings.
     audio: RefCell<AudioConfiguration>,
     /// The project open: where Ctrl+S writes, and whether there are changes to protect.
@@ -427,6 +429,8 @@ pub struct Startup {
     pub documents: PathBuf,
     /// Where this run looks for Namplivi's own updates; `None`: it looks for none.
     pub updates: Option<Box<dyn namplivi_core::updates::UpdatePort>>,
+    /// Where the outcomes of the plugins' installation arrive; `None`: nothing is installed.
+    pub plugins: Option<Receiver<Vec<platform::plugins::Outcome>>>,
 }
 
 impl MainWindow {
@@ -554,6 +558,7 @@ impl MainWindow {
             held_fronts: RefCell::new(Vec::new()),
             pulse_timer: Timer::new(&frame),
             updates: RefCell::new(namplivi_core::updates::Updates::new(startup.updates)),
+            plugins: RefCell::new(startup.plugins),
             document: RefCell::new(namplivi_core::project::Document::default()),
             transport: RefCell::new(Transport::default()),
             emergency: RefCell::new(emergency),
@@ -2447,6 +2452,53 @@ impl MainWindow {
         }
     }
 
+    /// The outcomes of the plugins' installation, once they arrive: a failure is said, an
+    /// installation goes to the Journal.
+    fn pulse_plugins(&self) {
+        let arrived = match self.plugins.borrow().as_ref().map(Receiver::try_recv) {
+            None | Some(Err(std::sync::mpsc::TryRecvError::Empty)) => return,
+            Some(Ok(outcomes)) => outcomes,
+            Some(Err(std::sync::mpsc::TryRecvError::Disconnected)) => {
+                app_log::write(
+                    LogKind::Error,
+                    "plugins: their installation ended without an outcome",
+                );
+                Vec::new()
+            }
+        };
+        *self.plugins.borrow_mut() = None;
+        use platform::plugins::Outcome;
+        for outcome in arrived {
+            match outcome {
+                Outcome::Installed(format) => self.journal(&fill(
+                    // TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never translated.
+                    &t("{0} plugin installed for your audio applications."),
+                    &[format.name()],
+                )),
+                Outcome::Updated(format) => self.journal(&fill(
+                    // TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never translated.
+                    &t("{0} plugin updated to this version of Namplivi."),
+                    &[format.name()],
+                )),
+                Outcome::Failed(format, reason) => self.announce(
+                    Announcement::PluginsNotInstalled,
+                    &fill(
+                        // TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never
+                        // translated; {1} is the reason the system gave, as it gave it.
+                        &t("The {0} plugin could not be installed: {1}"),
+                        &[format.name(), reason.as_str()],
+                    ),
+                    Priority::Urgent,
+                ),
+                Outcome::PathNotRecorded => self.announce(
+                    Announcement::PluginsNotInstalled,
+                    &t("The plugin may not find Namplivi: its location could not be recorded."),
+                    Priority::Urgent,
+                ),
+            }
+        }
+    }
+
     /// Help > About: a read-only text the reading keys work in, closed by Escape.
     fn show_about(&self) {
         let body = about::about_text(platform::current());
@@ -2608,6 +2660,7 @@ impl MainWindow {
         self.pulse_channel();
         self.pulse_meter(self.now());
         self.pulse_updates();
+        self.pulse_plugins();
         // Read after the meter, which may announce: an announcement published later than the
         // `now` this pulse hands over with would be younger than zero, which the policy's
         // subtractions do not survive.

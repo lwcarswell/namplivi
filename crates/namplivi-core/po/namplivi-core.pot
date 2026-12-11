@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: namplivi-core 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 02:04+0100\n"
+"POT-Creation-Date: 2026-12-11 14:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2675,6 +2675,22 @@ msgid "Windows did not open the browser."
 msgstr ""
 
 msgid "The manual did not open: {0}"
+msgstr ""
+
+#. TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never translated.
+msgid "{0} plugin installed for your audio applications."
+msgstr ""
+
+#. TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never translated.
+msgid "{0} plugin updated to this version of Namplivi."
+msgstr ""
+
+#. TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never
+#. translated; {1} is the reason the system gave, as it gave it.
+msgid "The {0} plugin could not be installed: {1}"
+msgstr ""
+
+msgid "The plugin may not find Namplivi: its location could not be recorded."
 msgstr ""
 
 msgid "&About text"

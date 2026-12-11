@@ -209,6 +209,7 @@ fn main() {
                 session_name(command_line_channel(&args)),
             ),
             updates: update_port(&args, folder.as_deref()),
+            plugins: platform::plugins::install_carried_plugins(),
         });
         // The chord's own thread only posts the command to this one, which runs it and speaks.
         window.register_system_chords(|id| {

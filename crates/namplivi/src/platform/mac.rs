@@ -598,3 +598,159 @@ impl Drop for SystemChords {
         }
     }
 }
+
+/// The copy and the exchange of the plugins the application installs (`super::plugins`).
+pub struct BundleFiles;
+
+impl super::plugins::BundleCopy for BundleFiles {
+    /// `ditto`, which keeps a bundle's symbolic links, permissions and the extended attributes
+    /// its signature covers; `--noqtn` leaves out the quarantine attribute, which a bundle copied
+    /// from a downloaded disk image carries.
+    fn copy(&self, from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+        let output = std::process::Command::new("/usr/bin/ditto")
+            .arg("--noqtn")
+            .arg(from)
+            .arg(to)
+            .output()?;
+        if output.status.success() {
+            return Ok(());
+        }
+        let said = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        Err(std::io::Error::other(if said.is_empty() {
+            format!("ditto: {}", output.status)
+        } else {
+            said
+        }))
+    }
+
+    /// `renamex_np` with `RENAME_SWAP`: both names stay taken throughout.
+    fn exchange(&self, a: &std::path::Path, b: &std::path::Path) -> std::io::Result<()> {
+        use std::os::unix::ffi::OsStrExt;
+        unsafe extern "C" {
+            fn renamex_np(from: *const c_char, to: *const c_char, flags: u32) -> i32;
+        }
+        const RENAME_SWAP: u32 = 0x2;
+        let path = |path: &std::path::Path| {
+            CString::new(path.as_os_str().as_bytes())
+                .map_err(|_| std::io::Error::other("a path holds a NUL"))
+        };
+        let (a, b) = (path(a)?, path(b)?);
+        // SAFETY: two NUL-terminated paths, read by the call alone.
+        if unsafe { renamex_np(a.as_ptr(), b.as_ptr(), RENAME_SWAP) } == 0 {
+            Ok(())
+        } else {
+            Err(std::io::Error::last_os_error())
+        }
+    }
+}
+
+/// Ends the user's AudioComponentRegistrar, which starts again on the next demand and reads the
+/// Components folder afresh: without it, hosts list a new Audio Unit only at the next session.
+/// None running is no failure.
+pub fn restart_audio_component_registrar() {
+    let _ = std::process::Command::new("/usr/bin/killall")
+        .args(["-9", "AudioComponentRegistrar"])
+        .output();
+}
+
+#[link(name = "CoreFoundation", kind = "framework")]
+unsafe extern "C" {
+    fn CFStringCreateWithBytes(
+        allocator: *const c_void,
+        bytes: *const u8,
+        length: isize,
+        encoding: u32,
+        external: u8,
+    ) -> *const c_void;
+    fn CFGetTypeID(object: *const c_void) -> usize;
+    fn CFStringGetTypeID() -> usize;
+    fn CFPreferencesCopyAppValue(key: *const c_void, application: *const c_void) -> *const c_void;
+    fn CFPreferencesSetAppValue(
+        key: *const c_void,
+        value: *const c_void,
+        application: *const c_void,
+    );
+    fn CFPreferencesAppSynchronize(application: *const c_void) -> u8;
+}
+
+/// The preference domain and key where the plugin looks for the application first.
+const PREFERENCES: &str = "com.namplivi.app";
+const APPLICATION_PATH: &str = "ApplicationPath";
+
+/// A CFString of `text`, owned by the caller; null on failure.
+fn new_cf_string(text: &str) -> *const c_void {
+    // SAFETY: `text`'s bytes, valid UTF-8, copied by the call.
+    unsafe {
+        CFStringCreateWithBytes(
+            std::ptr::null(),
+            text.as_ptr(),
+            text.len() as isize,
+            UTF8,
+            0,
+        )
+    }
+}
+
+/// Whether `path` lies on a read-only volume, as a mounted disk image does. Only the file
+/// system's refusal counts: a folder the user may not write, on a writable disk, is not one.
+pub fn on_read_only_volume(path: &std::path::Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    unsafe extern "C" {
+        fn access(path: *const c_char, mode: i32) -> i32;
+    }
+    const W_OK: i32 = 2;
+    const EROFS: i32 = 30;
+    let Ok(path) = CString::new(path.as_os_str().as_bytes()) else {
+        return false;
+    };
+    // SAFETY: a NUL-terminated path, which access only reads.
+    if unsafe { access(path.as_ptr(), W_OK) } == 0 {
+        return false;
+    }
+    std::io::Error::last_os_error().raw_os_error() == Some(EROFS)
+}
+
+/// The application path recorded for the plugin, if a string is recorded.
+pub fn recorded_application_path() -> Option<String> {
+    let key = new_cf_string(APPLICATION_PATH);
+    let domain = new_cf_string(PREFERENCES);
+    // SAFETY: two CFStrings this function owns; the value is copied, checked to be a CFString
+    // before it is read, and released.
+    unsafe {
+        let value = if key.is_null() || domain.is_null() {
+            std::ptr::null()
+        } else {
+            CFPreferencesCopyAppValue(key, domain)
+        };
+        let read = (!value.is_null() && CFGetTypeID(value) == CFStringGetTypeID())
+            .then(|| cf_string(value))
+            .flatten();
+        for object in [value, key, domain] {
+            if !object.is_null() {
+                CFRelease(object);
+            }
+        }
+        read
+    }
+}
+
+/// Records `path` as the application's, where the plugin looks for it first, as
+/// `scripts/install_plugin_dev.sh` does: whether it reached the preferences on disk.
+pub fn record_application_path(path: &str) -> bool {
+    let key = new_cf_string(APPLICATION_PATH);
+    let domain = new_cf_string(PREFERENCES);
+    let value = new_cf_string(path);
+    // SAFETY: three CFStrings this function owns, released after the calls that copy them.
+    unsafe {
+        let recorded = !key.is_null() && !domain.is_null() && !value.is_null() && {
+            CFPreferencesSetAppValue(key, value, domain);
+            CFPreferencesAppSynchronize(domain) != 0
+        };
+        for object in [value, key, domain] {
+            if !object.is_null() {
+                CFRelease(object);
+            }
+        }
+        recorded
+    }
+}

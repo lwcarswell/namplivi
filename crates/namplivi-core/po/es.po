@@ -2644,6 +2644,22 @@ msgstr "Windows no abrió el navegador."
 msgid "The manual did not open: {0}"
 msgstr "El manual no se abrió: {0}"
 
+#. TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never translated.
+msgid "{0} plugin installed for your audio applications."
+msgstr "Plugin {0} instalado para sus aplicaciones de audio."
+
+#. TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never translated.
+msgid "{0} plugin updated to this version of Namplivi."
+msgstr "Plugin {0} actualizado a esta versión de Namplivi."
+
+#. TRANSLATORS: {0} is the plugin's format, VST3 or Audio Unit, never
+#. translated; {1} is the reason the system gave, as it gave it.
+msgid "The {0} plugin could not be installed: {1}"
+msgstr "No se pudo instalar el plugin {0}: {1}"
+
+msgid "The plugin may not find Namplivi: its location could not be recorded."
+msgstr "Puede que el plugin no encuentre Namplivi: no se pudo guardar su ubicación."
+
 msgid "&About text"
 msgstr "&Texto de Acerca de"
 

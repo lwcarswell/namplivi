@@ -8,6 +8,7 @@ pub use mac::{
     SystemChords, activate, bring_to_front, device_arrivals, double_click_time, focus_within,
     in_menu_mode, register_system_chords, show_refusal, wait_for_process_end,
 };
+pub mod plugins;
 mod updates;
 pub use updates::update_port;
 
