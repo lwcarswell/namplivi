@@ -143,9 +143,11 @@ namplivi_bench(tone_tests ${BENCHES}/tone/tone_tests.cpp ${ENGINE}/effects/tone_
   ${TONE_REFERENCE}/AudioDSPTools/dsp/dsp.cpp)
 # The parameter mailbox under concurrent readers, and the gain smoother at the rate bounds.
 namplivi_bench(parameter_concurrency_tests ${ENGINE_TESTS}/parameter_concurrency_tests.cpp)
+# The tuner: its pitch estimate, its note lock, its tone and its analysis thread.
+namplivi_bench(tuner_tests ${ENGINE_TESTS}/tuner_tests.cpp)
 
 # The engine's pass: `ctest --test-dir build/cmake/<config>` runs engine_tests and the benches.
-set(ENGINE_BENCHES compressor_tests delay_tests ir_tests reverb_tests tone_tests parameter_concurrency_tests)
+set(ENGINE_BENCHES compressor_tests delay_tests ir_tests reverb_tests tone_tests parameter_concurrency_tests tuner_tests)
 enable_testing()
 foreach(test engine_tests ${ENGINE_BENCHES})
   add_test(NAME ${test} COMMAND ${test})

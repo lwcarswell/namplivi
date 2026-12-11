@@ -22,6 +22,7 @@
 #include "asio_device.h"
 #include "wasapi_output.h"
 #include "rt/seqlock.h"
+#include "tuner.h"
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <juce_cryptography/juce_cryptography.h>
 #include <NAM/get_dsp.h>
@@ -464,6 +465,9 @@ struct Engine : juce::AudioIODeviceCallback {
     // namplivi_device_state reads `separate` under this lock, which control takes to set or reset it.
     std::mutex separateMutex;
     std::array<float,namplivi::MaximumDeviceFrames> separateLeft{},separateRight{};
+    // The tuner, and per device frame the output's gain and the tuner's tone.
+    namplivi::tuner::Tuner tuner;
+    std::array<float,namplivi::MaximumDeviceFrames> gainTrace{},toneBuffer{};
     // Raised by the emergency mute: the separate output drops what its endpoint queued.
     namplivi::OutputWake outputWake;
 #if defined(NAMPLIVI_TEST_HOOKS) && NAMPLIVI_TEST_HOOKS
@@ -511,6 +515,7 @@ struct Engine : juce::AudioIODeviceCallback {
         require(std::isfinite(r) && r>=8000 && r<=192000 && b>=32 && b<=256,npl::tr("Sample rate or block size out of range."));
         require(configurationRevision!=UINT64_MAX,npl::tr("Configuration revisions exhausted."));
         boundary.prepare(r,static_cast<uint32_t>(b));
+        tuner.prepare(r);
         ++configurationRevision;planFrames=0;meterFramesExhausted=false;
         deviceRate=r; block=b; effective=actual; cursor=0; fade=0; outputGain=0;suspended=true; input.fill(0);inputRight.fill(0);output.fill(0);outputRight.fill(0);
         const auto faults=stats.faults, overloads=stats.overloads, rtAllocations=stats.rtAllocations;
@@ -569,10 +574,27 @@ struct Engine : juce::AudioIODeviceCallback {
         for(int i=0;i<frames;++i) {
             if(muted.load(std::memory_order_relaxed)) outputGain=0;
             else outputGain=std::clamp(outputGain+(suspended.load(std::memory_order_relaxed) ? -1.0 : 1.0)/(deviceRate*.005),0.0,1.0);
+            gainTrace[i]=static_cast<float>(outputGain);
             const float y=static_cast<float>(boundaryLeft[i])*static_cast<float>(outputGain);
             const float r=static_cast<float>(boundaryRight[i])*static_cast<float>(outputGain);
             out[i]=fold ? (y+r)*.5f : y;if(right)right[i]=r;
             peakOut=std::max({peakOut,std::abs(double(y)),std::abs(double(r))});
+        }
+    }
+    // The tuner's tone over the chain's output, or over the dry input in place of the chain, with
+    // the output's gain: the emergency mute and the ramps hold it as they hold the chain.
+    void applyTuner(const float* in,float* out,float* right,int frames,double& peakOut) noexcept {
+        if(frames<=0 || frames>namplivi::MaximumDeviceFrames)return;
+        tuner.render(in,toneBuffer.data(),frames);
+        const bool bypass=tuner.bypassing();
+        for(int i=0;i<frames;++i) {
+            const float g=gainTrace[i],tone=toneBuffer[i]*g;
+            float dry=in ? in[i] : 0.f;
+            if(!std::isfinite(dry))dry=0;
+            const float left=bypass ? dry*g+tone : out[i]+tone;
+            out[i]=left;
+            if(right)right[i]=bypass ? left : right[i]+tone;
+            peakOut=std::max({peakOut,std::abs(double(left)),right ? std::abs(double(right[i])) : 0.0});
         }
     }
     // The engine's own mute, latched by a fault: the output is cut at once, and a separate output
@@ -599,6 +621,7 @@ struct Engine : juce::AudioIODeviceCallback {
                 const float sample=inputSample(in,i,peakIn),second=inRight ? inputSample(inRight,i,peakIn) : sample;
                 if(muted.load(std::memory_order_relaxed)) outputGain=0;
                 else outputGain=std::clamp(outputGain+(suspended.load(std::memory_order_relaxed) ? -1.0 : 1.0)/(deviceRate*.005),0.0,1.0);
+                if(i<namplivi::MaximumDeviceFrames)gainTrace[i]=static_cast<float>(outputGain);
                 const float y=output[cursor]*static_cast<float>(outputGain);
                 const float r=outputRight[cursor]*static_cast<float>(outputGain);
                 out[i]=fold ? (y+r)*.5f : y;if(right)right[i]=r;
@@ -606,6 +629,7 @@ struct Engine : juce::AudioIODeviceCallback {
                 input[cursor]=sample;inputRight[cursor]=second;
                 if(++cursor==block) { cursor=0;renderBlock(); }
             }
+            if(tuner.on())applyTuner(in,out,right,frames,peakOut);
             stats.inputPeak=peakIn;stats.outputPeak=peakOut;
             if(namplivi::allocations || namplivi::deallocations) { stats.rtAllocations+=namplivi::allocations+namplivi::deallocations; latchMute(); }
         }
@@ -1176,6 +1200,7 @@ NAMPLIVI_API uint32_t namplivi_features() {
     result|=NAMPLIVI_FEATURE_NOISE_GATE;
     result|=NAMPLIVI_FEATURE_NAM_TONE_STACK;
     result|=NAMPLIVI_FEATURE_NAM_IR|NAMPLIVI_FEATURE_CONVOLUTION;
+    result|=NAMPLIVI_FEATURE_TUNER;
 #if defined(NAMPLIVI_ASIO) && NAMPLIVI_ASIO
     result|=NAMPLIVI_FEATURE_ASIO;
 #elif defined(NAMPLIVI_COREAUDIO) && NAMPLIVI_COREAUDIO
@@ -1319,6 +1344,20 @@ NAMPLIVI_API int32_t namplivi_cancel(uint64_t h,uint64_t revision) { return guar
     if(e->wanted.exchange(revision)!=revision)e->meter.cancelCurrent(namplivi::MeterReason::StructureChanged); }); }
 NAMPLIVI_API int32_t namplivi_mute(uint64_t h,uint32_t value) { return guard([&] { require(value<=1,npl::tr("Invalid mute state."));auto e=get(h);e->suspended=value!=0;e->muted=value!=0;
     if(value)e->outputWake.raise(); }); }
+NAMPLIVI_API int32_t namplivi_tuner(uint64_t h,const NampliviTunerSettings* in,uint32_t size) { return guard([&] {
+    require(in && size==sizeof(NampliviTunerSettings) && in->size==size,npl::tr("Incompatible tuner settings size."));
+    require(in->enabled<=1 && in->bypassChain<=1 && in->wave<=3,npl::tr("Invalid tuner settings."));
+    auto e=get(h);
+    namplivi::tuner::Settings s;
+    s.bypassChain=in->bypassChain!=0;s.wave=static_cast<namplivi::tuner::Wave>(in->wave);
+    s.referenceHz=in->referenceHz;s.thresholdCents=in->thresholdCents;s.hysteresisMs=in->hysteresisMs;
+    s.toneDb=in->toneDb;s.baseDb=in->baseDb;s.octaveOneDb=in->octaveOneDb;s.octaveTwoDb=in->octaveTwoDb;
+    e->tuner.configure(s);e->tuner.enable(in->enabled!=0); }); }
+NAMPLIVI_API int32_t namplivi_tuner_poll(uint64_t h,NampliviTunerReading* out,uint32_t size) { return guard([&] {
+    require(out && size==sizeof(NampliviTunerReading),npl::tr("Incompatible tuner settings size."));
+    auto e=get(h);const auto r=e->tuner.read();
+    NampliviTunerReading value{};value.size=sizeof(value);value.locked=r.locked;value.note=r.note;value.locks=r.locks;
+    value.cents=r.cents;value.frequency=r.frequency;*out=value; }); }
 NAMPLIVI_API int32_t namplivi_suspend(uint64_t h,uint32_t value) { return guard([&] { require(value<=1,npl::tr("Invalid suspension state."));auto e=get(h);e->suspended=value!=0; }); }
 NAMPLIVI_API int32_t namplivi_stop(uint64_t h) { return guard([&] { auto e=get(h);
     e->meter.cancelCurrent(namplivi::MeterReason::Stopped); // Before control can wait for an in-flight loader.

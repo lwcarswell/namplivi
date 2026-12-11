@@ -237,6 +237,8 @@ impl Session {
             | CommandId::Exit
             | CommandId::AudioSettings
             | CommandId::AudioToggle
+            | CommandId::Tuner
+            | CommandId::TunerSettings
             | CommandId::EmergencyMute
             | CommandId::AudioStatus
             | CommandId::Language(_)

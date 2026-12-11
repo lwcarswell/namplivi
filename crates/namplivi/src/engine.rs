@@ -86,6 +86,37 @@ impl Telemetry {
     }
 }
 
+/// `NampliviTunerSettings`, field for field.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct TunerSettings {
+    size: u32,
+    enabled: u32,
+    bypass_chain: u32,
+    wave: u32,
+    reference_hz: f64,
+    threshold_cents: f64,
+    hysteresis_ms: f64,
+    tone_db: f64,
+    base_db: f64,
+    octave_one_db: f64,
+    octave_two_db: f64,
+}
+
+/// `NampliviTunerReading`, field for field: the note last locked, a MIDI number, and the input's
+/// distance from it; `locks` counts the locks.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TunerReading {
+    pub size: u32,
+    pub locked: u32,
+    pub note: i32,
+    pub reserved: i32,
+    pub locks: u64,
+    pub cents: f64,
+    pub frequency: f64,
+}
+
 /// `NampliviRateInfo`, field for field: the device's rate, the chain's, and the resampling boundary
 /// between them. Latencies are measured by the engine, in device samples.
 #[repr(C)]
@@ -298,6 +329,8 @@ api! {
     plan = "namplivi_plan": unsafe extern "C" fn(u64, *const u8, u32, u64) -> i32,
     parameters = "namplivi_parameters": unsafe extern "C" fn(u64, *const u8, u32, u64) -> i32,
     mute = "namplivi_mute": unsafe extern "C" fn(u64, u32) -> i32,
+    tuner = "namplivi_tuner": unsafe extern "C" fn(u64, *const TunerSettings, u32) -> i32,
+    tuner_poll = "namplivi_tuner_poll": unsafe extern "C" fn(u64, *mut TunerReading, u32) -> i32,
     suspend = "namplivi_suspend": unsafe extern "C" fn(u64, u32) -> i32,
     poll = "namplivi_poll": unsafe extern "C" fn(u64, *mut Telemetry, u32) -> i32,
     rate_info = "namplivi_rate_info": unsafe extern "C" fn(u64, *mut RateInfo, u32) -> i32,
@@ -565,6 +598,41 @@ impl Engine {
             return Ok(false);
         }
         self.let_in().map(|()| true)
+    }
+
+    /// The tuner on or off, with `settings`; on, it forgets the last note.
+    pub fn set_tuner(
+        &self,
+        on: bool,
+        settings: &namplivi_core::tuner::TunerSettings,
+    ) -> Result<(), String> {
+        let value = TunerSettings {
+            size: size_of::<TunerSettings>() as u32,
+            enabled: u32::from(on),
+            bypass_chain: u32::from(settings.bypass_chain),
+            wave: settings.wave.index(),
+            reference_hz: settings.reference_hz,
+            threshold_cents: settings.threshold_cents,
+            hysteresis_ms: settings.hysteresis_ms,
+            tone_db: settings.tone_db,
+            base_db: settings.base_db,
+            octave_one_db: settings.octave_one_db,
+            octave_two_db: settings.octave_two_db,
+        };
+        // SAFETY: `value` is the `NampliviTunerSettings` layout, of the size passed.
+        self.api.check(unsafe {
+            (self.api.tuner)(self.handle, &value, size_of::<TunerSettings>() as u32)
+        })
+    }
+
+    /// What the tuner heard last.
+    pub fn tuner_reading(&self) -> Result<TunerReading, String> {
+        let mut reading = TunerReading::default();
+        // SAFETY: `reading` is the `NampliviTunerReading` layout, of the size passed.
+        self.api.check(unsafe {
+            (self.api.tuner_poll)(self.handle, &mut reading, size_of::<TunerReading>() as u32)
+        })?;
+        Ok(reading)
     }
 
     /// Cuts the output at once, with no fade.
@@ -1538,6 +1606,60 @@ mod tests {
             let path = crate::engine_dll::built_engine_dll()?;
             Engine::load_speaking(&path, version).map(drop)
         }
+    }
+
+    /// The tuner through the engine: on, it locks the note played and is heard, the dry input in
+    /// place of the empty chain, or alone over the chain; off, the chain alone again.
+    #[test]
+    fn the_tuner_locks_the_note_played_and_is_heard_over_or_in_place_of_the_chain() {
+        use namplivi_core::tuner::TunerSettings;
+        let engine = engine!();
+        engine.offline(RATE, BLOCK).unwrap();
+        engine.let_in().unwrap();
+        // A2 with two harmonics, played at the device's pace for the analysis thread.
+        let play = |seconds: f64| -> Vec<f32> {
+            let frames = (RATE * seconds) as usize;
+            let mut heard = Vec::with_capacity(frames);
+            for chunk in 0..frames / 1024 {
+                let input: Vec<f32> = (0..1024)
+                    .map(|i| {
+                        let t = (chunk * 1024 + i) as f64 / RATE;
+                        let w = 2.0 * std::f64::consts::PI * 110.0 * t;
+                        (0.2 * (w.sin() + 0.5 * (2.0 * w).sin())) as f32
+                    })
+                    .collect();
+                heard.extend(engine.process(&input).unwrap());
+                std::thread::sleep(std::time::Duration::from_micros(21_333));
+            }
+            heard
+        };
+        let peak = |x: &[f32]| x.iter().fold(0f32, |m, v| m.max(v.abs()));
+        let settings = TunerSettings {
+            bypass_chain: true,
+            ..TunerSettings::default()
+        };
+        assert!(peak(&play(0.2)) < 1e-6, "the empty chain is silent");
+        engine.set_tuner(true, &settings).unwrap();
+        let heard = play(1.0);
+        let reading = engine.tuner_reading().unwrap();
+        assert_eq!((reading.locked, reading.note), (1, 45), "{reading:?}");
+        assert!(reading.cents.abs() < 3.0, "{reading:?}");
+        assert!(
+            peak(&heard[heard.len() / 2..]) > 0.2,
+            "the dry input and the tone heard"
+        );
+        // Over the chain, the default: the empty chain is silent, the tone alone is heard.
+        let over = TunerSettings::default();
+        engine.set_tuner(true, &over).unwrap();
+        let heard = play(0.6);
+        let tone = peak(&heard[heard.len() / 2..]);
+        assert!(tone > 0.05 && tone <= 1.0, "the tone alone: {tone}");
+        engine.set_tuner(false, &settings).unwrap();
+        let heard = play(0.3);
+        assert!(
+            peak(&heard[heard.len() / 2..]) < 1e-3,
+            "off: the empty chain again"
+        );
     }
 
     #[test]

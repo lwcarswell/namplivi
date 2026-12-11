@@ -53,6 +53,7 @@ use namplivi_core::text::{
     LanguageInfo, command_help, command_label, fill, language_name, languages, menu_title, plain,
     submenu_title,
 };
+use namplivi_core::tuner::TunerSettings;
 use wxdragon::prelude::*;
 use wxdragon::timer::Timer;
 
@@ -180,6 +181,9 @@ pub struct MainWindow {
     system_chords: RefCell<Option<platform::SystemChords>>,
     /// Runs the chords of the commands outside the menu bar, the tabs', from any control.
     key_watch: RefCell<Option<platform::KeyWatch>>,
+    /// The tuner is on, and the count of its locks last seen: a new one is a note to say.
+    tuner_on: Cell<bool>,
+    tuner_locks: Cell<u64>,
     /// The presses of F1, to tell a second press from a first.
     help_presses: RefCell<HelpPresses>,
     help_button: Button,
@@ -574,6 +578,8 @@ impl MainWindow {
             documents: startup.documents,
             system_chords: RefCell::new(None),
             key_watch: RefCell::new(None),
+            tuner_on: Cell::new(false),
+            tuner_locks: Cell::new(0),
             help_presses: RefCell::new(HelpPresses::default()),
             help_button,
             meter: RefCell::new(None),
@@ -937,6 +943,8 @@ impl MainWindow {
             }
             CommandId::AudioSettings => self.ask_for_devices(),
             CommandId::AudioToggle => self.audio_toggle(),
+            CommandId::Tuner => self.toggle_tuner(),
+            CommandId::TunerSettings => self.ask_tuner_settings(),
             CommandId::LoadModel => self.choose_model(),
             CommandId::ImpulseResponse => self.choose_impulse_response(),
             CommandId::RemoveImpulseResponse => self.remove_impulse_response(),
@@ -1082,6 +1090,74 @@ impl MainWindow {
         if self.emergency.borrow_mut().lift() {
             app_log::write(LogKind::Event, "emergency lifted by F5");
             self.mute_instances(false);
+        }
+    }
+
+    /// Ctrl+T: the tuner on or off, with the settings kept. On, the sound starts if it was
+    /// stopped: the tuner hears the input only while the device runs.
+    fn toggle_tuner(&self) {
+        let Some(engine) = self.engine.borrow().clone() else {
+            app_log::write(LogKind::Error, "tuner: no engine loaded");
+            return;
+        };
+        let on = !self.tuner_on.get();
+        let settings = TunerSettings::read(&self.settings.borrow());
+        if let Err(error) = engine.set_tuner(on, &settings) {
+            app_log::write(LogKind::Error, &format!("tuner: {error}"));
+            return;
+        }
+        self.tuner_on.set(on);
+        self.tuner_locks.set(0);
+        app_log::write(LogKind::Event, if on { "tuner on" } else { "tuner off" });
+        self.announce(
+            Announcement::Tuner,
+            &namplivi_core::tuner::switched_text(on, &settings),
+            Priority::Urgent,
+        );
+        if on && self.transport.borrow().state() == State::Stopped {
+            self.audio_toggle();
+        }
+    }
+
+    /// "Tuner settings…": kept in the settings file, and given to the tuner at once when it is on.
+    fn ask_tuner_settings(&self) {
+        let current = TunerSettings::read(&self.settings.borrow());
+        let Some(chosen) = self.modal(|| crate::tuner_dialog::ask(&self.frame, &current)) else {
+            return;
+        };
+        chosen.write(&mut self.settings.borrow_mut());
+        if let Err(error) = self.save_settings() {
+            self.settings_not_saved(&error);
+        }
+        if self.tuner_on.get()
+            && let Some(engine) = self.engine.borrow().clone()
+            && let Err(error) = engine.set_tuner(true, &chosen)
+        {
+            app_log::write(LogKind::Error, &format!("tuner: {error}"));
+        }
+    }
+
+    /// Says the note the tuner just locked, when its speech is on.
+    fn pulse_tuner(&self) {
+        if !self.tuner_on.get() {
+            return;
+        }
+        let Some(engine) = self.engine.borrow().clone() else {
+            return;
+        };
+        let Ok(reading) = engine.tuner_reading() else {
+            return;
+        };
+        if reading.locked == 0 || reading.locks == self.tuner_locks.get() {
+            return;
+        }
+        self.tuner_locks.set(reading.locks);
+        if TunerSettings::read(&self.settings.borrow()).speech {
+            self.announce(
+                Announcement::TunerNote,
+                &namplivi_core::tuner::note_name(reading.note),
+                Priority::Urgent,
+            );
         }
     }
 
@@ -2661,6 +2737,7 @@ impl MainWindow {
         self.pulse_meter(self.now());
         self.pulse_updates();
         self.pulse_plugins();
+        self.pulse_tuner();
         // Read after the meter, which may announce: an announcement published later than the
         // `now` this pulse hands over with would be younger than zero, which the policy's
         // subtractions do not survive.

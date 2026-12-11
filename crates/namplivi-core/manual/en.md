@@ -244,6 +244,19 @@ The settings of a lane:
 
 The section's setting, “Compensate latency differences”, checked at the start, delays the fastest lanes so that all of them stay in time.
 
+## The tuner
+
+Ctrl+T turns the tuner on or off; the audio starts if it was stopped. The tuner listens to the input and plays a tone at the nearest note, over the chain: its first octave grows louder as you come in tune, and its second is heard whole once the note is in tune. It says nothing by default.
+
+Audio > Tuner settings… keeps, for the next starts:
+
+- Say the notes: each note the tuner takes is said;
+- Bypass the chain while tuning: you hear your guitar dry under the tone;
+- the tone's waveform: square, sawtooth, sine or triangle;
+- the reference pitch of A4, 440 Hz at the start;
+- the in-tune threshold, in cents, and the note hold, in milliseconds;
+- the volumes of the tone, 6 dB down at the start, of the base note and of its two octaves.
+
 ## Saving and opening a chain
 
 Ctrl+S saves the chain; the first time, Namplivi asks where. Ctrl+Shift+S saves it to another file. Ctrl+O opens a saved chain. Ctrl+N empties the chain. Chain files have the `.namplivi` extension and go by default to `Documents\Namplivi\Projects`.

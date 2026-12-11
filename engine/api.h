@@ -12,7 +12,7 @@
 // Error text is valid UTF-8, bounded to 4095 bytes at a complete code point.
 // needed includes NUL; null/0 queries size; undersized output stays untouched.
 enum { NAMPLIVI_OK=0, NAMPLIVI_ERROR=1, NAMPLIVI_BUFFER=2, NAMPLIVI_CANCELLED=3, NAMPLIVI_BUSY=4 };
-enum { NAMPLIVI_FEATURE_PARALLEL=2u, NAMPLIVI_FEATURE_NAM_TONE_STACK=4u, NAMPLIVI_FEATURE_NAM_IR=8u, NAMPLIVI_FEATURE_NAM_OUTPUT=16u, NAMPLIVI_FEATURE_NAM_METER=32u, NAMPLIVI_FEATURE_DELAY=64u, NAMPLIVI_FEATURE_REVERB=128u, NAMPLIVI_FEATURE_COMPRESSOR=256u, NAMPLIVI_FEATURE_ASIO=512u, NAMPLIVI_FEATURE_NOISE_GATE=1024u, NAMPLIVI_FEATURE_PEDAL_COMPRESSOR=2048u, NAMPLIVI_FEATURE_CONVOLUTION=4096u, NAMPLIVI_FEATURE_COREAUDIO=8192u };
+enum { NAMPLIVI_FEATURE_PARALLEL=2u, NAMPLIVI_FEATURE_NAM_TONE_STACK=4u, NAMPLIVI_FEATURE_NAM_IR=8u, NAMPLIVI_FEATURE_NAM_OUTPUT=16u, NAMPLIVI_FEATURE_NAM_METER=32u, NAMPLIVI_FEATURE_DELAY=64u, NAMPLIVI_FEATURE_REVERB=128u, NAMPLIVI_FEATURE_COMPRESSOR=256u, NAMPLIVI_FEATURE_ASIO=512u, NAMPLIVI_FEATURE_NOISE_GATE=1024u, NAMPLIVI_FEATURE_PEDAL_COMPRESSOR=2048u, NAMPLIVI_FEATURE_CONVOLUTION=4096u, NAMPLIVI_FEATURE_COREAUDIO=8192u, NAMPLIVI_FEATURE_TUNER=16384u };
 struct NampliviTelemetry {
     uint32_t size, abi;
     uint64_t callbacks, renderedBlocks, appliedRevision, faults, overloads, rtAllocations;
@@ -33,6 +33,21 @@ struct NampliviRateInfo {
     uint32_t size, abi;
     double deviceRate, chainRate;
     uint32_t boundaryActive, boundaryLatency, totalLatency, reserved;
+};
+// Additive ABI-1 extension: the tuner (tuner.h). On, it hears the device's input and adds its
+// tone to the output, the chain's or, with bypassChain, the dry input's; wave is 0 square,
+// 1 sawtooth, 2 sine, 3 triangle. Levels in dB; values out of range are brought within it.
+struct NampliviTunerSettings {
+    uint32_t size, enabled, bypassChain, wave;
+    double referenceHz, thresholdCents, hysteresisMs, toneDb, baseDb, octaveOneDb, octaveTwoDb;
+};
+// The note last locked (a MIDI number) and the input's distance from it; locks counts the locks,
+// so that a reader sees a new lock of the same note.
+struct NampliviTunerReading {
+    uint32_t size, locked;
+    int32_t note, reserved;
+    uint64_t locks;
+    double cents, frequency;
 };
 NAMPLIVI_API int32_t namplivi_rate_info(uint64_t handle, NampliviRateInfo* out, uint32_t size);
 NAMPLIVI_API uint32_t namplivi_abi_version();
@@ -90,6 +105,8 @@ NAMPLIVI_API int32_t namplivi_nam_meter_cancel(uint64_t handle, uint64_t request
 // JSON <=16384 bytes including NUL. Terminal result survives stop, until next start.
 NAMPLIVI_API int32_t namplivi_nam_meter_poll(uint64_t handle, char* out, uint32_t capacity, uint32_t* needed);
 NAMPLIVI_API int32_t namplivi_mute(uint64_t handle, uint32_t muted);
+NAMPLIVI_API int32_t namplivi_tuner(uint64_t handle, const NampliviTunerSettings* settings, uint32_t size);
+NAMPLIVI_API int32_t namplivi_tuner_poll(uint64_t handle, NampliviTunerReading* out, uint32_t size);
 NAMPLIVI_API int32_t namplivi_suspend(uint64_t handle, uint32_t suspended);
 NAMPLIVI_API int32_t namplivi_poll(uint64_t handle, NampliviTelemetry* out, uint32_t size);
 NAMPLIVI_API int32_t namplivi_process(uint64_t handle, const float* input, float* output, uint32_t frames);

@@ -244,6 +244,19 @@ Les réglages d'une voie :
 
 Le réglage de la section, « Compenser les différences de latence », coché au départ, retarde les voies les plus rapides pour que toutes restent en temps.
 
+## L'accordeur
+
+Ctrl+T active ou désactive l'accordeur ; l'audio démarre s'il était arrêté. L'accordeur écoute l'entrée et joue un son à la note la plus proche, par-dessus la chaîne : sa première octave monte à mesure que vous vous accordez, et la deuxième est entendue en entier une fois la note juste. Par défaut, il ne dit rien.
+
+Audio > Réglages de l'accordeur… garde, pour les démarrages suivants :
+
+- Dire les notes : chaque note prise par l'accordeur est dite ;
+- Contourner la chaîne pendant l'accord : vous entendez votre guitare sans effet sous le son ;
+- la forme d'onde du son : carré, dent de scie, sinus ou triangle ;
+- la hauteur de référence du A4, 440 Hz au départ ;
+- le seuil de justesse, en cents, et le maintien de la note, en millisecondes ;
+- les volumes du son, 6 dB plus bas au départ, de la note de base et de ses deux octaves.
+
 ## Enregistrer et ouvrir une chaîne
 
 Ctrl+S enregistre la chaîne ; la première fois, Namplivi demande où. Ctrl+Maj+S l'enregistre dans un autre fichier. Ctrl+O ouvre une chaîne enregistrée. Ctrl+N vide la chaîne. Les fichiers de chaîne portent l'extension `.namplivi` et vont par défaut dans `Documents\Namplivi\Projects`.

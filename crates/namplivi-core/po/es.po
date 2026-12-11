@@ -3493,3 +3493,114 @@ msgstr "Carpeta de caché inaccesible: {0}"
 
 msgid "Cannot write to the cache: {0}"
 msgstr "No se puede escribir en la caché: {0}"
+
+msgid "&Tuner on or off"
+msgstr "Activar o desactivar el a&finador"
+
+msgid "T&uner settings…"
+msgstr "Ajustes del afinado&r…"
+
+msgid "Turn the tuner on or off. On, it plays a tone at the nearest note over the chain, its octaves growing louder as you come in tune; the tuner's settings can bypass the chain instead. Audio starts if it was stopped."
+msgstr "Activa o desactiva el afinador. Activado, toca un tono en la nota más cercana sobre la cadena, cuyas octavas suben de volumen a medida que se afina; los ajustes del afinador pueden omitir la cadena en su lugar. El audio se inicia si estaba detenido."
+
+msgid "Choose whether the tuner says the notes, whether it bypasses the chain, its reference pitch, its sensitivity and its tone."
+msgstr "Elegir si el afinador dice las notas, si omite la cadena, su tono de referencia, su sensibilidad y su sonido."
+
+msgid "Square"
+msgstr "Cuadrada"
+
+msgid "Sawtooth"
+msgstr "Diente de sierra"
+
+msgid "Sine"
+msgstr "Senoidal"
+
+msgid "Triangle"
+msgstr "Triangular"
+
+msgid "Tuner on, chain bypassed."
+msgstr "Afinador activado, cadena omitida."
+
+msgid "Tuner on."
+msgstr "Afinador activado."
+
+msgid "Tuner off."
+msgstr "Afinador desactivado."
+
+msgid "{0} sharp"
+msgstr "{0} sostenido"
+
+msgid "Tuner settings"
+msgstr "Ajustes del afinador"
+
+msgid "The tuner's settings. OK keeps them and applies them at once, even while the tuner plays; Cancel changes nothing."
+msgstr "Los ajustes del afinador. Aceptar los guarda y los aplica en el acto, incluso mientras el afinador suena; Cancelar no cambia nada."
+
+msgid "From {0} to {1}."
+msgstr "De {0} a {1}."
+
+msgid "&Say the notes"
+msgstr "&Decir las notas"
+
+msgid "&Bypass the chain while tuning"
+msgstr "&Omitir la cadena al afinar"
+
+msgid "Tone &waveform"
+msgstr "&Forma de onda del tono"
+
+msgid "&Reference pitch of A4, in hertz"
+msgstr "Tono de &referencia de A4, en hercios"
+
+msgid "The frequency of A4 the notes are counted from. {0}"
+msgstr "La frecuencia de A4 desde la que se cuentan las notas. {0}"
+
+msgid "In-tune thr&eshold, in cents"
+msgstr "&Umbral de afinación, en cents"
+
+msgid "How close the note must be to count as in tune: there the tone two octaves up is heard whole, the one an octave up from eight times as far. {0}"
+msgstr "Lo cerca que debe estar la nota para contar como afinada: allí el tono dos octavas arriba se oye entero, el de una octava arriba desde ocho veces más lejos. {0}"
+
+msgid "Note &hold, in milliseconds"
+msgstr "&Mantener la nota, en milisegundos"
+
+msgid "How long a new note must hold before the tuner takes it. {0}"
+msgstr "Cuánto tiempo debe mantenerse una nota nueva antes de que el afinador la tome. {0}"
+
+msgid "&Tone volume, in decibels"
+msgstr "&Volumen del tono, en decibelios"
+
+msgid "The level of the whole tone. {0}"
+msgstr "El nivel de todo el tono. {0}"
+
+msgid "Base &note volume, in decibels"
+msgstr "Volumen de la nota &base, en decibelios"
+
+msgid "The level of the tone at the note itself. {0}"
+msgstr "El nivel del tono en la propia nota. {0}"
+
+msgid "&First octave volume, in decibels"
+msgstr "Volumen de la &primera octava, en decibelios"
+
+msgid "The level of the octave above, which grows as the note comes closer. {0}"
+msgstr "El nivel de la octava superior, que sube a medida que la nota se acerca. {0}"
+
+msgid "Second octave vo&lume, in decibels"
+msgstr "Volumen de la se&gunda octava, en decibelios"
+
+msgid "The level of two octaves above, heard once the note is nearly in tune. {0}"
+msgstr "El nivel de dos octavas por encima, que se oye cuando la nota está casi afinada. {0}"
+
+msgid "Each note the tuner takes is said. Off, the tuner is heard only."
+msgstr "Se dice cada nota que toma el afinador. Desactivado, el afinador solo se oye."
+
+msgid "While the tuner is on, you hear your guitar dry under the tone instead of the chain."
+msgstr "Mientras el afinador está activado, oye su guitarra sin efectos bajo el tono en lugar de la cadena."
+
+msgid "The waveform of the tuner's tone: Up and Down choose it."
+msgstr "La forma de onda del tono del afinador: Arriba y Abajo la eligen."
+
+msgid "Incompatible tuner settings size."
+msgstr "Tamaño de los ajustes del afinador incompatible."
+
+msgid "Invalid tuner settings."
+msgstr "Ajustes del afinador no válidos."

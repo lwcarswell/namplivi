@@ -3493,3 +3493,114 @@ msgstr "Cache-Ordner nicht zugänglich: {0}"
 
 msgid "Cannot write to the cache: {0}"
 msgstr "Schreiben in den Cache nicht möglich: {0}"
+
+msgid "&Tuner on or off"
+msgstr "S&timmgerät ein oder aus"
+
+msgid "T&uner settings…"
+msgstr "Stimmgerät-&Einstellungen…"
+
+msgid "Turn the tuner on or off. On, it plays a tone at the nearest note over the chain, its octaves growing louder as you come in tune; the tuner's settings can bypass the chain instead. Audio starts if it was stopped."
+msgstr "Schaltet das Stimmgerät ein oder aus. Eingeschaltet spielt es über der Kette einen Ton auf der nächstgelegenen Note, dessen Oktaven lauter werden, je näher Sie der Stimmung kommen; in den Stimmgerät-Einstellungen lässt sich die Kette stattdessen auf Bypass setzen. Das Audio startet, falls es gestoppt war."
+
+msgid "Choose whether the tuner says the notes, whether it bypasses the chain, its reference pitch, its sensitivity and its tone."
+msgstr "Wählen, ob das Stimmgerät die Noten ansagt, ob es die Kette umgeht, seine Referenztonhöhe, seine Empfindlichkeit und seinen Ton."
+
+msgid "Square"
+msgstr "Rechteck"
+
+msgid "Sawtooth"
+msgstr "Sägezahn"
+
+msgid "Sine"
+msgstr "Sinus"
+
+msgid "Triangle"
+msgstr "Dreieck"
+
+msgid "Tuner on, chain bypassed."
+msgstr "Stimmgerät ein, Kette im Bypass."
+
+msgid "Tuner on."
+msgstr "Stimmgerät ein."
+
+msgid "Tuner off."
+msgstr "Stimmgerät aus."
+
+msgid "{0} sharp"
+msgstr "{0}is"
+
+msgid "Tuner settings"
+msgstr "Stimmgerät-Einstellungen"
+
+msgid "The tuner's settings. OK keeps them and applies them at once, even while the tuner plays; Cancel changes nothing."
+msgstr "Die Einstellungen des Stimmgeräts. OK übernimmt sie und wendet sie sofort an, auch während das Stimmgerät spielt; Abbrechen ändert nichts."
+
+msgid "From {0} to {1}."
+msgstr "Von {0} bis {1}."
+
+msgid "&Say the notes"
+msgstr "Noten an&sagen"
+
+msgid "&Bypass the chain while tuning"
+msgstr "Kette beim Stimmen im &Bypass"
+
+msgid "Tone &waveform"
+msgstr "&Wellenform des Tons"
+
+msgid "&Reference pitch of A4, in hertz"
+msgstr "&Referenztonhöhe von A4, in Hertz"
+
+msgid "The frequency of A4 the notes are counted from. {0}"
+msgstr "Die Frequenz von A4, von der aus die Noten gezählt werden. {0}"
+
+msgid "In-tune thr&eshold, in cents"
+msgstr "&Toleranz für „gestimmt“, in Cent"
+
+msgid "How close the note must be to count as in tune: there the tone two octaves up is heard whole, the one an octave up from eight times as far. {0}"
+msgstr "Wie nah die Note sein muss, um als gestimmt zu gelten: Dort ist der Ton zwei Oktaven höher voll zu hören, der eine Oktave höher schon ab der achtfachen Entfernung. {0}"
+
+msgid "Note &hold, in milliseconds"
+msgstr "&Haltezeit der Note, in Millisekunden"
+
+msgid "How long a new note must hold before the tuner takes it. {0}"
+msgstr "Wie lange eine neue Note halten muss, bevor das Stimmgerät sie übernimmt. {0}"
+
+msgid "&Tone volume, in decibels"
+msgstr "&Lautstärke des Tons, in Dezibel"
+
+msgid "The level of the whole tone. {0}"
+msgstr "Der Pegel des gesamten Tons. {0}"
+
+msgid "Base &note volume, in decibels"
+msgstr "Lautstärke des &Grundtons, in Dezibel"
+
+msgid "The level of the tone at the note itself. {0}"
+msgstr "Der Pegel des Tons auf der Note selbst. {0}"
+
+msgid "&First octave volume, in decibels"
+msgstr "Lautstärke der &ersten Oktave, in Dezibel"
+
+msgid "The level of the octave above, which grows as the note comes closer. {0}"
+msgstr "Der Pegel der Oktave darüber, der steigt, je näher die Note kommt. {0}"
+
+msgid "Second octave vo&lume, in decibels"
+msgstr "Lautstärke der &zweiten Oktave, in Dezibel"
+
+msgid "The level of two octaves above, heard once the note is nearly in tune. {0}"
+msgstr "Der Pegel zwei Oktaven darüber, hörbar, sobald die Note fast gestimmt ist. {0}"
+
+msgid "Each note the tuner takes is said. Off, the tuner is heard only."
+msgstr "Jede Note, die das Stimmgerät übernimmt, wird angesagt. Aus: Das Stimmgerät ist nur zu hören."
+
+msgid "While the tuner is on, you hear your guitar dry under the tone instead of the chain."
+msgstr "Während das Stimmgerät eingeschaltet ist, hören Sie Ihre Gitarre trocken unter dem Ton statt der Kette."
+
+msgid "The waveform of the tuner's tone: Up and Down choose it."
+msgstr "Die Wellenform des Stimmgerät-Tons: Nach-oben und Nach-unten wählen sie."
+
+msgid "Incompatible tuner settings size."
+msgstr "Größe der Stimmgerät-Einstellungen inkompatibel."
+
+msgid "Invalid tuner settings."
+msgstr "Ungültige Stimmgerät-Einstellungen."

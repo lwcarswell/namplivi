@@ -3493,3 +3493,114 @@ msgstr "キャッシュフォルダーにアクセスできません：{0}"
 
 msgid "Cannot write to the cache: {0}"
 msgstr "キャッシュに書き込めません：{0}"
+
+msgid "&Tuner on or off"
+msgstr "チューナーのオン/オフ(&T)"
+
+msgid "T&uner settings…"
+msgstr "チューナーの設定(&U)…"
+
+msgid "Turn the tuner on or off. On, it plays a tone at the nearest note over the chain, its octaves growing louder as you come in tune; the tuner's settings can bypass the chain instead. Audio starts if it was stopped."
+msgstr "チューナーのオン/オフを切り替えます。オンにすると、チェーンの上に最も近い音に合わせた音を鳴らし、チューニングが合うにつれてオクターブ上の音が大きくなります。チューナーの設定で、代わりにチェーンをバイパスすることもできます。オーディオが停止していた場合は開始します。"
+
+msgid "Choose whether the tuner says the notes, whether it bypasses the chain, its reference pitch, its sensitivity and its tone."
+msgstr "チューナーが音名を読み上げるか、チェーンをバイパスするか、基準ピッチ、感度、音を選択します。"
+
+msgid "Square"
+msgstr "矩形波"
+
+msgid "Sawtooth"
+msgstr "のこぎり波"
+
+msgid "Sine"
+msgstr "正弦波"
+
+msgid "Triangle"
+msgstr "三角波"
+
+msgid "Tuner on, chain bypassed."
+msgstr "チューナー オン、チェーンをバイパス。"
+
+msgid "Tuner on."
+msgstr "チューナー オン。"
+
+msgid "Tuner off."
+msgstr "チューナー オフ。"
+
+msgid "{0} sharp"
+msgstr "{0}シャープ"
+
+msgid "Tuner settings"
+msgstr "チューナーの設定"
+
+msgid "The tuner's settings. OK keeps them and applies them at once, even while the tuner plays; Cancel changes nothing."
+msgstr "チューナーの設定です。OK で保存し、チューナーの再生中でもすぐに適用します。キャンセルでは何も変更しません。"
+
+msgid "From {0} to {1}."
+msgstr "{0}～{1}。"
+
+msgid "&Say the notes"
+msgstr "音名を読み上げる(&S)"
+
+msgid "&Bypass the chain while tuning"
+msgstr "チューニング中はチェーンをバイパスする(&B)"
+
+msgid "Tone &waveform"
+msgstr "音の波形(&W)"
+
+msgid "&Reference pitch of A4, in hertz"
+msgstr "A4 の基準ピッチ、ヘルツ(&R)"
+
+msgid "The frequency of A4 the notes are counted from. {0}"
+msgstr "音名の基準となる A4 の周波数です。{0}"
+
+msgid "In-tune thr&eshold, in cents"
+msgstr "合っているとみなす範囲、セント(&E)"
+
+msgid "How close the note must be to count as in tune: there the tone two octaves up is heard whole, the one an octave up from eight times as far. {0}"
+msgstr "合っているとみなす近さです。この範囲内では 2 オクターブ上の音が完全に聞こえ、1 オクターブ上の音はその 8 倍の範囲から聞こえ始めます。{0}"
+
+msgid "Note &hold, in milliseconds"
+msgstr "音の保持時間、ミリ秒(&H)"
+
+msgid "How long a new note must hold before the tuner takes it. {0}"
+msgstr "新しい音をチューナーが採用するまでに保持が必要な時間です。{0}"
+
+msgid "&Tone volume, in decibels"
+msgstr "音量、デシベル(&T)"
+
+msgid "The level of the whole tone. {0}"
+msgstr "音全体のレベルです。{0}"
+
+msgid "Base &note volume, in decibels"
+msgstr "基音の音量、デシベル(&N)"
+
+msgid "The level of the tone at the note itself. {0}"
+msgstr "その音自体のレベルです。{0}"
+
+msgid "&First octave volume, in decibels"
+msgstr "1 オクターブ上の音量、デシベル(&F)"
+
+msgid "The level of the octave above, which grows as the note comes closer. {0}"
+msgstr "1 オクターブ上の音のレベルです。音が近づくにつれて大きくなります。{0}"
+
+msgid "Second octave vo&lume, in decibels"
+msgstr "2 オクターブ上の音量、デシベル(&L)"
+
+msgid "The level of two octaves above, heard once the note is nearly in tune. {0}"
+msgstr "2 オクターブ上の音のレベルです。音がほぼ合うと聞こえます。{0}"
+
+msgid "Each note the tuner takes is said. Off, the tuner is heard only."
+msgstr "チューナーが採用した音名を読み上げます。オフのときは音だけで知らせます。"
+
+msgid "While the tuner is on, you hear your guitar dry under the tone instead of the chain."
+msgstr "チューナーがオンの間、チェーンの代わりに、音の下でギターの原音が聞こえます。"
+
+msgid "The waveform of the tuner's tone: Up and Down choose it."
+msgstr "チューナーの音の波形です。上方向キーと下方向キーで選びます。"
+
+msgid "Incompatible tuner settings size."
+msgstr "チューナー設定のサイズに互換性がありません。"
+
+msgid "Invalid tuner settings."
+msgstr "チューナーの設定が無効です。"

@@ -38,4 +38,5 @@ pub mod state_package;
 pub mod tabs;
 pub mod text;
 pub mod tone3000;
+pub mod tuner;
 pub mod updates;

@@ -133,10 +133,14 @@ pub enum Announcement {
     ManualNotOpened,
     /// A plugin the application carries could not be installed at start, or its path recorded.
     PluginsNotInstalled,
+    /// The tuner switched on or off, the answer to its command.
+    Tuner,
+    /// The note the tuner locked, when its speech is on.
+    TunerNote,
 }
 
 impl Announcement {
-    pub const ALL: [Announcement; 62] = {
+    pub const ALL: [Announcement; 64] = {
         use Announcement::*;
         [
             LevelChanged,
@@ -201,6 +205,8 @@ impl Announcement {
             ChangesRestored,
             ManualNotOpened,
             PluginsNotInstalled,
+            Tuner,
+            TunerNote,
         ]
     };
 
@@ -269,7 +275,9 @@ impl Announcement {
             | UpdateRefused
             | ChangesRestored
             | ManualNotOpened
-            | PluginsNotInstalled => Verbosity::Minimal,
+            | PluginsNotInstalled
+            | Tuner
+            | TunerNote => Verbosity::Minimal,
         }
     }
 
@@ -322,6 +330,8 @@ impl Announcement {
             Help | ManualNotOpened => EventKey::HELP,
             UpdateRefused => EventKey::UPDATE,
             PluginsNotInstalled => EventKey::PLUGINS,
+            Tuner => EventKey::TUNER,
+            TunerNote => EventKey::TUNER_NOTE,
         }
     }
 }
@@ -358,6 +368,10 @@ impl EventKey {
     pub const LANGUAGE: EventKey = EventKey("language");
     /// A setting switched, or not saved.
     pub const SETTINGS: EventKey = EventKey("settings");
+    /// The tuner switched on or off.
+    pub const TUNER: EventKey = EventKey("tuner");
+    /// The note the tuner locked: only the latest is said.
+    pub const TUNER_NOTE: EventKey = EventKey("tuner:note");
     /// Why a model, an impulse response or a measurement cannot be chosen now.
     pub const AUDIO_SELECT: EventKey = EventKey("audio:select");
     /// A model given to a block.
@@ -1403,6 +1417,8 @@ mod tests {
             (62, A::SoundRestored, M),
             (63, A::ManualNotOpened, M),
             (64, A::PluginsNotInstalled, M),
+            (65, A::Tuner, M),
+            (66, A::TunerNote, M),
         ];
         for (number, announcement, level) in table {
             assert_eq!(

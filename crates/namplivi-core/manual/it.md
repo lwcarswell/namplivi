@@ -244,6 +244,19 @@ Le impostazioni di un percorso:
 
 L'impostazione della sezione, «Compensa le differenze di latenza», selezionata all'inizio, ritarda i percorsi più veloci perché tutti restino a tempo.
 
+## L'accordatore
+
+Ctrl+T attiva o disattiva l'accordatore; l'audio parte se era fermo. L'accordatore ascolta l'ingresso e suona un tono sulla nota più vicina, sopra la catena: la sua prima ottava cresce man mano che ti avvicini all'intonazione, e la seconda si sente piena quando la nota è intonata. Per impostazione predefinita non pronuncia nulla.
+
+Audio > Impostazioni dell'accordatore… conserva, per gli avvii successivi:
+
+- Pronuncia le note: ogni nota presa dall'accordatore viene pronunciata;
+- Bypass della catena durante l'accordatura: senti la chitarra senza effetti sotto il tono;
+- la forma d'onda del tono: quadra, dente di sega, sinusoide o triangolare;
+- il riferimento di A4, 440 Hz all'inizio;
+- la soglia di intonazione, in cent, e la tenuta della nota, in millisecondi;
+- i volumi del tono, 6 dB più basso all'inizio, della nota di base e delle sue due ottave.
+
 ## Salvare e aprire una catena
 
 Ctrl+S salva la catena; la prima volta, Namplivi chiede dove. Ctrl+Maiusc+S la salva in un altro file. Ctrl+O apre una catena salvata. Ctrl+N svuota la catena. I file di catena hanno l'estensione `.namplivi` e vanno per impostazione predefinita in `Documents\Namplivi\Projects`.

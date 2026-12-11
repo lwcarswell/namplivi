@@ -244,6 +244,19 @@ Los ajustes de una vía:
 
 El ajuste de la sección, «Compensar las diferencias de latencia», marcado al principio, retrasa las vías más rápidas para que todas sigan a tiempo.
 
+## El afinador
+
+Ctrl+T activa o desactiva el afinador; el audio se inicia si estaba detenido. El afinador escucha la entrada y toca un tono en la nota más cercana, sobre la cadena: su primera octava sube a medida que se afina, y la segunda se oye entera cuando la nota está afinada. De forma predeterminada no dice nada.
+
+Audio > Ajustes del afinador… guarda, para los siguientes inicios:
+
+- Decir las notas: se dice cada nota que toma el afinador;
+- Omitir la cadena al afinar: oye su guitarra sin efectos bajo el tono;
+- la forma de onda del tono: cuadrada, diente de sierra, senoidal o triangular;
+- el tono de referencia de A4, 440 Hz al principio;
+- el umbral de afinación, en cents, y el tiempo para mantener la nota, en milisegundos;
+- los volúmenes del tono, 6 dB más bajo al principio, de la nota base y de sus dos octavas.
+
 ## Guardar y abrir una cadena
 
 Ctrl+S guarda la cadena; la primera vez, Namplivi pregunta dónde. Ctrl+Mayús+S la guarda en otro archivo. Ctrl+O abre una cadena guardada. Ctrl+N vacía la cadena. Los archivos de cadena llevan la extensión `.namplivi` y van por defecto a `Documents\Namplivi\Projects`.

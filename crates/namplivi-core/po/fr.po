@@ -3492,3 +3492,114 @@ msgstr "Dossier de cache inaccessible : {0}"
 
 msgid "Cannot write to the cache: {0}"
 msgstr "Écriture impossible dans le cache : {0}"
+
+msgid "&Tuner on or off"
+msgstr "Activer ou désactiver l’&accordeur"
+
+msgid "T&uner settings…"
+msgstr "&Réglages de l’accordeur…"
+
+msgid "Turn the tuner on or off. On, it plays a tone at the nearest note over the chain, its octaves growing louder as you come in tune; the tuner's settings can bypass the chain instead. Audio starts if it was stopped."
+msgstr "Active ou désactive l’accordeur. Activé, il joue un son à la note la plus proche par-dessus la chaîne, dont les octaves montent à mesure que vous vous accordez ; les réglages de l’accordeur peuvent plutôt contourner la chaîne. L’audio démarre s’il était arrêté."
+
+msgid "Choose whether the tuner says the notes, whether it bypasses the chain, its reference pitch, its sensitivity and its tone."
+msgstr "Choisir si l’accordeur dit les notes, s’il contourne la chaîne, sa hauteur de référence, sa sensibilité et son son."
+
+msgid "Square"
+msgstr "Carré"
+
+msgid "Sawtooth"
+msgstr "Dent de scie"
+
+msgid "Sine"
+msgstr "Sinus"
+
+msgid "Triangle"
+msgstr "Triangle"
+
+msgid "Tuner on, chain bypassed."
+msgstr "Accordeur activé, chaîne contournée."
+
+msgid "Tuner on."
+msgstr "Accordeur activé."
+
+msgid "Tuner off."
+msgstr "Accordeur désactivé."
+
+msgid "{0} sharp"
+msgstr "{0} dièse"
+
+msgid "Tuner settings"
+msgstr "Réglages de l’accordeur"
+
+msgid "The tuner's settings. OK keeps them and applies them at once, even while the tuner plays; Cancel changes nothing."
+msgstr "Les réglages de l’accordeur. Valider les garde et les applique aussitôt, même pendant que l’accordeur joue ; Annuler ne change rien."
+
+msgid "From {0} to {1}."
+msgstr "De {0} à {1}."
+
+msgid "&Say the notes"
+msgstr "&Dire les notes"
+
+msgid "&Bypass the chain while tuning"
+msgstr "&Contourner la chaîne pendant l’accord"
+
+msgid "Tone &waveform"
+msgstr "&Forme d’onde du son"
+
+msgid "&Reference pitch of A4, in hertz"
+msgstr "Hauteur de &référence du A4, en hertz"
+
+msgid "The frequency of A4 the notes are counted from. {0}"
+msgstr "La fréquence du A4 à partir de laquelle les notes sont comptées. {0}"
+
+msgid "In-tune thr&eshold, in cents"
+msgstr "&Seuil de justesse, en cents"
+
+msgid "How close the note must be to count as in tune: there the tone two octaves up is heard whole, the one an octave up from eight times as far. {0}"
+msgstr "À quelle distance la note doit être pour compter comme juste : le son deux octaves au-dessus y est entendu en entier, celui une octave au-dessus dès huit fois plus loin. {0}"
+
+msgid "Note &hold, in milliseconds"
+msgstr "&Maintien de la note, en millisecondes"
+
+msgid "How long a new note must hold before the tuner takes it. {0}"
+msgstr "Combien de temps une nouvelle note doit tenir avant que l’accordeur la prenne. {0}"
+
+msgid "&Tone volume, in decibels"
+msgstr "Volume du so&n, en décibels"
+
+msgid "The level of the whole tone. {0}"
+msgstr "Le niveau du son entier. {0}"
+
+msgid "Base &note volume, in decibels"
+msgstr "Volume de la note de &base, en décibels"
+
+msgid "The level of the tone at the note itself. {0}"
+msgstr "Le niveau du son à la note elle-même. {0}"
+
+msgid "&First octave volume, in decibels"
+msgstr "Volume de la &première octave, en décibels"
+
+msgid "The level of the octave above, which grows as the note comes closer. {0}"
+msgstr "Le niveau de l’octave au-dessus, qui monte à mesure que la note se rapproche. {0}"
+
+msgid "Second octave vo&lume, in decibels"
+msgstr "Volume de la deu&xième octave, en décibels"
+
+msgid "The level of two octaves above, heard once the note is nearly in tune. {0}"
+msgstr "Le niveau de deux octaves au-dessus, entendu une fois la note presque juste. {0}"
+
+msgid "Each note the tuner takes is said. Off, the tuner is heard only."
+msgstr "Chaque note prise par l’accordeur est dite. Désactivé, l’accordeur est seulement entendu."
+
+msgid "While the tuner is on, you hear your guitar dry under the tone instead of the chain."
+msgstr "Pendant que l’accordeur est activé, vous entendez votre guitare sans effet sous le son au lieu de la chaîne."
+
+msgid "The waveform of the tuner's tone: Up and Down choose it."
+msgstr "La forme d’onde du son de l’accordeur : Haut et Bas la choisissent."
+
+msgid "Incompatible tuner settings size."
+msgstr "Taille des réglages de l’accordeur incompatible."
+
+msgid "Invalid tuner settings."
+msgstr "Réglages de l’accordeur invalides."

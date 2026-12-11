@@ -70,6 +70,11 @@ pub enum CommandId {
     AudioSettings,
     /// F5: start, resume or stop the sound, as its state asks (`audio::Transport`).
     AudioToggle,
+    /// Ctrl+T: the tuner on or off (`tuner`). On, it is heard in place of the chain unless
+    /// its settings keep the chain; the sound starts if it was stopped.
+    Tuner,
+    /// "Tuner settings…": the tuner's speech, its tone and its detection, in a dialog.
+    TunerSettings,
     /// Ctrl+M, Control-M on a Mac: the model browser, for the selected block.
     LoadModel,
     /// Ctrl+R: choose the selected block's impulse response, checked before it is set; it
@@ -520,6 +525,10 @@ impl Registry {
                 .chord("Ctrl+Shift+Home")
                 .mac("Ctrl+Shift+Home", &["Ctrl+Shift+Down"]),
             Command::new(C::AudioToggle, Menu::Audio, Everywhere).chord("F5"),
+            Command::new(C::Tuner, Menu::Audio, Everywhere)
+                .chord("Ctrl+T")
+                .after_separator(),
+            Command::new(C::TunerSettings, Menu::Audio, Everywhere),
             // One chord, the same: the system's answers wherever the focus is; the window's, which
             // the menu and the palette show, answers when the system's could not be registered.
             // Shift-Command-Space calls Siri.
@@ -988,6 +997,9 @@ mod tests {
                 vec![
                     "AudioToggle F5",
                     "—",
+                    "Tuner Ctrl+T",
+                    "TunerSettings",
+                    "—",
                     "EmergencyMute Ctrl+Shift+Space",
                     "—",
                     "AudioSettings F4",
@@ -1317,6 +1329,7 @@ mod tests {
             "PanRight: Shift-Command-Right Arrow",
             "CentrePan: Shift-Command-Home / Shift-Command-Down Arrow",
             "AudioToggle: F5",
+            "Tuner: Command-T",
             "EmergencyMute: Control-Shift-Space bar / system Control-Shift-Space bar",
             "AudioSettings: Command-Comma / F4",
             "AudioStatus: Command-I",
@@ -1344,7 +1357,10 @@ mod tests {
         let registry = Registry::standard(2, Platform::Windows);
         let tone3000 = registry.get(CommandId::BrowseTone3000);
         assert_eq!(tone3000.chord, Some(chord("Ctrl+Shift+T")));
-        assert_eq!(registry.find_chord(chord("Ctrl+T")), None);
+        assert_eq!(
+            registry.find_chord(chord("Ctrl+T")).map(|c| c.id),
+            Some(CommandId::Tuner)
+        );
         let chords = |id| {
             let c = registry.get(id);
             (c.chord, c.aliases.clone(), c.system)
@@ -1381,10 +1397,14 @@ mod tests {
     }
 
     #[test]
-    fn ctrl_t_is_free_and_tone3000_is_on_ctrl_shift_t_on_both_systems() {
+    fn ctrl_t_is_the_tuners_and_tone3000_is_on_ctrl_shift_t_on_both_systems() {
         for platform in [Platform::Windows, Platform::Mac] {
             let registry = Registry::standard(2, platform);
-            assert_eq!(registry.find_chord(chord("Ctrl+T")), None, "{platform:?}");
+            assert_eq!(
+                registry.find_chord(chord("Ctrl+T")).map(|c| c.id),
+                Some(CommandId::Tuner),
+                "{platform:?}"
+            );
             assert_eq!(
                 registry.find_chord(chord("Ctrl+Shift+T")).map(|c| c.id),
                 Some(CommandId::BrowseTone3000),

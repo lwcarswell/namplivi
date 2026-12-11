@@ -222,6 +222,8 @@ pub fn command_label(id: CommandId) -> String {
         CommandId::Paste => t("Pa&ste"),
         CommandId::AudioSettings => t("Audio &configuration…"),
         CommandId::AudioToggle => t("Start &or stop audio"),
+        CommandId::Tuner => t("&Tuner on or off"),
+        CommandId::TunerSettings => t("T&uner settings…"),
         CommandId::LoadModel => t("Choose the block's NAM &model…"),
         CommandId::ImpulseResponse => t("Choose an im&pulse response…"),
         CommandId::RemoveImpulseResponse => t("Remo&ve the impulse response"),
@@ -388,6 +390,12 @@ pub fn command_help(id: CommandId, platform: Platform) -> String {
         ),
         CommandId::AudioToggle => t(
             "One key for sound: starts audio when stopped, resumes sound after the output was muted, stops audio while it runs.",
+        ),
+        CommandId::Tuner => t(
+            "Turn the tuner on or off. On, it plays a tone at the nearest note over the chain, its octaves growing louder as you come in tune; the tuner's settings can bypass the chain instead. Audio starts if it was stopped.",
+        ),
+        CommandId::TunerSettings => t(
+            "Choose whether the tuner says the notes, whether it bypasses the chain, its reference pitch, its sensitivity and its tone.",
         ),
         CommandId::LoadModel => t(
             "Browse a folder of NAM models and its subfolders, search names, folders and metadata, and set a file on the selected block. Agreement is asked if its sample rate is unknown.",

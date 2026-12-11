@@ -244,6 +244,19 @@ Die Einstellungen eines Pfads:
 
 Die Einstellung des Abschnitts, „Latenzunterschiede ausgleichen“, anfangs aktiviert, verzögert die schnellsten Pfade, damit alle im Takt bleiben.
 
+## Das Stimmgerät
+
+Strg+T schaltet das Stimmgerät ein oder aus; das Audio startet, falls es gestoppt war. Das Stimmgerät hört auf den Eingang und spielt über der Kette einen Ton auf der nächstgelegenen Note: Seine erste Oktave wird lauter, je näher Sie der Stimmung kommen, und die zweite ist voll zu hören, sobald die Note gestimmt ist. Standardmäßig sagt es nichts an.
+
+Audio > Stimmgerät-Einstellungen… behält für die nächsten Starts:
+
+- Noten ansagen: Jede Note, die das Stimmgerät übernimmt, wird angesagt;
+- Kette beim Stimmen im Bypass: Sie hören Ihre Gitarre trocken unter dem Ton;
+- die Wellenform des Tons: Rechteck, Sägezahn, Sinus oder Dreieck;
+- die Referenztonhöhe von A4, anfangs 440 Hz;
+- die Toleranz für „gestimmt“, in Cent, und die Haltezeit der Note, in Millisekunden;
+- die Lautstärken des Tons, anfangs 6 dB leiser, des Grundtons und seiner zwei Oktaven.
+
 ## Eine Kette speichern und öffnen
 
 Strg+S speichert die Kette; beim ersten Mal fragt Namplivi, wohin. Strg+Umschalt+S speichert sie in einer anderen Datei. Strg+O öffnet eine gespeicherte Kette. Strg+N leert die Kette. Kettendateien haben die Endung `.namplivi` und kommen standardmäßig nach `Documents\Namplivi\Projects`.

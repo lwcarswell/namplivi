@@ -24,6 +24,7 @@ mod platform;
 mod relabel;
 mod speech;
 mod tone3000_dialog;
+mod tuner_dialog;
 mod window;
 
 use std::cell::RefCell;

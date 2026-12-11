@@ -244,6 +244,19 @@ Os ajustes de uma via:
 
 O ajuste da seção, “Compensar diferenças de latência”, marcado de início, atrasa as vias mais rápidas para que todas fiquem no tempo.
 
+## O afinador
+
+Ctrl+T liga ou desliga o afinador; o áudio inicia se estava parado. O afinador escuta a entrada e toca um tom na nota mais próxima, sobre a cadeia: sua primeira oitava fica mais alta à medida que você afina, e a segunda soa inteira quando a nota está afinada. Por padrão, ele não fala nada.
+
+Áudio > Configurações do afinador… guarda, para as próximas inicializações:
+
+- Falar as notas: cada nota adotada pelo afinador é falada;
+- Colocar a cadeia em bypass ao afinar: você ouve sua guitarra sem efeitos sob o tom;
+- a forma de onda do tom: quadrada, dente de serra, senoidal ou triangular;
+- a referência de A4, 440 Hz no início;
+- o limite de afinação, em cents, e o tempo para manter a nota, em milissegundos;
+- os volumes do tom, 6 dB mais baixo no início, da nota base e de suas duas oitavas.
+
 ## Salvar e abrir uma cadeia
 
 Ctrl+S salva a cadeia; na primeira vez, o Namplivi pergunta onde. Ctrl+Shift+S a salva em outro arquivo. Ctrl+O abre uma cadeia salva. Ctrl+N esvazia a cadeia. Os arquivos de cadeia têm a extensão `.namplivi` e vão por padrão para `Documents\Namplivi\Projects`.
